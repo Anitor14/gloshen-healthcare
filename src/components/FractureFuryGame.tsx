@@ -5,6 +5,7 @@ import { EffectComposer, Bloom, DepthOfField, Noise, Vignette, SSAO, Outline, Ch
 import { Physics } from '@react-three/rapier';
 import { createXRStore, XR } from '@react-three/xr';
 import { Perf } from 'r3f-perf';
+import { X } from 'lucide-react';
 import MedicalBoneModel from './MedicalBoneModel';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,12 +14,12 @@ import { BlenderPipeline } from '../utils/BlenderPipeline';
 import { NVIDIACanvas, nvidiaCanvas } from '../utils/NVIDIACanvas';
 import { UE5Renderer } from '../utils/UE5Rendering';
 import { MedicalAssetLoader } from '../utils/MedicalAssetLoader';
+import { WebGLContextManager, WebGLContextState } from '../utils/WebGLContextManager';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { toast } from '@/components/ui/use-toast';
 import { 
   Bone, 
   Brain, 
@@ -59,8 +60,7 @@ import {
 import { useTheme } from '../contexts/ThemeContext';
 import { useSound } from '../contexts/SoundContext';
 import { toast } from 'sonner';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // Types and Interfaces
 interface FractureCase {
@@ -107,12 +107,6 @@ interface MedicalModelProps {
   lightingPreset: LightingPreset;
   onInteraction?: (point: THREE.Vector3, metadata?: any) => void;
   onError?: (error: Error) => void;
-}
-
-interface WebGLContextState {
-  isContextLost: boolean;
-  contextRestoreAttempts: number;
-  lastError?: string;
 }
 
 interface MedicalAsset {
@@ -406,7 +400,7 @@ const MedicalBoneModel: React.FC<MedicalModelProps> = ({
           <>
             <ambientLight intensity={0.4} />
             <directionalLight position={[10, 10, 10]} intensity={1} castShadow />
-            <hemisphereLight skyColor="#ffffff" groundColor="#444444" intensity={0.6} />
+            <hemisphereLight args={["#ffffff", "#444444", 0.6]} />
           </>
         );
       
@@ -414,7 +408,7 @@ const MedicalBoneModel: React.FC<MedicalModelProps> = ({
         return (
           <>
             <ambientLight intensity={0.6} />
-            <hemisphereLight skyColor="#87CEEB" groundColor="#362d1d" intensity={0.4} />
+            <hemisphereLight args={["#87CEEB", "#362d1d", 0.4]} />
           </>
         );
       
@@ -735,7 +729,25 @@ const FractureFuryGame: React.FC = () => {
   const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>('normal');
   const [renderQuality, setRenderQuality] = useState<RenderQuality>('medium');
   const [lightingPreset, setLightingPreset] = useState<LightingPreset>('medical');
-  const [webglContext, setWebglContext] = useState<WebGLContextState>({ isValid: true, error: null });
+  const [webglContext, setWebglContext] = useState<WebGLContextState>(() => ({
+    isValid: true,
+    isContextLost: false,
+    error: null,
+    performance: {
+      fps: 0,
+      memoryUsage: 0,
+      drawCalls: 0,
+      triangles: 0
+    },
+    capabilities: {
+      maxTextureSize: 0,
+      maxVertexTextures: 0,
+      maxFragmentTextures: 0,
+      maxRenderTargets: 0,
+      floatTextures: false,
+      anisotropicFiltering: 0
+    }
+  }));
   const [medicalAssets, setMedicalAssets] = useState<MedicalAsset[]>([]);
   
   // Progress State
@@ -769,21 +781,27 @@ const FractureFuryGame: React.FC = () => {
     const contextManager = WebGLContextManager.getInstance();
     
     const handleContextLoss = () => {
-      setWebglContext({ isValid: false, error: 'WebGL context lost' });
+      setWebglContext(contextManager.getContextState());
       toast.error('3D rendering context lost. Attempting to restore...');
     };
     
     const handleContextRestore = () => {
-      setWebglContext({ isValid: true, error: null });
+      setWebglContext(contextManager.getContextState());
       toast.success('3D rendering restored successfully!');
     };
     
-    // Set up context event listeners
-    contextManager.onContextLoss = handleContextLoss;
-    contextManager.onContextRestore = handleContextRestore;
+    // Monitor context state
+    const monitorContext = () => {
+      const state = contextManager.getContextState();
+      setWebglContext(state);
+    };
+    
+    // Set up periodic context monitoring
+    const interval = setInterval(monitorContext, 1000);
     
     return () => {
-      contextManager.cleanup();
+      clearInterval(interval);
+      contextManager.dispose();
     };
   }, []);
 
@@ -1001,7 +1019,9 @@ const FractureFuryGame: React.FC = () => {
   // WebGL error handler
   const handleWebGLError = (error: Error) => {
     console.error('WebGL Error:', error);
-    setWebglContext({ isValid: false, error: error.message });
+    const contextManager = WebGLContextManager.getInstance();
+    contextManager.handleError(error.message);
+    setWebglContext(contextManager.getContextState());
     toast.error(`3D Rendering Error: ${error.message}`);
   };
 
@@ -1314,8 +1334,8 @@ const FractureFuryGame: React.FC = () => {
                       state.gl.shadowMap.autoUpdate = true;
                       
                       // Performance optimizations
-                      state.gl.physicallyCorrectLights = true;
-                      state.gl.outputEncoding = THREE.sRGBEncoding;
+                      state.gl.useLegacyLights = false;
+                      state.gl.outputColorSpace = THREE.SRGBColorSpace;
                       state.gl.toneMapping = THREE.ACESFilmicToneMapping;
                       state.gl.toneMappingExposure = 1.2;
                     }

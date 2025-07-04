@@ -864,5 +864,3 @@ class CullingSystem {
     // Cleanup culling resources
   }
 }
-
-export { UE5Renderer };

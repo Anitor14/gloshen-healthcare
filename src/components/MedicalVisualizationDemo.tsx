@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, Environment, Stats, Perf, Html, Text } from '@react-three/drei';
+import { OrbitControls, Environment, Stats, Html, Text } from '@react-three/drei';
+import { Perf } from 'r3f-perf';
 import { EffectComposer, SSAO, Bloom, DepthOfField } from '@react-three/postprocessing';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
