@@ -57,6 +57,8 @@ import AccessibilityStatement from "./pages/AccessibilityStatement";
 import Support from "./pages/Support";
 import ParticlePerformanceTest from "./pages/ParticlePerformanceTest";
 import ParticleButterflyExperience from "./pages/ParticleButterflyExperience";
+import FractureFury from "./pages/FractureFury";
+import MedicalDemo from "./pages/MedicalDemo";
 
 // Helper functions to interact with localStorage
 const isAuthenticated = (): boolean => {
@@ -279,9 +281,12 @@ function App() {
                     <Route path="/forum" element={<CommunityForum />} />
                     <Route path="/community" element={<CommunityForum />} />                    <Route path="/discussion" element={<CommunityForum />} />                    <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
                     <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
-                    <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
-                    <Route path="/games" element={<GamesAndQuizzes />} />
-                    <Route path="/quizzes" element={<GamesAndQuizzes />} />
+                <Route path="/fracture-fury" element={<FractureFury />} />
+                <Route path="/medical-demo" element={<MedicalDemo />} />
+                <Route path="/medical-visualization" element={<MedicalDemo />} />
+                <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
+                <Route path="/games" element={<GamesAndQuizzes />} />
+                <Route path="/quizzes" element={<GamesAndQuizzes />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/feedback" element={<GeneralFeedbackForm />} />
                     <Route path="/ProfessionalsHandbook" element={<ProfessionalsHandbook />} />
