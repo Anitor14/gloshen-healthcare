@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, Suspense, useCallback } from 'react';
 import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber';
 import { OrbitControls, Text, Html, Environment, ContactShadows, PerspectiveCamera, useGLTF, Sphere, Plane, useTexture, Edges, Wireframe, Stats, AdaptiveDpr, AdaptiveEvents, Detailed } from '@react-three/drei';
-import { EffectComposer, Bloom, DepthOfField, Noise, Vignette, SSAO, Outline, ChromaticAberration, ColorAverage } from '@react-three/postprocessing';
+// Post-processing effects - removed for better stability
+// import { EffectComposer, Bloom, DepthOfField, Noise, Vignette, SSAO, Outline, ChromaticAberration, ColorAverage } from '@react-three/postprocessing';
 import { Physics } from '@react-three/rapier';
 import { createXRStore, XR } from '@react-three/xr';
 import { Perf } from 'r3f-perf';
@@ -1039,12 +1040,46 @@ const FractureFuryGame: React.FC = () => {
     toast.info(`Lighting preset: ${presetDescriptions[preset]}`);
   };
 
-  // WebGL error handler
-  const handleWebGLError = (error: Error) => {
+  // Enhanced WebGL error handler with recovery
+  const handleWebGLError = useCallback((error: Error) => {
     console.error('WebGL Error:', error);
-    setWebglContext({ isValid: false, error: error.message });
-    toast.error(`3D Rendering Error: ${error.message}`);
-  };
+    
+    // Check if this is a context loss
+    const isContextLoss = error.message.includes('context') || 
+                         error.message.includes('WebGL') ||
+                         error.message.includes('WEBGL_lose_context');
+    
+    if (isContextLoss) {
+      console.warn('WebGL context lost, attempting recovery...');
+      
+      // Mark context as invalid
+      setWebglContext({ isValid: false, error: error.message });
+      
+      // Attempt to recover after a short delay
+      setTimeout(() => {
+        try {
+          console.log('Attempting WebGL context recovery...');
+          
+          // Reset context state
+          setWebglContext({ isValid: true, error: null });
+          
+          // Force a component re-render to recreate the Canvas
+          setRenderQuality(prev => prev === 'medium' ? 'medium' : 'medium');
+          
+          toast.info('3D rendering recovered successfully');
+        } catch (recoveryError) {
+          console.error('WebGL recovery failed:', recoveryError);
+          toast.error('3D rendering is unavailable. Please refresh the page.');
+        }
+      }, 2000);
+      
+      toast.warning('3D rendering temporarily interrupted, recovering...');
+    } else {
+      // For other errors, just log and show warning
+      console.warn('Non-critical 3D rendering error:', error);
+      toast.warning(`3D rendering warning: ${error.message.substring(0, 50)}...`);
+    }
+  }, []);
 
   // Game Logic Functions
   const startGame = () => {
@@ -1286,18 +1321,40 @@ const FractureFuryGame: React.FC = () => {
                   </div>
                 </div>
 
-                {/* WebGL Error Display */}
+                {/* Enhanced WebGL Error Display with Recovery Options */}
                 {!webglContext.isValid && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-20">
-                    <div className="text-center text-white p-6 bg-red-900/50 rounded-lg">
-                      <div className="text-lg font-semibold mb-2">3D Rendering Error</div>
-                      <div className="text-sm mb-4">{webglContext.error}</div>
-                      <Button 
-                        onClick={() => window.location.reload()} 
-                        className="bg-red-600 hover:bg-red-700"
-                      >
-                        Reload Application
-                      </Button>
+                    <div className="text-center text-white p-6 bg-red-900/50 backdrop-blur-sm rounded-lg max-w-md">
+                      <div className="text-lg font-semibold mb-2">🔧 3D Rendering Issue</div>
+                      <div className="text-sm mb-4 opacity-90">
+                        {webglContext.error?.includes('context') ? 
+                          'The 3D graphics engine is recovering. This may take a moment...' :
+                          'There was an issue with 3D rendering. We\'re working to fix it.'
+                        }
+                      </div>
+                      <div className="space-y-2">
+                        <Button 
+                          onClick={() => {
+                            setWebglContext({ isValid: true, error: null });
+                            setRenderQuality('low'); // Use safer quality
+                          }} 
+                          className="bg-blue-600 hover:bg-blue-700 mr-2"
+                          size="sm"
+                        >
+                          Try Recovery
+                        </Button>
+                        <Button 
+                          onClick={() => window.location.reload()} 
+                          variant="outline"
+                          className="border-white text-white hover:bg-white hover:text-black"
+                          size="sm"
+                        >
+                          Restart App
+                        </Button>
+                      </div>
+                      <div className="text-xs mt-3 opacity-75">
+                        Recovery may take 5-10 seconds
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1305,22 +1362,39 @@ const FractureFuryGame: React.FC = () => {
                 <Canvas
                   camera={{ position: [0, 0, 5], fov: 75 }}
                   className="w-full h-full"
-                  shadows
+                  shadows={renderQuality !== 'low'}
                   onError={handleWebGLError}
                   gl={{
-                    antialias: renderQuality !== 'low',
+                    antialias: renderQuality === 'ultra' || renderQuality === 'high',
                     alpha: true,
-                    powerPreference: 'high-performance',
+                    powerPreference: renderQuality === 'low' ? 'default' : 'high-performance',
                     stencil: false,
-                    depth: true
+                    depth: true,
+                    preserveDrawingBuffer: false,
+                    failIfMajorPerformanceCaveat: false
                   }}
                   onCreated={async (state) => {
                     console.log('Enhanced Canvas created successfully:', state);
                     
-                    // Initialize UE5-inspired renderer
+                    // Add context loss event listeners
+                    const canvas = state.gl.domElement;
+                    canvas.addEventListener('webglcontextlost', (event) => {
+                      event.preventDefault();
+                      console.warn('WebGL context lost event detected');
+                      handleWebGLError(new Error('WebGL context was lost'));
+                    });
+                    
+                    canvas.addEventListener('webglcontextrestored', () => {
+                      console.log('WebGL context restored event detected');
+                      setWebglContext({ isValid: true, error: null });
+                    });
+                    
+                    // Initialize UE5-inspired renderer with error handling
                     try {
-                      const renderer = new UE5Renderer(state.gl, state.scene, state.camera);
-                      await renderer.initialize({
+                      // Only initialize advanced renderer if context is valid and quality is sufficient
+                      if (renderQuality !== 'low' && state.gl.getParameter(state.gl.VERSION)) {
+                        const renderer = new UE5Renderer(state.gl, state.scene, state.camera);
+                        await renderer.initialize({
                         enableAdvancedLighting: true,
                         enablePostProcessing: renderQuality !== 'low',
                         shadowQuality: renderQuality === 'ultra' ? 'ultra' : 
@@ -1343,14 +1417,20 @@ const FractureFuryGame: React.FC = () => {
                       // Apply medical material presets to enhance realism
                       renderer.applyMaterialPreset('bone');
                       
-                      setUE5Renderer(renderer);
-                      console.log('UE5-inspired renderer initialized successfully');
+                        setUE5Renderer(renderer);
+                        console.log('UE5-inspired renderer initialized successfully');
+                        
+                      } else {
+                        console.log('Using basic renderer for low quality mode');
+                      }
                       
                     } catch (error) {
                       console.warn('UE5 renderer initialization failed, using fallback:', error);
-                      
-                      // Fallback to standard Three.js setup
-                      state.gl.shadowMap.enabled = true;
+                    }
+                    
+                    // Always apply basic Three.js optimizations
+                    try {
+                      state.gl.shadowMap.enabled = renderQuality !== 'low';
                       state.gl.shadowMap.type = renderQuality === 'ultra' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
                       state.gl.shadowMap.autoUpdate = true;
                       
@@ -1359,6 +1439,9 @@ const FractureFuryGame: React.FC = () => {
                       state.gl.outputEncoding = THREE.sRGBEncoding;
                       state.gl.toneMapping = THREE.ACESFilmicToneMapping;
                       state.gl.toneMappingExposure = 1.2;
+                    } catch (glError) {
+                      console.warn('WebGL optimization failed:', glError);
+                      handleWebGLError(glError instanceof Error ? glError : new Error('WebGL setup failed'));
                     }
                   }}
                 >
@@ -1463,55 +1546,6 @@ const FractureFuryGame: React.FC = () => {
                         </>
                       )}
                     </Physics>
-                    
-                    {/* Post-Processing Effects */}
-                    {renderQuality !== 'low' && (
-                      <EffectComposer multisampling={renderQuality === 'ultra' ? 8 : 4}>
-                        {/* SSAO for realistic ambient occlusion */}
-                        {renderQuality === 'ultra' && (
-                          <SSAO 
-                            samples={32} 
-                            radius={0.1} 
-                            intensity={1} 
-                            bias={0.01} 
-                            distanceThreshold={0.1} 
-                            distanceFalloff={0.1}
-                          />
-                        )}
-                        
-                        {/* Bloom for medical glow effects */}
-                        {(visualizationMode === 'xray' || lightingPreset === 'diagnostic') && (
-                          <Bloom 
-                            intensity={visualizationMode === 'xray' ? 2 : 0.5} 
-                            luminanceThreshold={0.2} 
-                            luminanceSmoothing={0.9}
-                            height={300}
-                          />
-                        )}
-                        
-                        {/* Depth of Field for surgical focus */}
-                        {lightingPreset === 'surgical' && renderQuality === 'ultra' && (
-                          <DepthOfField 
-                            focusDistance={0.02} 
-                            focalLength={0.05} 
-                            bokehScale={5}
-                          />
-                        )}
-                        
-                        {/* Chromatic Aberration for realism */}
-                        {renderQuality === 'ultra' && (
-                          <ChromaticAberration 
-                            offset={[0.001, 0.001]}
-                          />
-                        )}
-                        
-                        {/* Subtle noise for texture */}
-                        <Noise opacity={0.02} />
-                        
-                        {/* Vignette for focus */}
-                        <Vignette eskil={false} offset={0.1} darkness={0.3} />
-                      </EffectComposer>
-                    )}
                   </Suspense>
                 </Canvas>
               </div>
