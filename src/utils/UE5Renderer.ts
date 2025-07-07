@@ -49,10 +49,10 @@ export class UE5Renderer {
     this.config = {
       antialias: true,
       shadows: true,
-      physicallyCorrectLights: true,
+      useLegacyLights: false,
       toneMapping: THREE.ACESFilmicToneMapping,
       toneMappingExposure: 1.0,
-      outputEncoding: THREE.sRGBEncoding,
+      outputColorSpace: THREE.SRGBColorSpace,
       shadowMapType: THREE.PCFSoftShadowMap,
       shadowMapSize: 2048,
       enableSSAO: true,

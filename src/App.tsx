@@ -20,7 +20,8 @@ import TutorDashboard from "./pages/TutorDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
 import AccountSettings from "./pages/AccountSettings";
-import NotificationsPage from "./pages/NotificationsPage";
+import Notifications from "./pages/Notifications";
+import ProfessionalNotifications from "./pages/ProfessionalNotifications";
 import KPITrackingPage from "./pages/KPITrackingPage";
 import GlohsenScore from "./pages/GlohsenScore";
 import EmployerCriteriaPage from "./pages/EmployerCriteriaPage";
@@ -55,8 +56,6 @@ import RefundPolicy from "./pages/RefundPolicy";
 import Testimonials from "./pages/Testimonials";
 import AccessibilityStatement from "./pages/AccessibilityStatement";
 import Support from "./pages/Support";
-import ParticlePerformanceTest from "./pages/ParticlePerformanceTest";
-import ParticleButterflyExperience from "./pages/ParticleButterflyExperience";
 import FractureFury from "./pages/FractureFury";
 import MedicalDemo from "./pages/MedicalDemo";
 
@@ -272,8 +271,6 @@ function App() {
                   <Route path="/account-settings/professional" element={<AccountSettings />} />
                   <Route path="/account-settings/:userType" element={<AccountSettings />} />                  {/* Public Content Routes - Sidebar if logged in, otherwise no sidebar */}
                   <Route element={<PublicContentLayout />}>
-                    <Route path="/particle-performance" element={<ParticlePerformanceTest />} />
-                    <Route path="/butterfly-experience" element={<ParticleButterflyExperience />} />
                     <Route path="/courses" element={<CourseEnrollment />} />
                     <Route path="/job-board" element={<JobBoard />} />
                     <Route path="/jobs" element={<JobBoard />} />
@@ -309,10 +306,12 @@ function App() {
                     <Route path="/dashboard/tutor" element={<TutorDashboard />} />                  <Route path="/dashboard/student" element={<StudentDashboard />} />
                     <Route path="/dashboard/client" element={<ClientDashboard />} />
                     
-                    <Route path="/dashboard/:userType/notifications" element={<NotificationsPage />} />
-                    <Route path="/dashboard/:userType/inbox" element={<NotificationsPage />} />
-                    <Route path="/notifications/professional" element={<NotificationsPage />} />
-                    <Route path="/notifications/:userType" element={<NotificationsPage />} />
+                    <Route path="/dashboard/professional/notifications" element={<ProfessionalNotifications />} />
+                    <Route path="/dashboard/:userType/notifications" element={<Notifications />} />
+                    <Route path="/dashboard/:userType/inbox" element={<Notifications />} />
+                    <Route path="/notifications" element={<Notifications />} />
+                    <Route path="/notifications/professional" element={<ProfessionalNotifications />} />
+                    <Route path="/notifications/:userType" element={<Notifications />} />
                     <Route path="/score" element={<GlohsenScore />} />
                     <Route path="/score/calculate" element={<GlohsenScore />} />
                     <Route path="/score/details" element={<GlohsenScore />} />

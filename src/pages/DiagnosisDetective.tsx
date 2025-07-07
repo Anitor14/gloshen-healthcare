@@ -58,7 +58,7 @@ const DiagnosisDetectiveGame = () => {
         },
         {
           id: "1b",
-          patient: "45-year-old man with multiple sclerosis presenting with coordination issues",
+          patient: "45-year-old man presenting with coordination issues",
           symptoms: ["Slurred speech", "Intention tremor", "Jerky eye movements", "Balance problems"],
           signs: ["Scanning speech", "Tremor with movement", "Nystagmus", "Ataxic gait"],
           triad: "Charcot's Neurologic Triad",
