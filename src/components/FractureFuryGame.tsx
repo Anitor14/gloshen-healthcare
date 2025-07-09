@@ -661,7 +661,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-1',
     title: 'Basic Bone Anatomy - Femur',
-    description: 'Identify the anatomical landmarks of the femur, the longest and strongest bone in the human body',
+    description: 'Analyze the radiographic images to identify the anatomical structure and assess for any pathological findings',
     boneType: 'femur',
     fractureType: 'none',
     classification: 'Normal Anatomy',
@@ -669,7 +669,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 1,
     phase: 1,
     xrayImages: ['/images/xray/femur-normal-ap.jpg', '/images/xray/femur-normal-lateral.jpg'],
-    correctDiagnosis: 'Normal femur anatomy with visible anatomical landmarks',
+    correctDiagnosis: 'Normal femur anatomy',
     options: ['Normal femur anatomy', 'Fractured femur', 'Tibia bone', 'Humerus bone'],
     explanation: 'The femur is the longest and strongest bone in the human body, extending from the hip to the knee. Key anatomical landmarks include the femoral head, neck, greater and lesser trochanters, shaft, and distal condyles. The femur bears the entire body weight during walking and requires significant force to fracture. Source: Wikipedia - Human Skeleton, Gray\'s Anatomy',
     treatmentPlan: 'No treatment required - normal anatomy study for educational reference',
@@ -685,7 +685,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-2',
     title: 'Tibia and Fibula Anatomy',
-    description: 'Learn the anatomy of the lower leg bones and their functional relationship',
+    description: 'Evaluate the radiographic images of the lower extremity and identify the normal anatomical structures',
     boneType: 'tibia',
     fractureType: 'none',
     classification: 'Normal Anatomy',
@@ -693,7 +693,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 2,
     phase: 1,
     xrayImages: ['/images/xray/tibia-fibula-normal-ap.jpg', '/images/xray/tibia-fibula-normal-lateral.jpg'],
-    correctDiagnosis: 'Normal tibia and fibula anatomy',
+    correctDiagnosis: 'Normal tibia and fibula',
     options: ['Normal tibia and fibula', 'Radius and ulna', 'Femur only', 'Patella bone'],
     explanation: 'The tibia (larger, medial) bears most of the leg weight, while the fibula (smaller, lateral) provides muscle attachment sites. The tibia articulates with the femur proximally and the talus distally.',
     treatmentPlan: 'No treatment required - normal anatomy study',
@@ -701,7 +701,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Distinguish tibia from fibula', 'Understand weight-bearing function', 'Identify anatomical landmarks'],
     timeLimit: 150,
     points: 120,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/tibia-fibula-normal.glb',
     anatomicalRegion: 'lower-limb'
@@ -725,7 +725,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Identify humerus anatomy', 'Understand shoulder and elbow joints', 'Recognize surgical neck region'],
     timeLimit: 150,
     points: 120,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/humerus-normal.glb',
     anatomicalRegion: 'upper-limb'
@@ -733,7 +733,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-4',
     title: 'Simple Transverse Fracture',
-    description: 'Identify a basic transverse fracture pattern in the femoral shaft',
+    description: 'Analyze the radiographic images showing a diaphyseal bone injury. Determine the fracture pattern and classification',
     boneType: 'femur',
     fractureType: 'transverse',
     classification: 'AO/OTA 32-A1',
@@ -741,15 +741,15 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 4,
     phase: 1,
     xrayImages: ['/images/xray/femur-transverse-ap.jpg', '/images/xray/femur-transverse-lateral.jpg'],
-    correctDiagnosis: 'Simple transverse femoral shaft fracture',
+    correctDiagnosis: 'Simple transverse fracture',
     options: ['Simple transverse fracture', 'Oblique fracture', 'Spiral fracture', 'Comminuted fracture'],
-    explanation: 'A transverse fracture occurs perpendicular to the bone\'s long axis, typically from direct trauma or bending forces. These are generally stable fractures with good healing potential when properly reduced.',
+    explanation: 'A transverse fracture travels across the bone perpendicular to its long axis, typically from direct trauma or bending forces. According to the American Academy of Orthopaedic Surgeons, these fractures have a horizontal fracture line and are generally stable fractures with good healing potential when properly reduced. Source: AAOS - Fractures (Broken Bones)',
     treatmentPlan: 'Intramedullary nailing (preferred) or plating depending on fracture location',
     complications: ['Non-union', 'Malunion', 'Fat embolism', 'Compartment syndrome'],
     learningObjectives: ['Recognize transverse fracture pattern', 'Understand mechanism of injury', 'Basic fracture stability concepts'],
     timeLimit: 180,
     points: 150,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/femur-transverse.glb',
     anatomicalRegion: 'lower-limb'
@@ -757,7 +757,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-5',
     title: 'Greenstick Fracture (Pediatric)',
-    description: 'Learn about incomplete fractures common in children',
+    description: 'Examine radiographic images of a pediatric forearm injury after a fall. Identify the fracture pattern',
     boneType: 'radius',
     fractureType: 'greenstick',
     classification: 'Pediatric Incomplete',
@@ -765,15 +765,15 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 5,
     phase: 1,
     xrayImages: ['/images/xray/radius-greenstick-ap.jpg', '/images/xray/radius-greenstick-lateral.jpg'],
-    correctDiagnosis: 'Greenstick fracture of radius',
+    correctDiagnosis: 'Greenstick fracture',
     options: ['Greenstick fracture', 'Complete fracture', 'Pathological fracture', 'Stress fracture'],
-    explanation: 'Greenstick fractures occur in children due to more pliable bone tissue. The bone bends and partially breaks, like a green stick. Common in forearm bones after falls.',
+    explanation: 'Greenstick fractures are incomplete fractures that occur in children due to more pliable bone tissue. The bone bends and partially breaks, like a green stick, but does not break completely through. These fractures are common in forearm bones after falls and represent a unique pediatric fracture pattern. Source: Medical literature on pediatric fractures',
     treatmentPlan: 'Closed reduction and casting for 4-6 weeks, usually heals well',
     complications: ['Angular deformity if inadequately reduced', 'Loss of reduction'],
     learningObjectives: ['Understand pediatric bone properties', 'Recognize incomplete fracture patterns', 'Age-specific injury patterns'],
     timeLimit: 180,
     points: 150,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/radius-greenstick.glb',
     anatomicalRegion: 'upper-limb'
@@ -781,7 +781,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-6',
     title: 'Colles\' Fracture',
-    description: 'Study the classic wrist fracture pattern described by Abraham Colles',
+    description: 'Evaluate radiographic images of a wrist injury in an elderly patient following a fall. Identify the fracture pattern',
     boneType: 'radius',
     fractureType: 'colles',
     classification: 'Distal Radius Fracture',
@@ -789,7 +789,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 6,
     phase: 1,
     xrayImages: ['/images/xray/radius-colles-ap.jpg', '/images/xray/radius-colles-lateral.jpg'],
-    correctDiagnosis: 'Colles\' fracture with dorsal angulation',
+    correctDiagnosis: 'Colles\' fracture',
     options: ['Colles\' fracture', 'Smith\'s fracture', 'Barton\'s fracture', 'Normal variant'],
     explanation: 'Colles\' fracture involves the distal radius with dorsal (posterior) displacement, creating a "dinner fork" deformity. Most common in elderly patients after falls on outstretched hand (FOOSH injury).',
     treatmentPlan: 'Closed reduction and casting if stable; ORIF if unstable or in young patients',
@@ -797,7 +797,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Recognize classic fracture eponyms', 'Understand FOOSH injury mechanism', 'Appreciate age-related fracture patterns'],
     timeLimit: 200,
     points: 180,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/radius-colles.glb',
     anatomicalRegion: 'upper-limb'
@@ -805,7 +805,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-7',
     title: 'Hip Fracture - Neck of Femur',
-    description: 'Learn about intracapsular hip fractures and their implications',
+    description: 'Assess radiographic images of a hip injury in an elderly patient. Determine the fracture location and type',
     boneType: 'femur',
     fractureType: 'neck',
     classification: 'Garden Classification',
@@ -813,7 +813,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 7,
     phase: 1,
     xrayImages: ['/images/xray/hip-fracture-ap.jpg', '/images/xray/hip-fracture-lateral.jpg'],
-    correctDiagnosis: 'Intracapsular hip fracture (femoral neck)',
+    correctDiagnosis: 'Femoral neck fracture',
     options: ['Femoral neck fracture', 'Intertrochanteric fracture', 'Femoral shaft fracture', 'Acetabular fracture'],
     explanation: 'Intracapsular hip fractures occur through the femoral neck, disrupting blood supply to the femoral head. More common in elderly osteoporotic patients. Risk of avascular necrosis.',
     treatmentPlan: 'Hemiarthroplasty or total hip replacement in elderly; internal fixation in young patients',
@@ -821,7 +821,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Understand hip fracture classification', 'Appreciate blood supply implications', 'Age-appropriate treatment strategies'],
     timeLimit: 240,
     points: 200,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/hip-fracture.glb',
     anatomicalRegion: 'lower-limb'
@@ -831,7 +831,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-8',
     title: 'AO/OTA Classification - Simple Femoral Shaft',
-    description: 'Apply the AO/OTA classification system to femoral shaft fractures',
+    description: 'Review radiographic images of a diaphyseal injury. Apply the AO/OTA classification system to categorize this fracture pattern',
     boneType: 'femur',
     fractureType: 'simple-spiral',
     classification: 'AO/OTA 32-A2',
@@ -839,7 +839,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 8,
     phase: 2,
     xrayImages: ['/images/xray/femur-spiral-32a2-ap.jpg', '/images/xray/femur-spiral-32a2-lateral.jpg'],
-    correctDiagnosis: 'AO/OTA 32-A2 - Simple spiral femoral shaft fracture',
+    correctDiagnosis: '32-A2 Simple spiral',
     options: ['32-A2 Simple spiral', '32-A1 Simple transverse', '32-B1 Wedge spiral', '32-C1 Complex spiral'],
     explanation: 'AO/OTA 32-A2 represents a simple spiral fracture of the femoral shaft. The "32" indicates femur, "A" indicates simple fracture, "2" indicates spiral pattern. These result from rotational forces.',
     treatmentPlan: 'Antegrade intramedullary nailing with static locking',
@@ -847,7 +847,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Master AO/OTA classification system', 'Understand fracture pattern implications', 'Spiral vs. transverse mechanisms'],
     timeLimit: 300,
     points: 250,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/femur-spiral-32a2.glb',
     anatomicalRegion: 'lower-limb'
@@ -864,7 +864,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 2,
     xrayImages: ['/images/xray/tibia-plateau-type2-ap.jpg', '/images/xray/tibia-plateau-type2-lateral.jpg'],
     ctImages: ['/images/ct/tibia-plateau-type2-3d.jpg'],
-    correctDiagnosis: 'Schatzker Type II - Lateral plateau fracture with depression',
+    correctDiagnosis: 'Type II - Lateral with depression',
     options: ['Type II - Lateral with depression', 'Type I - Lateral split only', 'Type III - Pure depression', 'Type VI - Bicondylar'],
     explanation: 'Schatzker Type II involves the lateral tibial plateau with both splitting and depression. Usually results from valgus stress with axial loading. Requires anatomical reduction to prevent arthritis.',
     treatmentPlan: 'ORIF with bone grafting for depression >10mm; arthroscopy-assisted reduction',
@@ -872,7 +872,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Apply Schatzker classification', 'Understand joint depression significance', 'Intra-articular fracture principles'],
     timeLimit: 360,
     points: 300,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/tibia-plateau-type2.glb',
     anatomicalRegion: 'lower-limb'
@@ -888,7 +888,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 10,
     phase: 2,
     xrayImages: ['/images/xray/humerus-4part-ap.jpg', '/images/xray/humerus-4part-lateral.jpg', '/images/xray/humerus-4part-axial.jpg'],
-    correctDiagnosis: 'Neer 4-part proximal humerus fracture',
+    correctDiagnosis: '4-part fracture',
     options: ['4-part fracture', '3-part fracture', '2-part fracture', 'Greater tuberosity fracture'],
     explanation: 'Neer 4-part fractures involve the humeral head, shaft, greater tuberosity, and lesser tuberosity as separate fragments. High risk of avascular necrosis due to disrupted blood supply.',
     treatmentPlan: 'Primary shoulder replacement (hemiarthroplasty or reverse total shoulder)',
@@ -896,7 +896,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Master Neer classification system', 'Understand blood supply anatomy', 'Complex fracture management'],
     timeLimit: 420,
     points: 350,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/humerus-4part.glb',
     anatomicalRegion: 'upper-limb'
@@ -912,7 +912,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 11,
     phase: 2,
     xrayImages: ['/images/xray/ankle-weber-b-ap.jpg', '/images/xray/ankle-weber-b-lateral.jpg', '/images/xray/ankle-weber-b-mortise.jpg'],
-    correctDiagnosis: 'Weber B fibular fracture with syndesmotic injury',
+    correctDiagnosis: 'Weber B with syndesmosis injury',
     options: ['Weber B with syndesmosis injury', 'Weber A - stable', 'Weber C - unstable', 'Maisonneuve fracture'],
     explanation: 'Weber B fractures occur at the level of the syndesmosis. May have partial syndesmotic disruption. Requires stress testing to determine stability and need for syndesmotic fixation.',
     treatmentPlan: 'ORIF of fibula; syndesmotic screws if unstable on stress testing',
@@ -920,7 +920,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Apply Weber classification', 'Understand syndesmotic anatomy', 'Stability assessment principles'],
     timeLimit: 360,
     points: 300,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/ankle-weber-b.glb',
     anatomicalRegion: 'lower-limb'
@@ -937,7 +937,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 2,
     xrayImages: ['/images/xray/pelvis-lc2-ap.jpg', '/images/xray/pelvis-lc2-inlet.jpg', '/images/xray/pelvis-lc2-outlet.jpg'],
     ctImages: ['/images/ct/pelvis-lc2-3d.jpg'],
-    correctDiagnosis: 'LC-II lateral compression pelvic injury',
+    correctDiagnosis: 'LC-II lateral compression',
     options: ['LC-II lateral compression', 'LC-I minor compression', 'APC-II anterior-posterior', 'VS vertical shear'],
     explanation: 'LC-II injuries involve lateral compression with crescent-shaped fracture and disruption of posterior SI joint or iliac wing fracture. Indicates significant pelvic instability.',
     treatmentPlan: 'Percutaneous iliosacral screws; external fixation if anterior instability',
@@ -945,7 +945,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Understand pelvic ring stability', 'Mechanism-based classification', 'Multi-planar imaging interpretation'],
     timeLimit: 480,
     points: 400,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/pelvis-lc2.glb',
     anatomicalRegion: 'pelvis'
@@ -963,7 +963,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     xrayImages: ['/images/xray/spine-burst-ap.jpg', '/images/xray/spine-burst-lateral.jpg'],
     ctImages: ['/images/ct/spine-burst-sagittal.jpg', '/images/ct/spine-burst-axial.jpg'],
     mriImages: ['/images/mri/spine-burst-t2.jpg'],
-    correctDiagnosis: 'AO Spine A3 - Incomplete burst fracture',
+    correctDiagnosis: 'A3 Incomplete burst',
     options: ['A3 Incomplete burst', 'A4 Complete burst', 'B1 Posterior tension band', 'C Translation injury'],
     explanation: 'AO Spine A3 represents incomplete burst fractures with disruption of posterior cortex but intact posterior wall. High energy axial compression mechanism. Neurological deficit possible.',
     treatmentPlan: 'Posterior stabilization with pedicle screws; anterior reconstruction if severe kyphosis',
@@ -971,7 +971,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Master AO Spine classification', 'Understand spinal stability concepts', 'Multi-modal imaging correlation'],
     timeLimit: 540,
     points: 450,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/spine-burst.glb',
     anatomicalRegion: 'spine'
@@ -987,7 +987,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 14,
     phase: 2,
     xrayImages: ['/images/xray/tibia-open-3b-ap.jpg', '/images/xray/tibia-open-3b-lateral.jpg'],
-    correctDiagnosis: 'Gustilo IIIB open tibial fracture',
+    correctDiagnosis: 'Grade IIIB with soft tissue loss',
     options: ['Grade IIIB with soft tissue loss', 'Grade IIIA with adequate coverage', 'Grade IIIC with vascular injury', 'Grade II moderate contamination'],
     explanation: 'Gustilo IIIB open fractures have extensive soft tissue loss requiring flap coverage. High energy mechanism with significant contamination. Infection risk >25% without proper treatment.',
     treatmentPlan: 'Urgent debridement, external fixation, plastic surgery consultation for flap coverage',
@@ -995,7 +995,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Master Gustilo classification', 'Understand infection risks', 'Multidisciplinary management'],
     timeLimit: 480,
     points: 400,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/tibia-open-3b.glb',
     anatomicalRegion: 'lower-limb'
@@ -1005,7 +1005,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-15',
     title: 'Occult Hip Fracture - MRI Diagnosis',
-    description: 'Diagnose radiographically occult hip fractures using MRI',
+    description: 'A patient presents with hip pain after a fall. X-rays appear normal. Review the MRI images to determine the diagnosis',
     boneType: 'femur',
     fractureType: 'occult-neck',
     classification: 'Radiographically Occult',
@@ -1014,7 +1014,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 3,
     xrayImages: ['/images/xray/hip-normal-ap.jpg', '/images/xray/hip-normal-lateral.jpg'],
     mriImages: ['/images/mri/hip-occult-fracture-t1.jpg', '/images/mri/hip-occult-fracture-stir.jpg'],
-    correctDiagnosis: 'Occult femoral neck fracture visible on MRI',
+    correctDiagnosis: 'Occult femoral neck fracture',
     options: ['Occult femoral neck fracture', 'Hip contusion only', 'Avascular necrosis', 'Normal study'],
     explanation: 'Up to 5% of hip fractures are radiographically occult initially. MRI is the gold standard for detection, showing bone marrow edema and fracture lines. Early diagnosis prevents displacement.',
     treatmentPlan: 'Percutaneous screw fixation to prevent displacement; early weight-bearing as tolerated',
@@ -1022,7 +1022,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Recognize imaging limitations', 'Understand MRI in trauma', 'Occult fracture patterns'],
     timeLimit: 450,
     points: 400,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/hip-occult.glb',
     anatomicalRegion: 'lower-limb'
@@ -1039,7 +1039,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 3,
     xrayImages: ['/images/xray/scaphoid-unclear-pa.jpg', '/images/xray/scaphoid-unclear-lateral.jpg'],
     ctImages: ['/images/ct/scaphoid-fracture-coronal.jpg', '/images/ct/scaphoid-fracture-sagittal.jpg'],
-    correctDiagnosis: 'Scaphoid waist fracture with minimal displacement',
+    correctDiagnosis: 'Scaphoid waist fracture',
     options: ['Scaphoid waist fracture', 'Scapho-lunate dissociation', 'Lunate fracture', 'Normal variant'],
     explanation: 'Scaphoid fractures are often missed on initial X-rays. CT provides superior detail of fracture location and displacement. Waist fractures have higher non-union risk due to blood supply.',
     treatmentPlan: 'Percutaneous screw fixation for displaced fractures; casting for non-displaced',
@@ -1047,7 +1047,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Appreciate CT in small bone fractures', 'Understand scaphoid blood supply', 'Wrist biomechanics'],
     timeLimit: 420,
     points: 380,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/scaphoid-fracture.glb',
     anatomicalRegion: 'upper-limb'
@@ -1064,7 +1064,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 3,
     xrayImages: ['/images/xray/tibia-stress-normal.jpg'],
     mriImages: ['/images/mri/tibia-stress-t2.jpg', '/images/mri/tibia-stress-stir.jpg'],
-    correctDiagnosis: 'Tibial stress fracture with bone marrow edema',
+    correctDiagnosis: 'Stress fracture with edema',
     options: ['Stress fracture with edema', 'Shin splints (MTSS)', 'Compartment syndrome', 'Normal findings'],
     explanation: 'Stress fractures result from repetitive loading exceeding bone\'s repair capacity. MRI shows bone marrow edema before radiographic changes. Common in athletes and military recruits.',
     treatmentPlan: 'Activity modification, gradual return to activity, address training errors',
@@ -1072,7 +1072,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Understand stress fracture pathophysiology', 'Advanced imaging interpretation', 'Athletic injury patterns'],
     timeLimit: 480,
     points: 420,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/tibia-stress.glb',
     anatomicalRegion: 'lower-limb'
@@ -1090,7 +1090,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     xrayImages: ['/images/xray/femur-metastatic-ap.jpg', '/images/xray/femur-metastatic-lateral.jpg'],
     ctImages: ['/images/ct/femur-metastatic-3d.jpg'],
     mriImages: ['/images/mri/femur-metastatic-t1.jpg'],
-    correctDiagnosis: 'Pathological fracture through metastatic lesion',
+    correctDiagnosis: 'Pathological fracture with mets',
     options: ['Pathological fracture with mets', 'Osteoporotic fracture', 'Primary bone tumor', 'Infection with fracture'],
     explanation: 'Pathological fractures occur through abnormal bone weakened by tumors, most commonly breast, lung, prostate, kidney, or thyroid metastases. May be the first sign of malignancy.',
     treatmentPlan: 'Intramedullary nailing with cement augmentation; oncology consultation',
@@ -1098,7 +1098,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Recognize pathological patterns', 'Understand tumor-bone interaction', 'Multidisciplinary care'],
     timeLimit: 540,
     points: 480,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/femur-pathological.glb',
     anatomicalRegion: 'lower-limb'
@@ -1115,7 +1115,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 3,
     xrayImages: ['/images/xray/shoulder-frac-disloc-ap.jpg', '/images/xray/shoulder-frac-disloc-axial.jpg'],
     ctImages: ['/images/ct/shoulder-frac-disloc-3d.jpg'],
-    correctDiagnosis: 'Posterior shoulder fracture-dislocation with impression fracture',
+    correctDiagnosis: 'Posterior fracture-dislocation',
     options: ['Posterior fracture-dislocation', 'Anterior dislocation only', 'Greater tuberosity fracture', 'Normal shoulder'],
     explanation: 'Fracture-dislocations combine joint dislocation with associated fractures. Posterior shoulder dislocations are often missed and may have reverse Hill-Sachs lesions (impression fractures).',
     treatmentPlan: 'Urgent reduction; ORIF if >20% head involvement or chronic dislocation',
@@ -1123,7 +1123,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Recognize complex injury patterns', 'Understand joint stability', 'Urgency of reduction'],
     timeLimit: 480,
     points: 450,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/shoulder-frac-disloc.glb',
     anatomicalRegion: 'upper-limb'
@@ -1139,7 +1139,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 20,
     phase: 3,
     xrayImages: ['/images/xray/radius-sh2-ap.jpg', '/images/xray/radius-sh2-lateral.jpg'],
-    correctDiagnosis: 'Salter-Harris Type II distal radius fracture',
+    correctDiagnosis: 'Type II - through physis and metaphysis',
     options: ['Type II - through physis and metaphysis', 'Type I - through physis only', 'Type III - through physis and epiphysis', 'Type IV - through all components'],
     explanation: 'Salter-Harris Type II fractures extend through the physis and metaphysis. Most common type (75%) with excellent prognosis for normal growth if anatomically reduced.',
     treatmentPlan: 'Closed reduction and casting; open reduction if unstable',
@@ -1147,7 +1147,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Master Salter-Harris classification', 'Understand growth plate anatomy', 'Pediatric fracture principles'],
     timeLimit: 420,
     points: 400,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/radius-sh2.glb',
     anatomicalRegion: 'upper-limb'
@@ -1164,7 +1164,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 3,
     xrayImages: ['/images/xray/spine-osteoporotic-ap.jpg', '/images/xray/spine-osteoporotic-lateral.jpg'],
     mriImages: ['/images/mri/spine-osteoporotic-t1.jpg', '/images/mri/spine-osteoporotic-t2.jpg'],
-    correctDiagnosis: 'Osteoporotic vertebral compression fracture',
+    correctDiagnosis: 'Osteoporotic compression fracture',
     options: ['Osteoporotic compression fracture', 'Metastatic compression fracture', 'Infectious compression fracture', 'Normal age-related changes'],
     explanation: 'Osteoporotic vertebral fractures are the most common fragility fractures. MRI helps differentiate acute from chronic fractures and exclude malignancy. May be asymptomatic.',
     treatmentPlan: 'Conservative management; vertebroplasty/kyphoplasty for refractory pain',
@@ -1172,7 +1172,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Understand osteoporotic fracture patterns', 'MRI signal interpretation', 'Fragility fracture cascade'],
     timeLimit: 480,
     points: 450,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/vertebra-osteoporotic.glb',
     anatomicalRegion: 'spine'
@@ -1191,7 +1191,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 4,
     xrayImages: ['/images/xray/periprosthetic-b2-ap.jpg', '/images/xray/periprosthetic-b2-lateral.jpg'],
     ctImages: ['/images/ct/periprosthetic-b2-3d.jpg'],
-    correctDiagnosis: 'Vancouver B2 periprosthetic fracture with loose stem',
+    correctDiagnosis: 'B2 - fracture with loose stem',
     options: ['B2 - fracture with loose stem', 'B1 - fracture with stable stem', 'A - greater trochanter fracture', 'C - fracture below stem'],
     explanation: 'Vancouver B2 fractures occur around a loose femoral stem. Requires revision arthroplasty with longer stem bypassing the fracture. Complex surgery with significant morbidity.',
     treatmentPlan: 'Revision total hip arthroplasty with extended trochanteric osteotomy',
@@ -1199,7 +1199,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Vancouver classification mastery', 'Implant assessment', 'Revision surgery principles'],
     timeLimit: 600,
     points: 550,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/periprosthetic-b2.glb',
     anatomicalRegion: 'lower-limb'
@@ -1216,7 +1216,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 4,
     xrayImages: ['/images/xray/polytrauma-femur.jpg', '/images/xray/polytrauma-tibia.jpg', '/images/xray/polytrauma-pelvis.jpg'],
     ctImages: ['/images/ct/polytrauma-chest.jpg', '/images/ct/polytrauma-abdomen.jpg'],
-    correctDiagnosis: 'Polytrauma with femur, tibia, and pelvic fractures',
+    correctDiagnosis: 'Life-threatening polytrauma',
     options: ['Life-threatening polytrauma', 'Isolated orthopedic injuries', 'Minor trauma pattern', 'Single system injury'],
     explanation: 'Polytrauma patients require damage control orthopedics. Life-threatening injuries take priority. Early temporary fixation followed by definitive surgery when physiologically stable.',
     treatmentPlan: 'Damage control: external fixation, then staged definitive fixation',
@@ -1224,7 +1224,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Trauma prioritization', 'Damage control principles', 'Physiological impact of trauma'],
     timeLimit: 720,
     points: 600,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/polytrauma.glb',
     anatomicalRegion: 'multiple'
@@ -1241,7 +1241,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     phase: 4,
     xrayImages: ['/images/xray/tibia-nonunion-ap.jpg', '/images/xray/tibia-nonunion-lateral.jpg'],
     ctImages: ['/images/ct/tibia-nonunion-3d.jpg'],
-    correctDiagnosis: 'Atrophic non-union of tibial shaft',
+    correctDiagnosis: 'Atrophic non-union',
     options: ['Atrophic non-union', 'Hypertrophic non-union', 'Delayed union', 'Pseudarthrosis'],
     explanation: 'Atrophic non-unions show no callus formation due to poor biology. Require aggressive intervention with bone grafting and stable fixation. May need vascularized grafts.',
     treatmentPlan: 'Exchange nailing with bone grafting; consider free fibular graft if persistent',
@@ -1249,7 +1249,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Non-union classification', 'Biological vs mechanical factors', 'Salvage procedures'],
     timeLimit: 600,
     points: 550,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/tibia-nonunion.glb',
     anatomicalRegion: 'lower-limb'
@@ -1267,7 +1267,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     xrayImages: ['/images/xray/spine-as-fracture-ap.jpg', '/images/xray/spine-as-fracture-lateral.jpg'],
     ctImages: ['/images/ct/spine-as-fracture-sagittal.jpg'],
     mriImages: ['/images/mri/spine-as-fracture-t2.jpg'],
-    correctDiagnosis: 'Unstable fracture through ankylosed spine',
+    correctDiagnosis: 'Unstable fracture in AS',
     options: ['Unstable fracture in AS', 'Stable compression fracture', 'Pseudarthrosis', 'Normal ankylosis'],
     explanation: 'Fractures in ankylosing spondylitis are highly unstable due to long lever arms. Often missed initially. High risk of neurological deterioration. Require long segment fixation.',
     treatmentPlan: 'Long segment posterior fixation; anterior support if severe kyphosis',
@@ -1275,7 +1275,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Understand biomechanics of fused spine', 'Recognition of subtle fractures', 'Complex fixation strategies'],
     timeLimit: 660,
     points: 580,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/spine-as-fracture.glb',
     anatomicalRegion: 'spine'
@@ -1291,7 +1291,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     level: 26,
     phase: 4,
     xrayImages: ['/images/xray/tibia-mangled-ap.jpg', '/images/xray/tibia-mangled-lateral.jpg'],
-    correctDiagnosis: 'Mangled extremity requiring amputation consideration',
+    correctDiagnosis: 'Primary amputation indicated',
     options: ['Primary amputation indicated', 'Limb salvage possible', 'Simple fracture repair', 'Conservative management'],
     explanation: 'Mangled extremity syndrome involves severe bone, soft tissue, and vascular injury. MESS score >7 suggests amputation. Must consider functional outcome, patient factors, and psychosocial impact.',
     treatmentPlan: 'Multidisciplinary evaluation; primary amputation vs staged reconstruction',
@@ -1299,7 +1299,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Critical decision-making', 'Scoring systems utility', 'Functional outcome assessment'],
     timeLimit: 720,
     points: 600,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/tibia-mangled.glb',
     anatomicalRegion: 'lower-limb'
@@ -1317,7 +1317,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     xrayImages: ['/images/xray/femur-infected-nonunion-ap.jpg', '/images/xray/femur-infected-nonunion-lateral.jpg'],
     ctImages: ['/images/ct/femur-infected-nonunion-3d.jpg'],
     mriImages: ['/images/mri/femur-infected-nonunion-t1.jpg'],
-    correctDiagnosis: 'Chronic osteomyelitis with atrophic non-union',
+    correctDiagnosis: 'Infected non-union with osteomyelitis',
     options: ['Infected non-union with osteomyelitis', 'Simple non-union', 'Tumor with fracture', 'Hardware loosening only'],
     explanation: 'Infected non-unions represent the most challenging orthopedic problem. Require staged treatment: infection eradication, then biological reconstruction. May need multiple surgeries over years.',
     treatmentPlan: 'Staged reconstruction: debridement, antibiotic spacer, then bone grafting',
@@ -1325,7 +1325,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Complex problem solving', 'Staged reconstruction principles', 'Infection biology'],
     timeLimit: 780,
     points: 650,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/femur-infected-nonunion.glb',
     anatomicalRegion: 'lower-limb'
@@ -1333,7 +1333,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
   {
     id: 'level-28',
     title: 'Master Surgeon Case',
-    description: 'Demonstrate mastery with a complex multi-system fracture case',
+    description: 'Complex polytrauma patient with multiple injuries. Review all imaging modalities and determine the primary diagnosis requiring immediate intervention',
     boneType: 'multiple',
     fractureType: 'master-case',
     classification: 'Multi-system Complex Trauma',
@@ -1343,7 +1343,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     xrayImages: ['/images/xray/master-case-spine.jpg', '/images/xray/master-case-pelvis.jpg', '/images/xray/master-case-femur.jpg'],
     ctImages: ['/images/ct/master-case-3d.jpg'],
     mriImages: ['/images/mri/master-case-spine.jpg'],
-    correctDiagnosis: 'Complex multi-level spine fracture with pelvic and femoral fractures',
+    correctDiagnosis: 'Multi-system complex trauma',
     options: ['Multi-system complex trauma', 'Isolated spine injury', 'Simple fracture pattern', 'Pathological fractures'],
     explanation: 'This master-level case combines spinal instability, pelvic ring disruption, and femoral fracture. Requires expert prioritization, surgical planning, and execution. Represents the pinnacle of trauma surgery.',
     treatmentPlan: 'Staged approach: spinal stabilization, pelvic fixation, then femoral nailing',
@@ -1351,7 +1351,7 @@ const FRACTURE_FURY_LEVELS: FractureCase[] = [
     learningObjectives: ['Integration of all fracture knowledge', 'Master-level decision making', 'Complex surgical planning'],
     timeLimit: 900,
     points: 700,
-    unlocked: false,
+    unlocked: true,
     completed: false,
     modelPath: '/models/medical/master-case.glb',
     anatomicalRegion: 'multiple'
@@ -1412,6 +1412,8 @@ const FractureFuryGame: React.FC = () => {
   const [vrEnabled, setVrEnabled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showExitDialog, setShowExitDialog] = useState(false);
+  const [randomizedOptions, setRandomizedOptions] = useState<string[]>([]);
+  const [showCompletionMessage, setShowCompletionMessage] = useState(false);
   
   // Enhanced medical visualization state
   const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>('normal');
@@ -1432,6 +1434,14 @@ const FractureFuryGame: React.FC = () => {
     timeSpent: 0,
     lastPlayed: new Date()
   });
+
+  // Initialize randomized options when case changes
+  useEffect(() => {
+    if (currentCase && currentCase.options) {
+      const shuffled = [...currentCase.options].sort(() => Math.random() - 0.5);
+      setRandomizedOptions(shuffled);
+    }
+  }, [currentCase]);
 
   // Timer Effect
   useEffect(() => {
@@ -1799,6 +1809,8 @@ const FractureFuryGame: React.FC = () => {
       setTimeRemaining(FRACTURE_FURY_LEVELS[nextLevelIndex].timeLimit);
       playClickSound();
     } else {
+      // All levels completed - show completion message
+      setShowCompletionMessage(true);
       toast.success('Congratulations! You\'ve completed all levels!');
     }
   };
@@ -2288,7 +2300,7 @@ const FractureFuryGame: React.FC = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {currentCase.options.map((option, index) => (
+                    {randomizedOptions.map((option, index) => (
                       <Button
                         key={index}
                         variant={selectedAnswer === option ? 'default' : 'outline'}
@@ -2520,6 +2532,56 @@ const FractureFuryGame: React.FC = () => {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Completion Message Dialog */}
+        <Dialog open={showCompletionMessage} onOpenChange={setShowCompletionMessage}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center space-x-2 text-2xl">
+                <Trophy className="w-8 h-8 text-yellow-500" />
+                <span>CONGRATULATIONS!</span>
+              </DialogTitle>
+              <DialogDescription className="text-lg pt-4">
+                <div className="text-center space-y-4">
+                  <div className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
+                    🎉 You are a Fracture Fury Genius! 🎉
+                  </div>
+                  <div className="text-lg text-gray-700 dark:text-gray-300">
+                    You have successfully completed all 28 levels across 4 phases of medical fracture diagnosis!
+                  </div>
+                  <div className="bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 p-4 rounded-lg">
+                    <div className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      <strong>Final Statistics:</strong>
+                    </div>
+                    <div className="mt-2 space-y-1 text-sm">
+                      <div>Total XP Earned: <strong>{gameProgress.totalXP}</strong></div>
+                      <div>Highest Streak: <strong>{gameProgress.streak}</strong></div>
+                      <div>Levels Completed: <strong>{FRACTURE_FURY_LEVELS.length}</strong></div>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">
+                    You have mastered fracture classification, advanced imaging interpretation, 
+                    and complex surgical decision-making. Your expertise in orthopedic trauma 
+                    diagnosis is now at a world-class level!
+                  </div>
+                </div>
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowCompletionMessage(false)}>
+                <BookOpen className="w-4 h-4 mr-2" />
+                Review Progress
+              </Button>
+              <Button onClick={() => {
+                setShowCompletionMessage(false);
+                navigate('/games-quizzes');
+              }}>
+                <Home className="w-4 h-4 mr-2" />
+                Return to Games
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Exit Confirmation Dialog */}
         <Dialog open={showExitDialog} onOpenChange={setShowExitDialog}>
