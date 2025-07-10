@@ -194,8 +194,8 @@ const EmployerSidebar: React.FC = () => {
             <span>ACCOUNT SETTINGS</span>
           </Link>
           <Link 
-            to="/notifications/employer"
-            className={getLinkClass('/notifications/employer')}
+            to="/employer-notifications"
+            className={getLinkClass('/employer-notifications')}
           >
             <Bell size={20} />
             <span>NOTIFICATIONS</span>

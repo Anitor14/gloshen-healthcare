@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Bell, BellOff, Stethoscope, GraduationCap, Users, Plus, Trash2, Clock, MessageSquare, Star } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const NotificationSetting = ({ title, description, defaultChecked = true }) => {
   const [enabled, setEnabled] = useState(defaultChecked);
@@ -89,10 +90,11 @@ const ProfessionalNotifications = () => {
   };
   
   return (
-    <div className="min-h-screen max-h-screen overflow-y-auto bg-gradient-to-br from-red-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <main className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <Card className="p-8 shadow-xl border-0 bg-white/90 backdrop-blur-sm dark:bg-gray-900/90">
+    <ErrorBoundary>
+      <div className="min-h-screen max-h-screen overflow-y-auto bg-gradient-to-br from-red-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <main className="container mx-auto px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <Card className="p-8 shadow-xl border-0 bg-white/90 backdrop-blur-sm dark:bg-gray-900/90">
             {/* Professional Header */}
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-4">
@@ -611,6 +613,7 @@ const ProfessionalNotifications = () => {
         </div>
       </main>
     </div>
+    </ErrorBoundary>
   );
 };
 
