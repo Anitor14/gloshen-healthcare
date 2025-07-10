@@ -140,7 +140,7 @@ const StudentSidebar = () => {
               <Settings className="mr-2 h-4 w-4" /> Account Settings
             </Button>
           </Link>
-          <Link to="/notifications">
+          <Link to="/student-notifications">
             <Button variant="ghost" className="w-full justify-start text-[#D4AF37] hover:bg-gray-700 hover:text-[#ea384c]">
               <Bell className="mr-2 h-4 w-4" /> Notifications
             </Button>

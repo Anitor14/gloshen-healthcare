@@ -142,8 +142,8 @@ const StudentSidebarContent: React.FC = () => {
             <span>ACCOUNT SETTINGS</span>
           </Link>
           <Link 
-            to="/notifications/student"
-            className={getLinkClass('/notifications/student')}
+            to="/student-notifications"
+            className={getLinkClass('/student-notifications')}
           >
             <Bell size={20} />
             <span>NOTIFICATIONS</span>

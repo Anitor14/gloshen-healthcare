@@ -22,6 +22,10 @@ import ClientDashboard from "./pages/ClientDashboard";
 import AccountSettings from "./pages/AccountSettings";
 import Notifications from "./pages/Notifications";
 import ProfessionalNotifications from "./pages/ProfessionalNotifications";
+import TutorNotifications from "./pages/TutorNotifications";
+import StudentNotifications from "./pages/StudentNotifications";
+import EmployerNotifications from "./pages/EmployerNotifications";
+import ClientNotifications from "./pages/ClientNotifications";
 import KPITrackingPage from "./pages/KPITrackingPage";
 import GlohsenScore from "./pages/GlohsenScore";
 import EmployerCriteriaPage from "./pages/EmployerCriteriaPage";
@@ -114,7 +118,12 @@ const getPageTitle = (pathname: string): string => {
     "/activity": "Activity History",
     "/mlm-tree": "MLM Network Tree",
     "/signin": "Sign In",
-    "/login": "Sign In"
+    "/login": "Sign In",
+    "/tutor-notifications": "Tutor Notifications",
+    "/student-notifications": "Student Notifications",
+    "/employer-notifications": "Employer Notifications",
+    "/client-notifications": "Client Notifications",
+    "/professional-notifications": "Professional Notifications"
   };
 
   if (customTitles[pathname]) {
@@ -312,6 +321,13 @@ function App() {
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/notifications/professional" element={<ProfessionalNotifications />} />
                     <Route path="/notifications/:userType" element={<Notifications />} />
+                    
+                    {/* Specific Notification Routes */}
+                    <Route path="/tutor-notifications" element={<TutorNotifications />} />
+                    <Route path="/student-notifications" element={<StudentNotifications />} />
+                    <Route path="/employer-notifications" element={<EmployerNotifications />} />
+                    <Route path="/client-notifications" element={<ClientNotifications />} />
+                    <Route path="/professional-notifications" element={<ProfessionalNotifications />} />
                     <Route path="/score" element={<GlohsenScore />} />
                     <Route path="/score/calculate" element={<GlohsenScore />} />
                     <Route path="/score/details" element={<GlohsenScore />} />
