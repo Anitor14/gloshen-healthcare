@@ -141,7 +141,7 @@ const timeline = [
           <div className="container mx-auto px-4 text-center">
             <h1 className="text-5xl font-bold mb-6">About GLOHSEN</h1>
             <p className="text-xl max-w-3xl mx-auto leading-relaxed">
-              Transforming healthcare delivery through Clinet-driven Feedback, innovative technology, 
+              Transforming healthcare delivery through Client-driven Feedback, innovative technology, 
               connecting qualified professionals with opportunities worldwide.
             </p>
           </div>
@@ -152,13 +152,13 @@ const timeline = [
         <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-              <Card className={`p-8 ${theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+              <Card className={`p-8 ${theme === 'dark' ? 'bg-gray-800 border-gray-600' : 'bg-white border-gray-200'}`}>
                 <CardContent className="p-0">
                   <div className="flex items-center mb-6">
                     <Target className="h-8 w-8 text-[#ea384c] mr-3" />
-                    <h2 className="text-3xl font-bold">Our Mission</h2>
+                    <h2 className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Our Mission</h2>
                   </div>
-                  <p className="text-lg leading-relaxed">
+                  <p className={`text-lg leading-relaxed ${theme === 'dark' ? 'text-gray-100' : 'text-gray-700'}`}>
                     To revolutionize healthcare staffing by creating a comprehensive platform 
                     that connects skilled healthcare professionals with opportunities while 
                     ensuring the highest standards of patient care and professional development.
@@ -166,13 +166,13 @@ const timeline = [
                 </CardContent>
               </Card>
 
-              <Card className={`p-8 ${theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+              <Card className={`p-8 ${theme === 'dark' ? 'bg-gray-800 border-gray-600' : 'bg-white border-gray-200'}`}>
                 <CardContent className="p-0">
                   <div className="flex items-center mb-6">
                     <Globe className="h-8 w-8 text-[#D4AF37] mr-3" />
-                    <h2 className="text-3xl font-bold">Our Vision</h2>
+                    <h2 className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Our Vision</h2>
                   </div>
-                  <p className="text-lg leading-relaxed">
+                  <p className={`text-lg leading-relaxed ${theme === 'dark' ? 'text-gray-100' : 'text-gray-700'}`}>
                     To become the global leader in healthcare workforce solutions, 
                     empowering professionals and institutions to deliver exceptional 
                     patient care through innovative technology and continuous learning.
@@ -187,8 +187,8 @@ const timeline = [
         <section className={`py-20 ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-100'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold mb-6">Our Story</h2>
-              <p className="text-xl max-w-4xl mx-auto leading-relaxed">
+              <h2 className={`text-4xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Our Story</h2>
+              <p className={`text-xl max-w-4xl mx-auto leading-relaxed ${theme === 'dark' ? 'text-gray-100' : 'text-gray-700'}`}>
                 Founded in 2020 by a team of healthcare professionals and technology experts, 
                 GLOHSEN emerged from the recognition that healthcare staffing needed a revolutionary approach.
               </p>
@@ -199,22 +199,22 @@ const timeline = [
                 <div className="w-16 h-16 bg-[#ea384c] rounded-full flex items-center justify-center mx-auto mb-4">
                   <BookOpen className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">2020 - Foundation</h3>
-                <p>Platform launch with core matching algorithms</p>
+                <h3 className={`text-xl font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>2020 - Foundation</h3>
+                <p className={`${theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}`}>Platform launch with core matching algorithms</p>
               </div>
               <div className="text-center">
                 <div className="w-16 h-16 bg-[#D4AF37] rounded-full flex items-center justify-center mx-auto mb-4">
                   <Users className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">2022 - Expansion</h3>
-                <p>Reached 10,000+ healthcare professionals</p>
+                <h3 className={`text-xl font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>2022 - Expansion</h3>
+                <p className={`${theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}`}>Reached 10,000+ healthcare professionals</p>
               </div>
               <div className="text-center">
                 <div className="w-16 h-16 bg-[#ea384c] rounded-full flex items-center justify-center mx-auto mb-4">
                   <Award className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">2024 - Innovation</h3>
-                <p>AI-powered scoring and recommendation system</p>
+                <h3 className={`text-xl font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>2024 - Innovation</h3>
+                <p className={`${theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}`}>AI-powered scoring and recommendation system</p>
               </div>
             </div>
           </div>
@@ -224,8 +224,8 @@ const timeline = [
         <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold mb-6">Our Values</h2>
-              <p className="text-xl max-w-3xl mx-auto">
+              <h2 className={`text-4xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Our Values</h2>
+              <p className={`text-xl max-w-3xl mx-auto ${theme === 'dark' ? 'text-gray-100' : 'text-gray-700'}`}>
                 The principles that guide everything we do
               </p>
             </div>
@@ -234,11 +234,11 @@ const timeline = [
               {values.map((value, index) => {
                 const IconComponent = value.icon;
                 return (
-                  <Card key={index} className={`p-6 text-center hover:shadow-lg transition-shadow ${theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+                  <Card key={index} className={`p-6 text-center hover:shadow-lg transition-shadow ${theme === 'dark' ? 'bg-gray-800 border-gray-600' : 'bg-white border-gray-200'}`}>
                     <CardContent className="p-0">
                       <IconComponent className="h-12 w-12 text-[#ea384c] mx-auto mb-4" />
-                      <h3 className="text-xl font-semibold mb-3">{value.title}</h3>
-                      <p className="leading-relaxed">{value.description}</p>
+                      <h3 className={`text-xl font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{value.title}</h3>
+                      <p className={`leading-relaxed ${theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}`}>{value.description}</p>
                     </CardContent>
                   </Card>
                 );
@@ -251,8 +251,8 @@ const timeline = [
         <section className={`py-20 ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-100'}`}>
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold mb-6">Our Impact</h2>
-              <p className="text-xl max-w-3xl mx-auto">
+              <h2 className={`text-4xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Our Impact</h2>
+              <p className={`text-xl max-w-3xl mx-auto ${theme === 'dark' ? 'text-gray-100' : 'text-gray-700'}`}>
                 Numbers that reflect our commitment to excellence
               </p>
             </div>
@@ -263,7 +263,7 @@ const timeline = [
                   <div className="text-4xl font-bold text-[#ea384c] mb-2">
                     {achievement.number}
                   </div>
-                  <div className="text-lg font-medium">
+                  <div className={`text-lg font-medium ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
                     {achievement.label}
                   </div>
                 </div>
@@ -276,27 +276,27 @@ const timeline = [
         <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold mb-6">Leadership Team</h2>
-              <p className="text-xl max-w-3xl mx-auto">
+              <h2 className={`text-4xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Leadership Team</h2>
+              <p className={`text-xl max-w-3xl mx-auto ${theme === 'dark' ? 'text-gray-100' : 'text-gray-700'}`}>
                 Meet the visionaries driving healthcare innovation
               </p>
             </div>
             
            <section className="mb-16">
-        <h2 className="text-2xl font-bold mb-6 text-primary-dark text-center">Our Journey: 5-Year Timeline</h2>
+        <h2 className={`text-2xl font-bold mb-6 text-center ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Our Journey: 5-Year Timeline</h2>
         <div className="flex flex-col items-center">
           <div className="relative w-full max-w-3xl flex flex-col items-center">
             <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-[#D4AF37] to-[#F5F5F5] z-0" style={{transform:'translateX(-50%)'}}></div>
             {timeline.map((item, idx) => (
               <div key={item.year} className="relative z-10 flex items-center w-full mb-8">
                 <div className={`w-1/2 ${idx%2===0 ? 'pr-8 justify-end flex' : 'pl-8 justify-start flex'}`}> 
-                  <div className="bg-white rounded-xl shadow-xl border-2 border-[#D4AF37]/30 px-6 py-4 max-w-xs">
+                  <div className={`rounded-xl shadow-xl border-2 border-[#D4AF37]/30 px-6 py-4 max-w-xs ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'}`}>
                     <div className="flex items-center gap-2 mb-1">
-                      <Clock className="h-4 w-4 text-d4af37" />
-                      <span className="font-bold text-d4af37">{item.year}</span>
+                      <Clock className="h-4 w-4 text-[#D4AF37]" />
+                      <span className="font-bold text-[#D4AF37]">{item.year}</span>
                     </div>
-                    <div className="font-semibold text-primary-dark">{item.title}</div>
-                    <div className="text-gray-600 text-sm">{item.desc}</div>
+                    <div className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{item.title}</div>
+                    <div className={`text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}`}>{item.desc}</div>
                   </div>
                 </div>
                 <div className="w-1/2"></div>
@@ -306,20 +306,20 @@ const timeline = [
         </div>
       </section>
       <section className="mb-16">
-        <h2 className="text-2xl font-bold mb-6 text-primary-dark text-center">Meet the Team</h2>
+        <h2 className={`text-2xl font-bold mb-6 text-center ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Meet the Team</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {teamMembers.map(member => (
-            <div key={member.name} className="bg-white rounded-xl shadow-2xl p-6 flex flex-col items-center text-center hover:scale-105 transition-transform duration-300">
+            <div key={member.name} className={`rounded-xl shadow-2xl p-6 flex flex-col items-center text-center hover:scale-105 transition-transform duration-300 ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'}`}>
               <img src={member.image} alt={member.name} className="w-28 h-28 rounded-full object-cover mb-4 border-4 border-[#D4AF37]/40 shadow-lg" />
-              <h3 className="font-bold text-lg text-d4af37 mb-1">{member.name}</h3>
-              <p className="text-sm font-semibold text-gray-700 mb-2">{member.role}</p>
+              <h3 className="font-bold text-lg text-[#D4AF37] mb-1">{member.name}</h3>
+              <p className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>{member.role}</p>
               {member.specialisation && (
-                <p className="text-xs font-semibold text-gray-500 mb-3">{member.specialisation}</p>
+                <p className={`text-xs font-semibold mb-3 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-500'}`}>{member.specialisation}</p>
               )}
               {member.linkedinProfile && (
-                <a href={member.linkedinProfile} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-500 hover:underline mt-2">LinkedIn Profile</a>
+                <a href={member.linkedinProfile} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-400 hover:text-blue-300 hover:underline mt-2">LinkedIn Profile</a>
               )}
-              <p className="text-gray-600 text-sm mt-2">{member.bio}</p>
+              <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-600'}`}>{member.bio}</p>
             </div>
           ))}
         </div>

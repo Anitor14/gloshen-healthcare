@@ -187,7 +187,7 @@ export default function ProfessionalsHandbook() {
                             <h3 className="text-lg font-semibold text-gray-800 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors duration-300 leading-tight">
                               {item.title}
                             </h3>
-                            <p className="text-sm text-gray-600 dark:text-black mt-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                            <p className="text-sm text-gray-600 dark:text-white mt-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
                               {item.description}
                             </p>
                           </div>

@@ -20,7 +20,6 @@ import TutorDashboard from "./pages/TutorDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
 import AccountSettings from "./pages/AccountSettings";
-import Notifications from "./pages/Notifications";
 import ProfessionalNotifications from "./pages/ProfessionalNotifications";
 import TutorNotifications from "./pages/TutorNotifications";
 import StudentNotifications from "./pages/StudentNotifications";
@@ -316,11 +315,7 @@ function App() {
                     <Route path="/dashboard/client" element={<ClientDashboard />} />
                     
                     <Route path="/dashboard/professional/notifications" element={<ProfessionalNotifications />} />
-                    <Route path="/dashboard/:userType/notifications" element={<Notifications />} />
-                    <Route path="/dashboard/:userType/inbox" element={<Notifications />} />
-                    <Route path="/notifications" element={<Notifications />} />
                     <Route path="/notifications/professional" element={<ProfessionalNotifications />} />
-                    <Route path="/notifications/:userType" element={<Notifications />} />
                     
                     {/* Specific Notification Routes */}
                     <Route path="/tutor-notifications" element={<TutorNotifications />} />
