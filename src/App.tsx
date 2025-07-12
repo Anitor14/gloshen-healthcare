@@ -10,6 +10,7 @@ import { SoundProvider } from "./contexts/SoundContext";
 import { audioPlayer } from "./utils/AudioPlayer";
 import { generateFaviconDataURL } from "./utils/generateFavicon";
 import FloatingActionButtons from "./components/FloatingActionButtons";
+
 import Home from "./pages/Home";
 import AboutUs from "./pages/AboutUs";
 import ContactUs from "./pages/ContactUs";
@@ -21,7 +22,12 @@ import TutorDashboard from "./pages/TutorDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
 import AccountSettings from "./pages/AccountSettings";
-import NotificationsPage from "./pages/NotificationsPage";
+import Notifications from "./pages/Notifications";
+import ProfessionalNotifications from "./pages/ProfessionalNotifications";
+import TutorNotifications from "./pages/TutorNotifications";
+import StudentNotifications from "./pages/StudentNotifications";
+import EmployerNotifications from "./pages/EmployerNotifications";
+import ClientNotifications from "./pages/ClientNotifications";
 import KPITrackingPage from "./pages/KPITrackingPage";
 import GlohsenScore from "./pages/GlohsenScore";
 import EmployerCriteriaPage from "./pages/EmployerCriteriaPage";
@@ -56,27 +62,21 @@ import RefundPolicy from "./pages/RefundPolicy";
 import Testimonials from "./pages/Testimonials";
 import AccessibilityStatement from "./pages/AccessibilityStatement";
 import Support from "./pages/Support";
-import ParticlePerformanceTest from "./pages/ParticlePerformanceTest";
-import ParticleButterflyExperience from "./pages/ParticleButterflyExperience";
+import FractureFury from "./pages/FractureFury";
+import MedicalDemo from "./pages/MedicalDemo";
 
-// Helper functions to interact with localStorage
-const isAuthenticated = (): boolean => {
-  return localStorage.getItem('isAuthenticated') === 'true';
-};
+// Helper functions
+const isAuthenticated = (): boolean => localStorage.getItem('isAuthenticated') === 'true';
 
 const getUserType = (): UserType | null => {
   const userType = localStorage.getItem('userType');
-  if (userType && ['professional', 'student', 'employer', 'tutor', 'client', 'admin'].includes(userType)) {
-    return userType as UserType;
-  }
-  return null;
+  return userType && ['professional', 'student', 'employer', 'tutor', 'client', 'admin'].includes(userType)
+    ? (userType as UserType)
+    : null;
 };
 
-const getUserName = (): string | null => {
-  return localStorage.getItem('userName');
-};
+const getUserName = (): string | null => localStorage.getItem('userName');
 
-// Function to derive pageTitle from path
 const getPageTitle = (pathname: string): string => {
   const pathParts = pathname.split('/').filter(part => part);
   if (pathParts.length === 0 && pathname === '/') return "Home";
@@ -117,32 +117,19 @@ const getPageTitle = (pathname: string): string => {
     "/login": "Sign In"
   };
 
-  if (customTitles[pathname]) {
-    return customTitles[pathname];
-  }
-
-  if (pathname.includes('/dashboard/') && pathname.includes('/notifications')) title = "Notifications";
-  if (pathname.includes('/dashboard/') && pathname.includes('/inbox')) title = "Inbox";
-
-  return title || "Page";
+  return customTitles[pathname] || title || "Page";
 };
 
-// Layout for authenticated users
+// Authenticated layout
 const AuthenticatedLayout = () => {
   const location = useLocation();
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">Loading...</div>
-      </div>
-    );
+    return <div className="min-h-screen flex items-center justify-center"><div className="text-center">Loading...</div></div>;
   }
 
-  if (!user) {
-    return <Navigate to="/signin" replace />;
-  }
+  if (!user) return <Navigate to="/signin" replace />;
 
   const userType = user.user_metadata?.user_type || 'student';
   const userName = user.user_metadata?.full_name || user.email || 'User';
@@ -155,93 +142,72 @@ const AuthenticatedLayout = () => {
   );
 };
 
-// Layout for public content that shows sidebar if logged in
+// Public content layout with sidebar if logged in
 const PublicContentLayout = () => {
   const location = useLocation();
 
   if (isAuthenticated()) {
-    const userType = getUserType();
-    const userName = getUserName();
-    const safeUserType = userType || 'student';
-    const safeUserName = userName || 'User';
+    const userType = getUserType() || 'student';
+    const userName = getUserName() || 'User';
     const pageTitle = getPageTitle(location.pathname);
 
     return (
-      <DashboardLayout userType={safeUserType} userName={safeUserName} pageTitle={pageTitle}>
+      <DashboardLayout userType={userType} userName={userName} pageTitle={pageTitle}>
         <Outlet />
       </DashboardLayout>
     );
   }
+
   return <Outlet />;
 };
 
-// Main App component wrapped with providers
+// App content
 const AppContent = () => {
-  // Sound management state
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
   const [volume, setVolume] = useState(0.5);
 
-  // Initialize sound system
   useEffect(() => {
-    // Initially mute audioPlayer to comply with autoplay restrictions
     audioPlayer.muted = true;
-
-    // Preload common sound effects
     audioPlayer.preload(['/click.mp3', '/page-turn.mp3']);
 
-    // Listen for first user interaction to enable audio
     const enableAudio = () => {
       if (!hasUserInteracted) {
         setHasUserInteracted(true);
         audioPlayer.muted = false;
         setIsSoundEnabled(true);
-
-        // Play a click sound immediately upon enabling audio (first interaction)
-        audioPlayer.play('/click.mp3', volume).catch(error => {
-          console.warn('Failed to play initial click sound:', error);
-        });
-
-        // Remove listeners after first interaction
+        audioPlayer.play('/click.mp3', volume).catch(console.warn);
         document.removeEventListener('click', enableAudio);
         document.removeEventListener('keydown', enableAudio);
         document.removeEventListener('touchstart', enableAudio);
       }
     };
 
-    // Add listeners for user interaction
     document.addEventListener('click', enableAudio);
     document.addEventListener('keydown', enableAudio);
     document.addEventListener('touchstart', enableAudio);
 
     return () => {
-      // Clean up listeners
       document.removeEventListener('click', enableAudio);
       document.removeEventListener('keydown', enableAudio);
       document.removeEventListener('touchstart', enableAudio);
     };
   }, [hasUserInteracted, volume]);
 
-  // Create click sound function
   const playClickSound = useCallback(() => {
     if (isSoundEnabled && hasUserInteracted) {
-      audioPlayer.play('/click.mp3', volume).catch(error => {
-        console.warn('Failed to play click sound:', error);
-      });
+      audioPlayer.play('/click.mp3', volume).catch(console.warn);
     }
   }, [isSoundEnabled, hasUserInteracted, volume]);
 
-  // Toggle sound function
   const toggleSound = useCallback(() => {
     const muted = audioPlayer.toggleMute();
     setIsSoundEnabled(!muted);
   }, []);
 
-  // Generate and set favicon when app loads
   useEffect(() => {
     const faviconDataURL = generateFaviconDataURL(32);
     if (faviconDataURL) {
-      // Create or update favicon link element
       let favicon = document.querySelector('link[rel="icon"]') as HTMLLinkElement;
       if (!favicon) {
         favicon = document.createElement('link');
@@ -267,7 +233,7 @@ const AppContent = () => {
             >
               <Router>
                 <Routes>
-                  {/* Fully Public Routes - No sidebar */}
+                  {/* Public Routes */}
                   <Route path="/" element={<Home />} />
                   <Route path="/about-us" element={<AboutUs />} />
                   <Route path="/contact-us" element={<ContactUs />} />
@@ -277,34 +243,20 @@ const AppContent = () => {
                   <Route path="/login" element={<SignInPage />} />
                   <Route path="/sitemap" element={<Sitemap />} />
                   <Route path="/signed-out" element={<SignedOutPage />} />
-
-                  {/* Profile Completion Route */}
                   <Route path="/profile-completion" element={<ProfileCompletion />} />
-
-                  {/* Admin Routes */}
                   <Route path="/admin/dashboard" element={<AdminDashboard />} />
-
-                  {/* Account Settings Routes - No sidebar/footer */}
                   <Route path="/account-settings" element={<AccountSettings />} />
-                  <Route path="/account-settings/professional" element={<AccountSettings />} />
                   <Route path="/account-settings/:userType" element={<AccountSettings />} />
 
-                  {/* Public Content Routes - Sidebar if logged in, otherwise no sidebar */}
+                  {/* Public With Optional Sidebar */}
                   <Route element={<PublicContentLayout />}>
-                    <Route path="/particle-performance" element={<ParticlePerformanceTest />} />
-                    <Route path="/butterfly-experience" element={<ParticleButterflyExperience />} />
                     <Route path="/courses" element={<CourseEnrollment />} />
                     <Route path="/job-board" element={<JobBoard />} />
-                    <Route path="/jobs" element={<JobBoard />} />
                     <Route path="/community-forum" element={<CommunityForum />} />
-                    <Route path="/forum" element={<CommunityForum />} />
-                    <Route path="/community" element={<CommunityForum />} />
-                    <Route path="/discussion" element={<CommunityForum />} />
                     <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
                     <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
-                    <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
-                    <Route path="/games" element={<GamesAndQuizzes />} />
-                    <Route path="/quizzes" element={<GamesAndQuizzes />} />
+                    <Route path="/fracture-fury" element={<FractureFury />} />
+                    <Route path="/medical-demo" element={<MedicalDemo />} />
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/feedback" element={<GeneralFeedbackForm />} />
                     <Route path="/ProfessionalsHandbook" element={<ProfessionalsHandbook />} />
@@ -321,30 +273,41 @@ const AppContent = () => {
                     <Route path="/general-feedback" element={<GeneralFeedbackForm />} />
                   </Route>
 
-                  {/* Authenticated Routes - Always have sidebar */}
+                  {/* Authenticated Routes */}
                   <Route element={<AuthenticatedLayout />}>
-                    <Route path="/professional-dashboard" element={<DashboardPage />} />
                     <Route path="/dashboard/professional" element={<DashboardPage />} />
                     <Route path="/dashboard/employer" element={<EmployerDashboard />} />
                     <Route path="/dashboard/tutor" element={<TutorDashboard />} />
                     <Route path="/dashboard/student" element={<StudentDashboard />} />
                     <Route path="/dashboard/client" element={<ClientDashboard />} />
 
-                    <Route path="/dashboard/:userType/notifications" element={<NotificationsPage />} />
-                    <Route path="/dashboard/:userType/inbox" element={<NotificationsPage />} />
-                    <Route path="/notifications/professional" element={<NotificationsPage />} />
-                    <Route path="/notifications/:userType" element={<NotificationsPage />} />
+                    {/* Notifications */}
+                    <Route path="/dashboard/:userType/notifications" element={<Notifications />} />
+                    <Route path="/dashboard/:userType/inbox" element={<Notifications />} />
+                    <Route path="/notifications" element={<Notifications />} />
+                    <Route path="/notifications/:userType" element={<Notifications />} />
+                    <Route path="/notifications/professional" element={<ProfessionalNotifications />} />
+                    <Route path="/notifications/tutor" element={<TutorNotifications />} />
+                    <Route path="/notifications/student" element={<StudentNotifications />} />
+                    <Route path="/notifications/employer" element={<EmployerNotifications />} />
+                    <Route path="/notifications/client" element={<ClientNotifications />} />
+
+                    {/* Score & KPI */}
                     <Route path="/score" element={<GlohsenScore />} />
                     <Route path="/score/calculate" element={<GlohsenScore />} />
                     <Route path="/score/details" element={<GlohsenScore />} />
+                    <Route path="/kpi-tracking" element={<KPITrackingPage />} />
+                    <Route path="/kpi-dashboard" element={<KPIDashboard />} />
 
+                    {/* Employer */}
                     <Route path="/employer/criteria" element={<EmployerCriteriaPage />} />
                     <Route path="/employer/payment" element={<EmployerPayment />} />
 
-                    <Route path="/kpi-tracking" element={<KPITrackingPage />} />
-                    <Route path="/kpi-dashboard" element={<KPIDashboard />} />
+                    {/* Wallet/Purse */}
                     <Route path="/purse/professional" element={<ProfessionalPurse />} />
                     <Route path="/purse/tutor" element={<TutorPurse />} />
+
+                    {/* Others */}
                     <Route path="/activity" element={<ActivityHistoryPage />} />
                     <Route path="/mlm" element={<MLMDashboard userId="temp-user-id" userType="professional" />} />
                     <Route path="/mlm-tree" element={<MLMTreePage />} />
@@ -360,7 +323,7 @@ const AppContent = () => {
   );
 };
 
-// Main App function that provides AuthProvider
+// Main App
 function App() {
   return (
     <AuthProvider>

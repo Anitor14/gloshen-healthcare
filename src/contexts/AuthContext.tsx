@@ -1,7 +1,23 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import type { User } from '@supabase/supabase-js'
+import type { User as SupabaseUser } from '@supabase/supabase-js'
 import type { SignUpData, SignInData, AuthResponse, AuthError } from '../services/authService'
 import { authService } from '../services/authService'
+import { UserRole } from '../lib/unis'
+
+// Extend Supabase User with custom metadata
+interface User extends SupabaseUser {
+  user_metadata?: {
+    user_type?: UserRole
+    full_name?: string
+    first_name?: string
+    last_name?: string
+    phone_number?: string
+    affiliate_link?: string
+    upline_uin?: string
+    setup_2fa?: boolean
+    registration_date?: string
+  }
+}
 
 // Define the AuthContext type
 interface AuthContextType {
@@ -34,7 +50,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     // Get initial user
     authService.getCurrentUser().then((user) => {
-      setUser(user)
+      setUser(user as User)
       setLoading(false)
     }).catch(() => {
       setLoading(false)
@@ -42,7 +58,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     // Listen for auth changes
     const { data: { subscription } } = authService.onAuthStateChange((user) => {
-      setUser(user)
+      setUser(user as User)
       setLoading(false)
     })
 
@@ -53,7 +69,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setLoading(true)
     const result = await authService.signUp(data)
     if (result.user) {
-      setUser(result.user)
+      setUser(result.user as User)
     }
     setLoading(false)
     return result
@@ -63,7 +79,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setLoading(true)
     const result = await authService.signIn(data)
     if (result.user) {
-      setUser(result.user)
+      setUser(result.user as User)
     }
     setLoading(false)
     return result

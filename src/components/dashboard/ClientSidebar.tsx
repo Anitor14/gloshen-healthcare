@@ -121,8 +121,8 @@ const ClientSidebar: React.FC = () => {
             <span>ACCOUNT SETTINGS</span>
           </Link>
           <Link 
-            to="/notifications/client"
-            className={getLinkClass('/notifications/client')}
+            to="/client-notifications"
+            className={getLinkClass('/client-notifications')}
           >
             <Bell size={20} />
             <span>NOTIFICATIONS</span>

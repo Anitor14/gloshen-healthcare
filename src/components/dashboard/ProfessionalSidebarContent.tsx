@@ -151,8 +151,8 @@ const ProfessionalSidebarContent: React.FC = () => {
             <span>ACCOUNT SETTINGS</span>
           </Link>
           <Link 
-            to="/notifications/professional"
-            className={getLinkClass('/notifications/professional')}
+            to="/professional-notifications"
+            className={getLinkClass('/professional-notifications')}
           >
             <Bell size={20} />
             <span>NOTIFICATIONS</span>

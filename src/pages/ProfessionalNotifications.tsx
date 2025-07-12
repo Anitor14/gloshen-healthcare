@@ -1,213 +1,620 @@
-import { useState, useEffect, useRef } from "react";
+
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
+import { Bell, BellOff, Stethoscope, GraduationCap, Users, Plus, Trash2, Clock, MessageSquare, Star } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bell, User, Briefcase, MessageSquare, Award, Calendar, CreditCard } from "lucide-react";
-import { Link } from "react-router-dom";
-import { createDustParticles } from "@/utils/dustParticles";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
-const ProfessionalNotifications = () => {
-  const [notifications, setNotifications] = useState([
-    { id: 1, type: 'job', title: 'New Job Opportunity', message: 'ICU Nurse position at Lagos General Hospital', time: '1 hour ago', read: false, priority: 'high' },
-    { id: 2, type: 'event', title: 'Upcoming Event', message: 'Webinar on "Advancements in Cardiology"', time: '3 hours ago', read: false, priority: 'medium' },
-    { id: 3, type: 'achievement', title: 'GLOHSEN Score Update', message: 'Your GLOHSEN score increased by 5 points', time: '6 hours ago', read: false, priority: 'high' },
-    { id: 4, type: 'message', title: 'New Message', message: 'Dr. Adebayo sent you a message', time: '1 day ago', read: true, priority: 'medium' },
-    { id: 5, type: 'payment', title: 'Payment Received', message: 'Payment of Q50,000 for locum job completed', time: '2 days ago', read: false, priority: 'low' }
-  ]);
-  const sidebarRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (sidebarRef.current) {
-      const { cleanup } = createDustParticles(sidebarRef.current);
-      return cleanup;
-    }
-  }, []);
-
-  const markAsRead = (id: number) => {
-    setNotifications(prev => prev.map(notif => 
-      notif.id === id ? { ...notif, read: true } : notif
-    ));
-  };
-
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'job': return <Briefcase className="w-5 h-5 text-red-600" />;
-      case 'event': return <Calendar className="w-5 h-5 text-[#D4AF37]" />;
-      case 'achievement': return <Award className="w-5 h-5 text-[#D4AF37]" />;
-      case 'message': return <MessageSquare className="w-5 h-5 text-gray-600" />;
-      case 'payment': return <CreditCard className="w-5 h-5 text-[#D4AF37]" />;
-      default: return <Bell className="w-5 h-5 text-gray-600" />;
-    }
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800';
-      case 'medium': return 'bg-yellow-100 text-yellow-800';
-      case 'low': return 'bg-gray-100 text-gray-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
+const NotificationSetting = ({ title, description, defaultChecked = true }) => {
+  const [enabled, setEnabled] = useState(defaultChecked);
+  
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      {/* Professional Sidebar - Consistent GLOHSEN Theme */}
-      <div className="w-64 bg-black text-white relative overflow-hidden">
-        <div className="p-4 border-b border-gray-700">
-          <h3 className="text-red-500 font-semibold mb-4">Professional Hub</h3>
-          <nav className="space-y-2">
-            <div className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors">
-              <Briefcase size={20} />
-              <span>JOB BOARD</span>
-            </div>
-            <div className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors">
-              <User size={20} />
-              <span>MY PROFILE</span>
-            </div>
-            <div className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors">
-              <Award size={20} />
-              <span>GLOHSEN SCORE</span>
-            </div>
-          </nav>
-        </div>
-
-        <div className="p-4 border-b border-gray-700">
-          <h3 className="text-red-500 font-semibold mb-4">Resources</h3>
-          <nav className="space-y-2">
-            <div className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors">
-              <Calendar size={20} />
-              <span>EVENTS</span>
-            </div>
-            <div className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors">
-              <MessageSquare size={20} />
-              <span>FORUM</span>
-            </div>
-          </nav>
-        </div>
-
-        <div className="p-4">
-          <h3 className="text-red-500 font-semibold mb-4">SETTINGS</h3>
-          <nav className="space-y-2">
-            <Link 
-              to="/professional-dashboard"
-              state={{ activeTab: 'profile' }}
-              className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors"
-            >
-              <User size={20} />
-              <span>MY PROFILE</span>
-            </Link>
-            <Link 
-              to="/account-settings/professional"
-              className="flex items-center space-x-3 p-2 text-[#D4AF37] hover:text-red-500 hover:bg-gray-800 rounded cursor-pointer transition-colors"
-            >
-              <User size={20} />
-              <span>ACCOUNT SETTINGS</span>
-            </Link>
-            <div className="flex items-center space-x-3 p-2 bg-gray-800 text-red-500 rounded cursor-pointer">
-              <Bell size={20} />
-              <span>NOTIFICATIONS</span>
-            </div>
-          </nav>
-        </div>
+    <div className="flex items-center justify-between py-3 border-b last:border-none">
+      <div className="space-y-0.5">
+        <p className="font-medium">{title}</p>
+        <p className="text-xs text-muted-foreground">{description}</p>
       </div>
-
-      {/* Main Content */}
-      <div className="flex-1 p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-800 mb-2">Professional Notifications</h1>
-          <p className="text-gray-600">Stay updated on job opportunities and career advancements</p>
-        </div>
-
-        <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid grid-cols-6 mb-6">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="job">Jobs</TabsTrigger>
-            <TabsTrigger value="event">Events</TabsTrigger>
-            <TabsTrigger value="achievement">Achievements</TabsTrigger>
-            <TabsTrigger value="message">Messages</TabsTrigger>
-            <TabsTrigger value="payment">Payments</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="all" className="space-y-4">
-            {notifications.map((notification) => (
-              <Card key={notification.id} className={`p-4 cursor-pointer transition-all hover:shadow-md ${!notification.read ? 'border-l-4 border-l-red-500 bg-red-50' : ''}`}>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-3">
-                    {getIcon(notification.type)}
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-1">
-                        <h3 className={`font-medium ${!notification.read ? 'font-semibold' : ''}`}>
-                          {notification.title}
-                        </h3>
-                        <Badge className={getPriorityColor(notification.priority)}>
-                          {notification.priority}
-                        </Badge>
-                      </div>
-                      <p className="text-gray-600 text-sm mb-2">{notification.message}</p>
-                      <p className="text-xs text-gray-400">{notification.time}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    {!notification.read && (
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => markAsRead(notification.id)}
-                      >
-                        Mark as Read
-                      </Button>
-                    )}
-                    <div className={`w-3 h-3 rounded-full ${!notification.read ? 'bg-red-500' : 'bg-gray-300'}`}></div>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </TabsContent>
-
-          {/* Filter by type tabs */}
-          {['job', 'event', 'achievement', 'message', 'payment'].map(type => (
-            <TabsContent key={type} value={type} className="space-y-4">
-              {notifications.filter(n => n.type === type).map((notification) => (
-                <Card key={notification.id} className={`p-4 cursor-pointer transition-all hover:shadow-md ${!notification.read ? 'border-l-4 border-l-red-500 bg-red-50' : ''}`}>
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start space-x-3">
-                      {getIcon(notification.type)}
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <h3 className={`font-medium ${!notification.read ? 'font-semibold' : ''}`}>
-                            {notification.title}
-                          </h3>
-                          <Badge className={getPriorityColor(notification.priority)}>
-                            {notification.priority}
-                          </Badge>
-                        </div>
-                        <p className="text-gray-600 text-sm mb-2">{notification.message}</p>
-                        <p className="text-xs text-gray-400">{notification.time}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      {!notification.read && (
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => markAsRead(notification.id)}
-                        >
-                          Mark as Read
-                        </Button>
-                      )}
-                      <div className={`w-3 h-3 rounded-full ${!notification.read ? 'bg-red-500' : 'bg-gray-300'}`}></div>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </TabsContent>
-          ))}
-        </Tabs>
-      </div>
+      <Switch checked={enabled} onCheckedChange={setEnabled} />
     </div>
   );
 };
 
-export default ProfessionalNotifications;
+const ProfessionalNotifications = () => {
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  
+  // Custom alerts for professionals
+  const [customAlerts, setCustomAlerts] = useState([
+    { id: 1, name: "High Priority Patient", enabled: true },
+    { id: 2, name: "Equipment Maintenance Due", enabled: false },
+  ]);
+  
+  const [newAlertName, setNewAlertName] = useState("");
+  
+  // Predefined professional alerts
+  const [professionalAlerts, setProfessionalAlerts] = useState({
+    wakeUpAlert: false,
+    clientFeedback: true,
+    employerFeedback: true,
+  });
 
+  // Wake-up alert settings
+  const [wakeUpSettings, setWakeUpSettings] = useState({
+    time: "06:00",
+    date: new Date().toISOString().split('T')[0], // Today's date
+    repeat: "daily"
+  });
+  
+  const handleSave = () => {
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setLoading(false);
+      toast({
+        title: "Professional notification settings saved",
+        description: "Your professional notification preferences have been updated successfully.",
+      });
+    }, 1000);
+  };
+
+  const addCustomAlert = () => {
+    if (newAlertName.trim()) {
+      setCustomAlerts([
+        ...customAlerts,
+        { id: Date.now(), name: newAlertName.trim(), enabled: true }
+      ]);
+      setNewAlertName("");
+    }
+  };
+
+  const removeCustomAlert = (id) => {
+    setCustomAlerts(customAlerts.filter(alert => alert.id !== id));
+  };
+
+  const toggleCustomAlert = (id) => {
+    setCustomAlerts(customAlerts.map(alert => 
+      alert.id === id ? { ...alert, enabled: !alert.enabled } : alert
+    ));
+  };
+
+  const toggleProfessionalAlert = (key) => {
+    setProfessionalAlerts(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+  };
+  
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen max-h-screen overflow-y-auto bg-gradient-to-br from-red-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <main className="container mx-auto px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <Card className="p-8 shadow-xl border-0 bg-white/90 backdrop-blur-sm dark:bg-gray-900/90">
+            {/* Professional Header */}
+            <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-gradient-to-r from-red-500 to-red-600 rounded-lg">
+                  <Stethoscope className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-red-600 to-red-700 bg-clip-text text-transparent">
+                    Professional Notifications
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-300 mt-1">
+                    Manage your healthcare professional communication preferences
+                  </p>
+                </div>
+              </div>
+              <Button 
+                variant="outline" 
+                className="flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20" 
+                onClick={() => {
+                  toast({
+                    title: "All professional notifications cleared",
+                    description: "Your notification queue has been cleared.",
+                  });
+                }}
+              >
+                <BellOff size={16} /> 
+                Clear All
+              </Button>
+            </div>
+            
+            <Tabs defaultValue="email" className="w-full">
+              <TabsList className="grid grid-cols-4 mb-8 bg-gradient-to-r from-red-50 to-yellow-50 dark:from-gray-800 dark:to-gray-700 sticky top-0 z-10">
+                <TabsTrigger 
+                  value="email" 
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-600 data-[state=active]:to-red-700 data-[state=active]:text-white"
+                >
+                  Email
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="push" 
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-600 data-[state=active]:to-red-700 data-[state=active]:text-white"
+                >
+                  Push Notifications
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="sms" 
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-600 data-[state=active]:to-red-700 data-[state=active]:text-white"
+                >
+                  SMS
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="custom" 
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-600 data-[state=active]:to-red-700 data-[state=active]:text-white"
+                >
+                  <Star className="h-4 w-4 mr-2" />
+                  Customised Alerts
+                </TabsTrigger>
+              </TabsList>
+              
+              <div className="max-h-[70vh] overflow-y-auto pr-2">
+              <TabsContent value="email" className="space-y-6">
+                <div className="bg-gradient-to-r from-red-50 to-yellow-50 dark:from-red-900/20 dark:to-yellow-900/20 p-4 rounded-lg mb-6 border border-red-200 dark:border-red-800">
+                  <p className="text-sm text-red-800 dark:text-red-200">
+                    Professional email notifications will be sent to <strong>professional@example.com</strong>
+                  </p>
+                </div>
+                
+                {/* Professional Development Section */}
+                <div className="bg-gradient-to-r from-red-50 to-yellow-50 dark:from-gray-800 dark:to-gray-700 p-1 rounded-lg">
+                  <div className="bg-white dark:bg-gray-900 p-6 rounded-lg">
+                    <div className="flex items-center gap-3 mb-4">
+                      <GraduationCap className="h-5 w-5 text-red-600" />
+                      <h3 className="font-semibold text-lg text-red-900 dark:text-red-100">Professional Development</h3>
+                    </div>
+                    <div className="space-y-1">
+                      <NotificationSetting
+                        title="CME Course Updates"
+                        description="Notifications about relevant continuing medical education courses"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="GLOHSEN Score Changes"
+                        description="Updates when your professional competency score changes"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Certification Reminders"
+                        description="Reminders about upcoming certification renewals and deadlines"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Medical Journal Updates"
+                        description="New publications and research in your specialty areas"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Conference & Webinar Invitations"
+                        description="Professional conferences, workshops, and training opportunities"
+                        defaultChecked={true}
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Career Opportunities */}
+                <div className="bg-gradient-to-r from-yellow-50 to-red-50 dark:from-gray-800 dark:to-gray-700 p-1 rounded-lg">
+                  <div className="bg-white dark:bg-gray-900 p-6 rounded-lg">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Stethoscope className="h-5 w-5 text-yellow-600" />
+                      <h3 className="font-semibold text-lg text-yellow-900 dark:text-yellow-100">Career Opportunities</h3>
+                    </div>
+                    <div className="space-y-1">
+                      <NotificationSetting
+                        title="Healthcare Job Matches"
+                        description="New positions matching your medical specialty and experience"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Application Status Updates"
+                        description="Updates on your healthcare job applications and interview requests"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Employer Interest"
+                        description="When healthcare employers view or express interest in your profile"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Locum & Contract Opportunities"
+                        description="Short-term and contract positions in your area"
+                        defaultChecked={false}
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Professional Network */}
+                <div className="bg-gradient-to-r from-red-50 to-yellow-50 dark:from-gray-800 dark:to-gray-700 p-1 rounded-lg">
+                  <div className="bg-white dark:bg-gray-900 p-6 rounded-lg">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Users className="h-5 w-5 text-red-600" />
+                      <h3 className="font-semibold text-lg text-red-900 dark:text-red-100">Professional Network</h3>
+                    </div>
+                    <div className="space-y-1">
+                      <NotificationSetting
+                        title="Colleague Messages"
+                        description="Direct messages from other healthcare professionals"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Professional Forum Activity"
+                        description="Updates from medical discussions and case studies you follow"
+                        defaultChecked={false}
+                      />
+                      <NotificationSetting
+                        title="Mentorship Opportunities"
+                        description="Invitations to mentor students or participate in mentorship programs"
+                        defaultChecked={true}
+                      />
+                      <NotificationSetting
+                        title="Peer Collaboration Requests"
+                        description="Research collaboration and professional project invitations"
+                        defaultChecked={true}
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Account & Security */}
+                <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                  <h3 className="font-semibold text-lg mb-4">Account & Security</h3>
+                  <div className="space-y-1">
+                    <NotificationSetting
+                      title="Security Alerts"
+                      description="Important security notifications for your professional account"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Profile Updates"
+                      description="Changes to your professional credentials and account details"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Privacy Settings Changes"
+                      description="Updates to your professional profile privacy settings"
+                      defaultChecked={true}
+                    />
+                  </div>
+                </div>                </TabsContent>
+                
+              <TabsContent value="push" className="space-y-6">
+                <div className="bg-gradient-to-r from-yellow-50 to-red-50 dark:from-yellow-900/20 dark:to-red-900/20 p-4 rounded-lg mb-6 border border-yellow-200 dark:border-yellow-800">
+                  <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                    Push notifications will appear on your device for urgent professional updates. Ensure notifications are enabled in your device settings.
+                  </p>
+                </div>
+                
+                <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                  <h3 className="font-semibold text-lg mb-4">Mobile Push Notifications</h3>
+                  <div className="space-y-1">
+                    <NotificationSetting
+                      title="Urgent Healthcare Alerts"
+                      description="Critical updates requiring immediate attention"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Patient Messages"
+                      description="Real-time notifications for patient communications"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Shift & Schedule Updates"
+                      description="Changes to your work schedule or shifts"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="CME Deadlines"
+                      description="Approaching continuing education deadlines"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Peer Consultations"
+                      description="Consultation requests from colleagues"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Professional Updates"
+                      description="Important GLOHSEN platform updates for professionals"
+                      defaultChecked={true}
+                    />
+                  </div>
+                </div>
+                
+                <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                  <h3 className="font-semibold text-lg mb-4">Desktop Notifications</h3>
+                  <div className="space-y-1">
+                    <NotificationSetting
+                      title="Browser Notifications"
+                      description="Allow desktop notifications while using the platform"
+                      defaultChecked={false}
+                    />
+                    <NotificationSetting
+                      title="System Integration"
+                      description="Integrate with your healthcare management systems"
+                      defaultChecked={false}
+                    />
+                  </div>
+                </div>                </TabsContent>
+              
+              <TabsContent value="sms" className="space-y-6">
+                <div className="bg-gradient-to-r from-red-50 to-yellow-50 dark:from-red-900/20 dark:to-yellow-900/20 p-4 rounded-lg mb-6 border border-red-200 dark:border-red-800">
+                  <p className="text-sm text-red-800 dark:text-red-200">
+                    SMS notifications will be sent to <strong>+234 800 123 4567</strong> for critical professional updates. Standard message rates may apply.
+                  </p>
+                </div>
+                
+                <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                  <h3 className="font-semibold text-lg mb-4">SMS Notifications</h3>
+                  <div className="space-y-1">
+                    <NotificationSetting
+                      title="Emergency Alerts"
+                      description="Critical security and emergency notifications"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Interview Confirmations"
+                      description="Healthcare job interview reminders and confirmations"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Certification Expiry"
+                      description="Critical reminders for expiring medical certifications"
+                      defaultChecked={true}
+                    />
+                    <NotificationSetting
+                      title="Urgent Professional Messages"
+                      description="High-priority messages from healthcare institutions"
+                      defaultChecked={false}
+                    />
+                    <NotificationSetting
+                      title="Schedule Changes"
+                      description="Last-minute changes to work schedules or assignments"
+                      defaultChecked={true}
+                    />
+                  </div>
+                </div>                </TabsContent>
+
+                {/* NEW CUSTOMISED ALERTS TAB */}
+                <TabsContent value="custom" className="space-y-6">
+                <div className="bg-gradient-to-r from-red-50 via-yellow-50 to-red-50 dark:from-red-900/20 dark:via-yellow-900/20 dark:to-red-900/20 p-4 rounded-lg mb-6 border border-yellow-500 dark:border-yellow-600">
+                  <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                    <Star className="h-4 w-4 inline mr-2 text-yellow-600" />
+                    Create personalized alerts tailored to your professional needs and preferences.
+                  </p>
+                </div>
+
+                {/* Predefined Professional Alerts */}
+                <div className="bg-gradient-to-r from-red-50 to-yellow-50 dark:from-gray-800 dark:to-gray-700 p-1 rounded-lg">
+                  <div className="bg-white dark:bg-gray-900 p-6 rounded-lg">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Clock className="h-5 w-5 text-red-600" />
+                      <h3 className="font-semibold text-lg text-red-900 dark:text-red-100">Professional Alert Preferences</h3>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between py-3 border-b">
+                        <div className="space-y-0.5">
+                          <p className="font-medium">Wake-up Alert</p>
+                          <p className="text-xs text-muted-foreground">Receive alerts to help you wake up for early shifts</p>
+                        </div>
+                        <Switch 
+                          checked={professionalAlerts.wakeUpAlert} 
+                          onCheckedChange={() => toggleProfessionalAlert('wakeUpAlert')} 
+                        />
+                      </div>
+                      
+                      {/* Wake-up alert time/date settings */}
+                      {professionalAlerts.wakeUpAlert && (
+                        <div className="ml-4 mt-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg space-y-4">
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Time
+                              </label>
+                              <input
+                                type="time"
+                                value={wakeUpSettings.time}
+                                onChange={(e) =>
+                                  setWakeUpSettings({
+                                    ...wakeUpSettings,
+                                    time: e.target.value,
+                                  })
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white"
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Date
+                              </label>
+                              <input
+                                type="date"
+                                value={wakeUpSettings.date}
+                                onChange={(e) =>
+                                  setWakeUpSettings({
+                                    ...wakeUpSettings,
+                                    date: e.target.value,
+                                  })
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white"
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Repeat
+                              </label>
+                              <select
+                                value={wakeUpSettings.repeat}
+                                onChange={(e) =>
+                                  setWakeUpSettings({
+                                    ...wakeUpSettings,
+                                    repeat: e.target.value,
+                                  })
+                                }
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 dark:bg-gray-700 dark:text-white"
+                              >
+                                <option value="once">Once</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekdays">Weekdays</option>
+                                <option value="weekends">Weekends</option>
+                              </select>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                            <Clock className="h-4 w-4" />
+                            <span>
+                              Next alert: {wakeUpSettings.date} at {wakeUpSettings.time}
+                              {wakeUpSettings.repeat !== 'once' && ` (${wakeUpSettings.repeat})`}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between py-3 border-b">
+                        <div className="space-y-0.5">
+                          <p className="font-medium">Client Feedback Notifications</p>
+                          <p className="text-xs text-muted-foreground">Get notified when clients provide feedback on your services</p>
+                        </div>
+                        <Switch 
+                          checked={professionalAlerts.clientFeedback} 
+                          onCheckedChange={() => toggleProfessionalAlert('clientFeedback')} 
+                        />
+                      </div>
+                      <div className="flex items-center justify-between py-3">
+                        <div className="space-y-0.5">
+                          <p className="font-medium">Employer Feedback Notifications</p>
+                          <p className="text-xs text-muted-foreground">Receive alerts when employers review your performance</p>
+                        </div>
+                        <Switch 
+                          checked={professionalAlerts.employerFeedback} 
+                          onCheckedChange={() => toggleProfessionalAlert('employerFeedback')} 
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Custom Alert Creation */}
+                <div className="bg-gradient-to-r from-yellow-50 to-red-50 dark:from-gray-800 dark:to-gray-700 p-1 rounded-lg">
+                  <div className="bg-white dark:bg-gray-900 p-6 rounded-lg">
+                    <div className="flex items-center gap-3 mb-4">
+                      <MessageSquare className="h-5 w-5 text-yellow-600" />
+                      <h3 className="font-semibold text-lg text-yellow-900 dark:text-yellow-100">Create Custom Alerts</h3>
+                    </div>
+                    
+                    <div className="flex gap-2 mb-6">
+                      <Input
+                        placeholder="Enter custom alert name..."
+                        value={newAlertName}
+                        onChange={(e) => setNewAlertName(e.target.value)}
+                        className="flex-1"
+                        onKeyPress={(e) => e.key === 'Enter' && addCustomAlert()}
+                      />
+                      <Button 
+                        onClick={addCustomAlert}
+                        disabled={!newAlertName.trim()}
+                        className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Alert
+                      </Button>
+                    </div>
+
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-3">Your Custom Alerts</h4>
+                      {customAlerts.map((alert) => (
+                        <div key={alert.id} className="flex items-center justify-between p-3 bg-gradient-to-r from-red-50 to-yellow-50 dark:from-gray-800 dark:to-gray-700 rounded-lg border border-red-200 dark:border-red-800">
+                          <div className="flex items-center gap-3">
+                            <Switch 
+                              checked={alert.enabled} 
+                              onCheckedChange={() => toggleCustomAlert(alert.id)}
+                            />
+                            <span className="font-medium text-gray-900 dark:text-gray-100">{alert.name}</span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeCustomAlert(alert.id)}
+                            className="text-red-600 hover:text-red-800 hover:bg-red-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                      {customAlerts.length === 0 && (
+                        <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+                          No custom alerts created yet. Add your first custom alert above.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>                </TabsContent>
+              </div>
+            </Tabs>
+            
+            <Separator className="my-8" />
+            
+            {/* Professional Schedule Settings */}
+            <div className="bg-gradient-to-r from-red-50 via-yellow-50 to-red-50 dark:from-gray-800 dark:to-gray-700 p-6 rounded-lg mb-6">
+              <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                <Bell className="h-5 w-5 text-red-600" />
+                Professional Notification Schedule
+              </h3>
+              <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">Configure when you want to receive professional notifications:</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <p className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Preferred Hours</p>
+                  <select className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                    <option>Anytime (24/7 for emergencies)</option>
+                    <option>Business Hours (8am - 6pm)</option>
+                    <option>Extended Hours (6am - 10pm)</option>
+                    <option>On-Call Hours Only</option>
+                    <option>Custom Schedule</option>
+                  </select>
+                </div>
+                <div>
+                  <p className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Work Days</p>
+                  <select className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                    <option>All days (Emergency availability)</option>
+                    <option>Weekdays only</option>
+                    <option>Shift schedule</option>
+                    <option>Custom schedule</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            {/* Action Buttons */}
+            <div className="flex justify-end space-x-4 pt-4">
+              <Button 
+                variant="outline" 
+                className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                Cancel
+              </Button>
+              <Button 
+                className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6"
+                onClick={handleSave}
+                disabled={loading}
+              >
+                {loading ? "Saving..." : "Save Professional Preferences"}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </main>
+    </div>
+    </ErrorBoundary>
+  );
+};
+
+export default ProfessionalNotifications;
