@@ -61,6 +61,7 @@ import AccessibilityStatement from "./pages/AccessibilityStatement";
 import Support from "./pages/Support";
 import FractureFury from "./pages/FractureFury";
 import MedicalDemo from "./pages/MedicalDemo";
+import ThreeDModelBonesPage from "./pages/ThreeDModelBonesPage";
 
 // Helper functions to interact with localStorage
 const isAuthenticated = (): boolean => {
@@ -109,6 +110,11 @@ const getPageTitle = (pathname: string): string => {
     "/job-board": "Job Board",
     "/community-forum": "Community Forum",
     "/games-quizzes": "Games & Quizzes",
+    "/3d-model-bones": "3D Model Bones - Complete Human Skeleton",
+    "/3d-bones": "3D Model Bones - Complete Human Skeleton", 
+    "/bones-3d": "3D Model Bones - Complete Human Skeleton",
+    "/fracture-fury": "Fracture Fury Game",
+    "/medical-demo": "Medical Visualization Demo",
     "/blog": "Blog",
     "/feedback": "Feedback",
     "/profile-completion": "Complete Your Profile",
@@ -288,6 +294,9 @@ function App() {
                     <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
                 <Route path="/fracture-fury" element={<FractureFury />} />
                 <Route path="/medical-demo" element={<MedicalDemo />} />
+                <Route path="/3d-model-bones" element={<ThreeDModelBonesPage />} />
+                <Route path="/3d-bones" element={<ThreeDModelBonesPage />} />
+                <Route path="/bones-3d" element={<ThreeDModelBonesPage />} />
                 <Route path="/medical-visualization" element={<MedicalDemo />} />
                 <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
                 <Route path="/games" element={<GamesAndQuizzes />} />

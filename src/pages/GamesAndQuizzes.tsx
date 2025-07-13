@@ -280,6 +280,34 @@ const allGamesAndQuizzes: EnhancedGame[] = [
     courseTier: "free"
   },
   {
+    id: "3d-model-bones",
+    title: "3D Model Bones",
+    description: "Complete interactive human skeleton with 206 bones - medical-grade 3D visualization and educational hotspots",
+    icon: Bone,
+    color: "from-slate-500 to-blue-600",
+    difficulty: "All Levels",
+    students: "15.2k",
+    rating: 4.9,
+    estimatedTime: "45 min",
+    category: "Anatomy",
+    isNew: true,
+    featured: true,
+    tags: ["3D Visualization", "Skeleton", "Medical Education", "Interactive", "Anatomy"],
+    courseField: "Anatomy & Physiology",
+    completionRate: 97,
+    hotStreak: 12,
+    timeToComplete: "45m",
+    ratingSystem: {
+      stars: 5,
+      thumbsUp: 1542,
+      thumbsDown: 8,
+      doubleThumbsUp: 387
+    },
+    buyCoursePrice: "Free",
+    courseTier: "free",
+    linkTo: "/3d-model-bones"
+  },
+  {
     id: "fracture-fury",
     title: "Fracture Fury",
     description: "Master orthopedic diagnosis and fracture management through progressive bone pathology challenges",
@@ -1816,6 +1844,13 @@ const GamesAndQuizzes = () => {
     if (gameId === 'fracture-fury') {
       // Navigate to the fracture fury game
       window.location.href = '/fracture-fury';
+      return;
+    }
+    
+    // Handle 3D Model Bones specifically
+    if (gameId === '3d-model-bones') {
+      // Navigate to the 3D Model Bones experience
+      window.location.href = '/3d-model-bones';
       return;
     }
     
