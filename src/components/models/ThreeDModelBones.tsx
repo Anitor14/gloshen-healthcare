@@ -512,7 +512,7 @@ const ThreeDModelBones: React.FC<ThreeDModelBonesProps> = memo(({
                     size="sm"
                     onClick={() => {
                       // Create skull bone data entry if it doesn't exist
-                      const skullData = {
+                      const skullData: BoneData = {
                         id: 'skull-complete',
                         name: 'Complete Human Skull',
                         category: 'axial-skeleton',
