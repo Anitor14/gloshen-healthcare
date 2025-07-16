@@ -517,7 +517,7 @@ const ThreeDModelBones: React.FC<ThreeDModelBonesProps> = memo(({
                         name: 'Complete Human Skull',
                         category: 'axial-skeleton',
                         subcategory: 'cranium',
-                        side: 'bilateral',
+                        side: 'single',
                         description: 'Complete cranium with 22 bones including cranial and facial skeleton',
                         clinicalSignificance: 'Houses and protects brain, sensory organs; provides muscle attachments',
                         anatomicalDetails: 'Neurocranium (8 bones) and viscerocranium (14 bones) with sutures, foramina, and sinuses',

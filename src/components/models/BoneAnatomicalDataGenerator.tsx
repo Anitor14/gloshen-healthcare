@@ -162,6 +162,21 @@ const generateSkullBoneData = (boneId: string, boneData: BoneData): BoneAnatomic
         bloodSupply: 'Dura mater and skull'
       }
     ],
+    shaftFeatures: [],
+    ligamentalAttachments: [],
+    muscularAttachments: [
+      {
+        name: 'Temporalis',
+        description: 'Temporal muscle attachment',
+        position: [0.4, 0, 0] as [number, number, number],
+        significance: 'Jaw closure and chewing',
+        muscle: 'Temporalis',
+        attachmentType: 'origin' as const,
+        function: 'Jaw elevation and retraction'
+      }
+    ],
+    majorParts: [],
+    clinicalCorrelations: [],
     educationalContent: {
       basicAnatomy: [
         `The ${boneData.name} forms part of the skull protecting the brain`,
@@ -358,6 +373,13 @@ const generateVertebraData = (boneId: string, boneData: BoneData): BoneAnatomica
 // Upper limb bone data generator
 const generateUpperLimbBoneData = (boneId: string, boneData: BoneData): BoneAnatomicalData => {
   const commonUpperLimbFeatures = {
+    bonySulci: [],
+    vascularGrooves: [],
+    shaftFeatures: [],
+    ligamentalAttachments: [],
+    muscularAttachments: [],
+    majorParts: [],
+    clinicalCorrelations: [],
     educationalContent: {
       basicAnatomy: [
         `The ${boneData.name} is part of the upper extremity`,

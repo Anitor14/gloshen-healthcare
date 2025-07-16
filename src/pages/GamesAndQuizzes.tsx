@@ -158,6 +158,7 @@ interface EnhancedGame {
   };
   buyCoursePrice?: string;
   courseTier: 'free' | 'premium' | 'pro';
+  linkTo?: string;
 }
 
 // Theme interface
@@ -225,8 +226,35 @@ interface GameState {
   isPlaying: boolean;
 }
 
-// Comprehensive games and quizzes data with enhanced features - ALL 22 GAMES
+// Comprehensive games and quizzes data with enhanced features - ALL 23 GAMES
 const allGamesAndQuizzes: EnhancedGame[] = [
+  {
+    id: "surgical-training",
+    title: "Surgical Eye-Hand Coordination Training",
+    description: "Advanced 3D ball arrangement game designed to enhance surgical precision, reduce tremor, and improve eye-hand coordination for medical professionals",
+    icon: Target,
+    color: "from-emerald-500 to-teal-600",
+    difficulty: "Advanced",
+    students: "2.1k",
+    rating: 4.9,
+    estimatedTime: "15 min",
+    category: "Surgical Skills",
+    isNew: true,
+    featured: true,
+    tags: ["Surgery", "Precision", "3D", "Training", "Coordination"],
+    courseField: "Surgical Training",
+    completionRate: 87,
+    hotStreak: 12,
+    timeToComplete: "15m",
+    ratingSystem: {
+      stars: 5,
+      thumbsUp: 298,
+      thumbsDown: 7,
+      doubleThumbsUp: 89
+    },
+    buyCoursePrice: "$49.99",
+    courseTier: "premium"
+  },
   {
     id: "clotquest",
     title: "ClotQuest",
@@ -1831,6 +1859,13 @@ const GamesAndQuizzes = () => {
       setTimeout(() => {
         playGameMusic(gameId);
       }, 500);
+    }
+    
+    // Handle Surgical Training specifically
+    if (gameId === 'surgical-training') {
+      // Navigate to the surgical training game
+      window.location.href = '/surgical-training';
+      return;
     }
     
     // Handle Diagnostic Detective specifically
