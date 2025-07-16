@@ -3,15 +3,15 @@ import { EnhancedBoneData } from './UniversalBoneModel';
 // Enhanced Femur Anatomical Data with Netter Atlas accuracy
 export const ENHANCED_FEMUR_DATA: EnhancedBoneData = {
   // Base data from BonesCatalog
-  id: 'femur-left',
-  name: 'Left Femur',
+  id: 'femur-right',
+  name: 'Right Femur',
   category: 'lower-limb',
   subcategory: 'thigh',
-  side: 'left',
+  side: 'right',
   description: 'Longest and strongest bone in the human body, extending from hip to knee',
   clinicalSignificance: 'Weight-bearing bone; common fracture sites include neck, shaft, and supracondylar region',
   anatomicalDetails: 'Consists of head, neck, greater and lesser trochanters, shaft, and distal condyles',
-  position: [-2, -15, 0],
+  position: [3, -8, 0],
   scale: [1, 1, 1],
   rotation: [0, 0, 0],
   color: '#f4f1e8',
@@ -571,7 +571,7 @@ export const ENHANCED_SKULL_DATA: EnhancedBoneData = {
   name: 'Complete Human Skull',
   category: 'axial-skeleton',
   subcategory: 'cranium',
-  side: 'bilateral',
+  side: 'single',
   description: 'Complete cranium composed of 22 bones forming the protective enclosure for the brain and sensory organs',
   clinicalSignificance: 'Houses and protects the brain, houses sensory organs, provides attachment sites for muscles of mastication and facial expression',
   anatomicalDetails: 'Consists of 8 cranial bones (neurocranium) and 14 facial bones (viscerocranium) united by sutures',
@@ -1232,7 +1232,7 @@ export const ENHANCED_TIBIA_DATA: Partial<EnhancedBoneData> = {
 
 // Export all enhanced bone data
 export const ENHANCED_BONE_DATABASE: Record<string, EnhancedBoneData | Partial<EnhancedBoneData>> = {
-  'femur-left': ENHANCED_FEMUR_DATA,
+  'femur-right': ENHANCED_FEMUR_DATA,
   'skull-complete': ENHANCED_SKULL_DATA,
   'humerus-left': ENHANCED_HUMERUS_DATA,
   'tibia-left': ENHANCED_TIBIA_DATA,

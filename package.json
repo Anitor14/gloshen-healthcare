@@ -54,6 +54,7 @@
     "@types/d3": "^7.4.3",
     "@types/html2canvas": "^1.0.0",
     "@types/three": "^0.177.0",
+    "caniuse-lite": "^1.0.30001727",
     "cannon-es": "^0.20.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -89,6 +90,7 @@
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.177.0",
     "three-mesh-bvh": "^0.9.0",
+    "update": "^0.7.4",
     "vaul": "^0.9.3",
     "webxr-polyfill": "^2.0.3",
     "zod": "^3.23.8"

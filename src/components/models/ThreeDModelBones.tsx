@@ -493,8 +493,8 @@ const ThreeDModelBones: React.FC<ThreeDModelBonesProps> = memo(({
                     variant="default"
                     size="sm"
                     onClick={() => {
-                      handleBoneSelect(BONE_CATALOG['femur-left']);
-                      analytics.trackInteraction('featured_model_selected', 'femur-left');
+                      handleBoneSelect(BONE_CATALOG['femur-right']);
+                      analytics.trackInteraction('featured_model_selected', 'femur-right');
                     }}
                     className="w-full justify-between bg-blue-600 hover:bg-blue-700"
                   >

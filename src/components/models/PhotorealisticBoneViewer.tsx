@@ -414,6 +414,163 @@ const InformationPanel: React.FC = memo(() => {
 
 InformationPanel.displayName = 'InformationPanel';
 
+// Enhanced AnatomicalHotspot component with Float animations
+interface AnatomicalHotspotProps {
+  position: [number, number, number];
+  title: string;
+  description: string;
+  significance: string;
+  type: 'bony' | 'vascular' | 'muscular' | 'ligamental' | 'clinical';
+  visible: boolean;
+  onClick: () => void;
+}
+
+const AnatomicalHotspot: React.FC<AnatomicalHotspotProps> = memo(({ 
+  position, 
+  title, 
+  description, 
+  significance, 
+  type,
+  visible,
+  onClick 
+}) => {
+  const [hovered, setHovered] = useState(false);
+  const meshRef = useRef<THREE.Mesh>(null);
+
+  const colors = {
+    bony: '#3b82f6',      // Blue
+    vascular: '#ef4444',  // Red  
+    muscular: '#10b981',  // Green
+    ligamental: '#f59e0b', // Orange
+    clinical: '#8b5cf6'   // Purple
+  };
+
+  useFrame((state) => {
+    if (meshRef.current && visible) {
+      meshRef.current.scale.setScalar(hovered ? 1.3 : 1);
+      meshRef.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 3) * 0.05;
+    }
+  });
+
+  if (!visible) return null;
+
+  return (
+    <group position={position}>
+      <Float speed={2} rotationIntensity={0.5} floatIntensity={0.2}>
+        <mesh
+          ref={meshRef}
+          onClick={onClick}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHovered(true);
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setHovered(false);
+            document.body.style.cursor = 'auto';
+          }}
+        >
+          <sphereGeometry args={[0.08, 12, 12]} />
+          <meshStandardMaterial 
+            color={colors[type]} 
+            emissive={colors[type]}
+            emissiveIntensity={hovered ? 0.4 : 0.2}
+            transparent
+            opacity={0.9}
+          />
+        </mesh>
+      </Float>
+      
+      {hovered && (
+        <Html distanceFactor={8}>
+          <div className="bg-black/90 text-white p-3 rounded-lg max-w-64 text-sm pointer-events-none shadow-xl">
+            <div className="font-semibold text-blue-300 mb-1">{title}</div>
+            <div className="text-gray-200 mb-2">{description}</div>
+            <div className="text-xs text-gray-400 italic">{significance}</div>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+});
+
+AnatomicalHotspot.displayName = 'AnatomicalHotspot';
+
+// Enhanced MuscleAttachment component with animations
+interface MuscleAttachmentProps {
+  position: [number, number, number];
+  name: string;
+  type: 'origin' | 'insertion';
+  attachment: string;
+  function: string;
+  visible: boolean;
+  innervation?: string;
+}
+
+const MuscleAttachment: React.FC<MuscleAttachmentProps> = memo(({ 
+  position, 
+  name, 
+  type, 
+  attachment,
+  function: muscleFunction,
+  visible,
+  innervation
+}) => {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const [hovered, setHovered] = useState(false);
+
+  const color = type === 'origin' ? '#f59e0b' : '#8b5cf6'; // Orange for origin, Purple for insertion
+
+  useFrame((state) => {
+    if (meshRef.current && visible) {
+      meshRef.current.rotation.y = state.clock.elapsedTime * 2;
+      meshRef.current.rotation.x = Math.sin(state.clock.elapsedTime) * 0.2;
+    }
+  });
+
+  if (!visible) return null;
+
+  return (
+    <group position={position}>
+      <mesh
+        ref={meshRef}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={() => setHovered(false)}
+      >
+        <boxGeometry args={[0.15, 0.05, 0.15]} />
+        <meshStandardMaterial 
+          color={color}
+          emissive={color}
+          emissiveIntensity={0.3}
+          transparent
+          opacity={0.8}
+        />
+      </mesh>
+      
+      {hovered && (
+        <Html distanceFactor={10}>
+          <div className="bg-black/90 text-white p-2 rounded max-w-56 text-xs pointer-events-none">
+            <div className="font-semibold text-yellow-300">{name}</div>
+            <div className="text-gray-300 mb-1">{attachment}</div>
+            <div className="text-xs text-gray-400">{muscleFunction}</div>
+            <div className="text-xs text-blue-300 mt-1">({type})</div>
+            {innervation && (
+              <div className="text-xs text-green-300 mt-1">
+                <strong>Innervation:</strong> {innervation}
+              </div>
+            )}
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+});
+
+MuscleAttachment.displayName = 'MuscleAttachment';
+
 // Main photorealistic bone viewer component
 interface PhotorealisticBoneViewerProps {
   boneId: string;
@@ -639,6 +796,60 @@ const PhotorealisticBoneViewer: React.FC<PhotorealisticBoneViewerProps> = memo((
             showLigaments={showLigaments}
             onHotspotClick={handleHotspotClick}
           />
+          
+          {/* Enhanced Anatomical Hotspots */}
+          {boneData.bonySulci?.map((sulcus, index) => (
+            <AnatomicalHotspot
+              key={`sulcus-${index}`}
+              position={sulcus.position as [number, number, number]}
+              title={sulcus.name}
+              description={sulcus.description}
+              significance={sulcus.significance || 'Anatomical feature'}
+              type="bony"
+              visible={showHotspots.anatomy}
+              onClick={() => handleHotspotClick({ type: 'anatomy', data: sulcus })}
+            />
+          ))}
+          
+          {boneData.vascularGrooves?.map((groove, index) => (
+            <AnatomicalHotspot
+              key={`vascular-${index}`}
+              position={groove.position as [number, number, number]}
+              title={groove.name}
+              description={groove.description}
+              significance={groove.significance || 'Vascular feature'}
+              type="vascular"
+              visible={showVascular}
+              onClick={() => handleHotspotClick({ type: 'vascular', data: groove })}
+            />
+          ))}
+          
+          {boneData.majorParts?.map((part, index) => (
+            <AnatomicalHotspot
+              key={`part-${index}`}
+              position={part.position as [number, number, number]}
+              title={part.name}
+              description={part.description}
+              significance={part.significance}
+              type="clinical"
+              visible={showHotspots.clinical}
+              onClick={() => handleHotspotClick({ type: 'clinical', data: part })}
+            />
+          ))}
+          
+          {/* Enhanced Muscle Attachments */}
+          {showMuscles && boneData.muscularAttachments?.map((muscle, index) => (
+            <MuscleAttachment
+              key={`muscle-${index}`}
+              position={muscle.position as [number, number, number]}
+              name={muscle.name}
+              type={muscle.type as 'origin' | 'insertion'}
+              attachment={muscle.attachment}
+              function={muscle.function}
+              visible={showMuscles}
+              innervation={muscle.innervation}
+            />
+          ))}
           
           <ContactShadows
             position={[0, -2.5, 0]}

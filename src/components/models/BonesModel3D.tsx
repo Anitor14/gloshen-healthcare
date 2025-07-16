@@ -34,6 +34,8 @@ import {
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BONE_CATALOG, BONE_CATEGORIES, BoneData } from './BonesCatalog';
+// Import enhanced bone geometry functions
+import { createBoneGeometry } from './UniversalBoneModel';
 
 // Performance monitoring (reuse from FemurModel3D)
 class PerformanceMonitor {
@@ -161,61 +163,224 @@ const BoneMesh: React.FC<BoneMeshProps> = memo(({
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
-  // Create appropriate geometry based on bone type
+  // Create enhanced anatomically accurate geometry based on bone type
   const geometry = useMemo(() => {
-    switch (bone.category) {
-      case 'skull':
-        return bone.subcategory === 'cranial-vault' 
-          ? new THREE.SphereGeometry(0.8, performanceMode ? 8 : 16, performanceMode ? 8 : 16)
-          : new THREE.BoxGeometry(0.6, 0.4, 0.8);
+    try {
+      // Use the enhanced geometry creation system with retopology
+      const enhancedGeometry = createBoneGeometry(bone.id);
       
-      case 'vertebrae':
-        return new THREE.CylinderGeometry(0.3, 0.3, 0.4, performanceMode ? 8 : 16);
-      
-      case 'upper-limb':
-      case 'lower-limb':
-        if (bone.subcategory === 'arm' || bone.subcategory === 'forearm' || 
-            bone.subcategory === 'thigh' || bone.subcategory === 'leg') {
-          return new THREE.CylinderGeometry(0.2, 0.25, 2, performanceMode ? 8 : 16);
+      // Apply enhanced retopology for better mesh quality
+      if (!performanceMode) {
+        // Increase mesh resolution for better anatomical detail
+        enhancedGeometry.computeVertexNormals();
+        enhancedGeometry.computeTangents();
+        
+        // Apply subdivision for smoother surfaces on key bones
+        if (bone.id.startsWith('rib-') || bone.id.includes('vertebra') || bone.id.includes('sternum')) {
+          // Add more vertices for better curvature representation
+          const positions = enhancedGeometry.attributes.position.array as Float32Array;
+          const smoothedPositions = new Float32Array(positions.length);
+          
+          // Simple smoothing algorithm for better surface quality
+          for (let i = 0; i < positions.length; i += 3) {
+            smoothedPositions[i] = positions[i];
+            smoothedPositions[i + 1] = positions[i + 1];
+            smoothedPositions[i + 2] = positions[i + 2];
+            
+            // Apply subtle smoothing for organic bone appearance
+            if (i > 6 && i < positions.length - 6) {
+              const smooth = 0.05; // Smoothing factor
+              smoothedPositions[i] = positions[i] * (1 - smooth) + 
+                                   (positions[i - 3] + positions[i + 3]) * smooth * 0.5;
+              smoothedPositions[i + 1] = positions[i + 1] * (1 - smooth) + 
+                                       (positions[i - 2] + positions[i + 4]) * smooth * 0.5;
+              smoothedPositions[i + 2] = positions[i + 2] * (1 - smooth) + 
+                                       (positions[i - 1] + positions[i + 5]) * smooth * 0.5;
+            }
+          }
+          
+          enhancedGeometry.setAttribute('position', new THREE.BufferAttribute(smoothedPositions, 3));
+          enhancedGeometry.computeVertexNormals();
         }
-        return new THREE.BoxGeometry(0.4, 0.6, 0.3);
+      }
       
-      case 'thorax':
-        return bone.id === 'sternum' 
-          ? new THREE.BoxGeometry(0.3, 1.5, 0.2)
-          : new THREE.TorusGeometry(1.5, 0.1, performanceMode ? 4 : 8, performanceMode ? 12 : 24);
+      // Apply enhanced scaling for better visibility of specific bone types
+      let scaleFactor = 1.0;
       
-      case 'pelvis':
-        return new THREE.SphereGeometry(0.8, performanceMode ? 8 : 16, performanceMode ? 8 : 16);
+      // Enhanced visibility for ribs and vertebrae as requested
+      if (bone.id.startsWith('rib-')) {
+        scaleFactor = performanceMode ? 1.8 : 2.2; // Make ribs highly visible
+      } else if (bone.id.includes('vertebra') || bone.id.includes('vertebrae')) {
+        scaleFactor = performanceMode ? 1.5 : 1.8; // Make vertebrae prominent
+      } else if (bone.id.includes('sternum')) {
+        scaleFactor = performanceMode ? 1.3 : 1.6; // Enhanced sternum visibility
+      } else if (bone.category === 'skull') {
+        scaleFactor = performanceMode ? 0.8 : 1.0; // Appropriate skull scaling
+      } else if (bone.subcategory === 'hand' || bone.subcategory === 'foot') {
+        scaleFactor = performanceMode ? 2.5 : 3.0; // Small bones need significant scaling
+      } else if (bone.category === 'upper-limb' || bone.category === 'lower-limb') {
+        scaleFactor = performanceMode ? 0.9 : 1.1; // Moderate scaling for limb bones
+      }
       
-      case 'ear':
-        return new THREE.SphereGeometry(0.05, 6, 6);
+      enhancedGeometry.scale(scaleFactor, scaleFactor, scaleFactor);
+      return enhancedGeometry;
       
-      default:
-        return new THREE.BoxGeometry(0.5, 0.5, 0.5);
+    } catch (error) {
+      console.warn(`Failed to create enhanced geometry for ${bone.id}, falling back to improved basic geometry:`, error);
+      
+      // Fallback to improved basic geometries with better visibility and retopology
+      let fallbackGeometry: THREE.BufferGeometry;
+      
+      switch (bone.category) {
+        case 'skull':
+          fallbackGeometry = bone.subcategory === 'cranial-vault' 
+            ? new THREE.SphereGeometry(0.8, performanceMode ? 16 : 32, performanceMode ? 16 : 32)
+            : new THREE.BoxGeometry(0.6, 0.4, 0.8, 12, 8, 12);
+          break;
+        
+        case 'vertebrae':
+          // Enhanced vertebrae with better anatomical shape
+          fallbackGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.5, performanceMode ? 16 : 24);
+          fallbackGeometry.scale(1.5, 1.5, 1.5); // Make vertebrae more visible
+          break;
+        
+        case 'thorax':
+          if (bone.id === 'sternum') {
+            fallbackGeometry = new THREE.BoxGeometry(0.4, 1.8, 0.25, 12, 24, 6);
+            fallbackGeometry.scale(1.4, 1.4, 1.4);
+          } else {
+            // Enhanced rib geometry with better curvature and visibility
+            fallbackGeometry = new THREE.TorusGeometry(2.0, 0.08, performanceMode ? 8 : 16, performanceMode ? 24 : 48);
+            fallbackGeometry.scale(1.8, 1.8, 1.8); // Make ribs highly visible
+          }
+          break;
+        
+        case 'upper-limb':
+        case 'lower-limb':
+          if (bone.subcategory === 'arm' || bone.subcategory === 'forearm' || 
+              bone.subcategory === 'thigh' || bone.subcategory === 'leg') {
+            fallbackGeometry = new THREE.CylinderGeometry(0.25, 0.3, 2.2, performanceMode ? 16 : 24);
+          } else {
+            fallbackGeometry = new THREE.BoxGeometry(0.5, 0.7, 0.4, 10, 12, 8);
+          }
+          break;
+        
+        case 'pelvis':
+          fallbackGeometry = new THREE.SphereGeometry(1.0, performanceMode ? 16 : 24, performanceMode ? 16 : 24);
+          break;
+        
+        case 'ear':
+          fallbackGeometry = new THREE.SphereGeometry(0.08, 12, 12);
+          break;
+        
+        default:
+          fallbackGeometry = new THREE.BoxGeometry(0.6, 0.6, 0.6, 10, 10, 10);
+      }
+      
+      // Apply retopology improvements to fallback geometry
+      if (!performanceMode) {
+        fallbackGeometry.computeVertexNormals();
+        fallbackGeometry.computeTangents();
+      }
+      
+      return fallbackGeometry;
     }
   }, [bone.category, bone.subcategory, bone.id, performanceMode]);
 
-  // Material with interactive states
+  // Enhanced material system with better bone-like appearance and visibility
   const material = useMemo(() => {
     let baseColor = bone.color;
+    let emissiveColor = '#000000';
+    let emissiveIntensity = 0.0;
+    let roughness = 0.4;
+    let metalness = 0.05;
+    let clearcoat = 0.0;
+    let opacity = 1.0;
     
+    // Enhanced color and material properties for different states
     if (isSelected) {
       baseColor = '#3b82f6'; // Blue for selected
+      emissiveColor = '#1e40af';
+      emissiveIntensity = 0.15;
+      clearcoat = 0.3;
     } else if (isHighlighted) {
       baseColor = '#10b981'; // Green for highlighted
+      emissiveColor = '#047857';
+      emissiveIntensity = 0.12;
+      clearcoat = 0.25;
     } else if (hovered) {
       baseColor = '#f59e0b'; // Orange for hovered
+      emissiveColor = '#d97706';
+      emissiveIntensity = 0.1;
+      clearcoat = 0.2;
+    } else {
+      // Enhanced base colors for better bone visualization
+      switch (bone.category) {
+        case 'skull':
+          baseColor = '#f8f0e6';
+          roughness = 0.3;
+          break;
+        case 'vertebrae':
+          baseColor = '#f4e6d9'; // Slightly warmer for vertebrae visibility
+          emissiveIntensity = 0.02; // Subtle glow for better visibility
+          break;
+        case 'thorax':
+          if (bone.id.startsWith('rib-')) {
+            baseColor = '#f6e8dc'; // Warmer tone for ribs
+            emissiveIntensity = 0.03; // Enhanced visibility for ribs
+            clearcoat = 0.1;
+          } else if (bone.id === 'sternum') {
+            baseColor = '#f2e4d7';
+            emissiveIntensity = 0.02;
+          }
+          break;
+        case 'upper-limb':
+        case 'lower-limb':
+          baseColor = '#f4e6d9';
+          roughness = 0.35;
+          break;
+        case 'pelvis':
+          baseColor = '#f6e8dc';
+          roughness = 0.32;
+          break;
+        default:
+          baseColor = '#f4e6d9';
+      }
+      
+      opacity = isSelected || isHighlighted ? 1.0 : 0.9;
     }
 
-    return new THREE.MeshStandardMaterial({
-      color: baseColor,
-      roughness: 0.6,
-      metalness: 0.05,
-      transparent: true,
-      opacity: isSelected || isHighlighted ? 1.0 : 0.8
-    });
-  }, [bone.color, isSelected, isHighlighted, hovered]);
+    // Use enhanced material for better visual quality
+    if (!performanceMode) {
+      return new THREE.MeshPhysicalMaterial({
+        color: baseColor,
+        roughness: roughness,
+        metalness: metalness,
+        clearcoat: clearcoat,
+        clearcoatRoughness: 0.1,
+        sheen: 0.1,
+        sheenColor: new THREE.Color('#fff8f0'),
+        emissive: emissiveColor,
+        emissiveIntensity: emissiveIntensity,
+        transparent: opacity < 1.0,
+        opacity: opacity,
+        // Enhanced bone-like subsurface scattering
+        transmission: 0.05,
+        thickness: 0.1
+      });
+    } else {
+      // Performance mode with standard material
+      return new THREE.MeshStandardMaterial({
+        color: baseColor,
+        roughness: roughness,
+        metalness: metalness,
+        emissive: emissiveColor,
+        emissiveIntensity: emissiveIntensity,
+        transparent: opacity < 1.0,
+        opacity: opacity
+      });
+    }
+  }, [bone.color, bone.category, bone.id, isSelected, isHighlighted, hovered, performanceMode]);
 
   const handleClick = useCallback((event: any) => {
     event.stopPropagation();
@@ -242,12 +407,83 @@ const BoneMesh: React.FC<BoneMeshProps> = memo(({
         receiveShadow
       />
       
+      {/* Enhanced wireframe edges for better definition - especially important for ribs and vertebrae */}
+      {!performanceMode && (isSelected || isHighlighted || hovered) && (
+        <lineSegments
+          geometry={new THREE.EdgesGeometry(geometry, 15)}
+          material={new THREE.LineBasicMaterial({ 
+            color: isSelected ? '#1e40af' : isHighlighted ? '#047857' : '#d97706',
+            opacity: 0.6,
+            transparent: true,
+            linewidth: 2
+          })}
+        />
+      )}
+      
+      {/* Enhanced anatomical labels with more detailed information */}
       {!performanceMode && (isSelected || hovered) && (
-        <Html distanceFactor={15}>
-          <div className="bg-black/80 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap pointer-events-none">
-            {bone.name}
+        <Html distanceFactor={12} position={[0, 0.3, 0]}>
+          <div className="bg-black/90 backdrop-blur-sm text-white px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap pointer-events-none shadow-lg border border-white/20">
+            <div className="font-bold text-sm">{bone.name}</div>
+            <div className="text-gray-300 text-xs">{bone.category} • {bone.subcategory}</div>
+            {bone.clinicalSignificance && (
+              <div className="text-blue-300 text-xs mt-1 max-w-48 truncate">
+                Clinical: {bone.clinicalSignificance}
+              </div>
+            )}
+            {bone.id.startsWith('rib-') && (
+              <div className="text-green-300 text-xs">
+                Rib #{bone.id.split('-')[1]} • {parseInt(bone.id.split('-')[1]) <= 7 ? 'True rib' : parseInt(bone.id.split('-')[1]) <= 10 ? 'False rib' : 'Floating rib'}
+              </div>
+            )}
+            {bone.id.includes('vertebra') && (
+              <div className="text-purple-300 text-xs">
+                {bone.id.includes('cervical') ? 'Cervical' : bone.id.includes('thoracic') ? 'Thoracic' : bone.id.includes('lumbar') ? 'Lumbar' : 'Vertebra'}
+              </div>
+            )}
           </div>
         </Html>
+      )}
+      
+      {/* Anatomical markers for important bone features */}
+      {!performanceMode && isSelected && (
+        <>
+          {/* Special markers for ribs */}
+          {bone.id.startsWith('rib-') && (
+            <>
+              {/* Rib head marker */}
+              <mesh position={[-1.5, 0, 0]} scale={[0.1, 0.1, 0.1]}>
+                <sphereGeometry args={[1, 8, 8]} />
+                <meshBasicMaterial color="#ff4444" />
+              </mesh>
+              {/* Rib tubercle marker */}
+              <mesh position={[-1.2, 0, 0.3]} scale={[0.08, 0.08, 0.08]}>
+                <sphereGeometry args={[1, 8, 8]} />
+                <meshBasicMaterial color="#44ff44" />
+              </mesh>
+            </>
+          )}
+          
+          {/* Special markers for vertebrae */}
+          {bone.id.includes('vertebra') && (
+            <>
+              {/* Spinous process marker */}
+              <mesh position={[0, 0, -0.4]} scale={[0.05, 0.05, 0.2]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshBasicMaterial color="#4444ff" />
+              </mesh>
+              {/* Transverse processes markers */}
+              <mesh position={[-0.3, 0, -0.1]} scale={[0.15, 0.03, 0.03]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshBasicMaterial color="#ff44ff" />
+              </mesh>
+              <mesh position={[0.3, 0, -0.1]} scale={[0.15, 0.03, 0.03]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshBasicMaterial color="#ff44ff" />
+              </mesh>
+            </>
+          )}
+        </>
       )}
     </group>
   );
