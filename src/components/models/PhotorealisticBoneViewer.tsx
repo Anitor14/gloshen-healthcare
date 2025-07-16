@@ -78,6 +78,7 @@ PerformanceMonitor.displayName = 'PerformanceMonitor';
 // Enhanced control panel
 interface ControlPanelProps {
   boneData: EnhancedBoneData;
+  boneId: string;
   showHotspots: Record<string, boolean>;
   showMuscles: boolean;
   showVascular: boolean;
@@ -92,10 +93,13 @@ interface ControlPanelProps {
   onToggleRotation: () => void;
   onTabChange: (tab: string) => void;
   onReset: () => void;
+  getFractureClassification: (boneType: string) => any[];
+  getImagingProtocol: (boneType: string) => any;
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = memo(({
   boneData,
+  boneId,
   showHotspots,
   showMuscles,
   showVascular,
@@ -109,7 +113,9 @@ const ControlPanel: React.FC<ControlPanelProps> = memo(({
   onToggleLigaments,
   onToggleRotation,
   onTabChange,
-  onReset
+  onReset,
+  getFractureClassification,
+  getImagingProtocol
 }) => {
   const { theme } = useTheme();
   const { playClickSound, isSoundEnabled, toggleSound } = useSound();
@@ -201,10 +207,40 @@ const ControlPanel: React.FC<ControlPanelProps> = memo(({
                       <div className="font-medium text-blue-800 dark:text-blue-200">{sulcus.name}</div>
                       <div className="text-blue-600 dark:text-blue-300 mb-1">{sulcus.description}</div>
                       <div className="text-xs text-gray-600 dark:text-gray-400 italic">{sulcus.significance}</div>
+                      {sulcus.clinicalNote && (
+                        <div className="text-xs text-red-600 dark:text-red-400 mt-1">
+                          <strong>Clinical:</strong> {sulcus.clinicalNote}
+                        </div>
+                      )}
                     </div>
                   )) || <p className="text-xs text-gray-500">No bony sulci data available</p>}
                 </div>
               </div>
+
+              {/* Vascular Grooves */}
+              {boneData.vascularGrooves && boneData.vascularGrooves.length > 0 && (
+                <div>
+                  <h4 className="font-semibold text-sm mb-2 text-red-700 dark:text-red-300">Vascular Grooves</h4>
+                  <div className="space-y-2">
+                    {boneData.vascularGrooves.slice(0, 3).map((groove, index) => (
+                      <div key={index} className="p-2 bg-red-50 dark:bg-red-950/30 rounded text-xs">
+                        <div className="font-medium text-red-800 dark:text-red-200">{groove.name}</div>
+                        <div className="text-red-600 dark:text-red-300 mb-1">{groove.description}</div>
+                        {groove.vessel && (
+                          <div className="text-xs text-gray-600 dark:text-gray-400">
+                            <strong>Vessel:</strong> {groove.vessel}
+                          </div>
+                        )}
+                        {groove.pathology && (
+                          <div className="text-xs text-orange-600 dark:text-orange-400 mt-1">
+                            <strong>Pathology:</strong> {groove.pathology}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Shaft Features */}
               {boneData.shaftFeatures && (
@@ -283,13 +319,88 @@ const ControlPanel: React.FC<ControlPanelProps> = memo(({
                           <strong>Mechanism:</strong> {condition.mechanism}
                         </div>
                       )}
+                      {condition.complications && (
+                        <div className="text-xs text-orange-600 dark:text-orange-400 mb-1">
+                          <strong>Complications:</strong> {condition.complications}
+                        </div>
+                      )}
                       {condition.treatment && (
                         <div className="text-xs text-blue-600 dark:text-blue-400">
                           <strong>Treatment:</strong> {condition.treatment}
                         </div>
                       )}
+                      {condition.prognosis && (
+                        <div className="text-xs text-green-600 dark:text-green-400 mt-1">
+                          <strong>Prognosis:</strong> {condition.prognosis}
+                        </div>
+                      )}
                     </div>
                   )) || <p className="text-xs text-gray-500">No clinical correlation data available</p>}
+                </div>
+              </div>
+
+              {/* Fracture Classifications */}
+              <div>
+                <h4 className="font-semibold text-sm mb-3 text-orange-700 dark:text-orange-300">Fracture Classifications</h4>
+                <div className="space-y-3">
+                  {getFractureClassification(boneId).map((fracture, index) => (
+                    <div key={index} className="p-3 bg-orange-50 dark:bg-orange-950/30 rounded border-l-4 border-orange-400">
+                      <div className="font-medium text-orange-800 dark:text-orange-200 mb-2">{fracture.type}</div>
+                      <div className="grid grid-cols-1 gap-2 text-xs">
+                        {fracture.location && (
+                          <div><strong className="text-gray-700 dark:text-gray-300">Location:</strong> <span className="text-gray-600 dark:text-gray-400">{fracture.location}</span></div>
+                        )}
+                        {fracture.mechanism && (
+                          <div><strong className="text-gray-700 dark:text-gray-300">Mechanism:</strong> <span className="text-gray-600 dark:text-gray-400">{fracture.mechanism}</span></div>
+                        )}
+                        {fracture.classification && (
+                          <div><strong className="text-blue-700 dark:text-blue-300">Classification:</strong> <span className="text-blue-600 dark:text-blue-400">{fracture.classification}</span></div>
+                        )}
+                        {fracture.treatment && (
+                          <div><strong className="text-green-700 dark:text-green-300">Treatment:</strong> <span className="text-green-600 dark:text-green-400">{fracture.treatment}</span></div>
+                        )}
+                        {fracture.complications && (
+                          <div><strong className="text-red-700 dark:text-red-300">Complications:</strong> <span className="text-red-600 dark:text-red-400">{fracture.complications}</span></div>
+                        )}
+                        {fracture.prognosis && (
+                          <div><strong className="text-purple-700 dark:text-purple-300">Prognosis:</strong> <span className="text-purple-600 dark:text-purple-400">{fracture.prognosis}</span></div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Imaging Protocol */}
+              <div>
+                <h4 className="font-semibold text-sm mb-2 text-blue-700 dark:text-blue-300">Imaging Protocol</h4>
+                <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded">
+                  {(() => {
+                    const protocol = getImagingProtocol(boneId);
+                    return (
+                      <div className="space-y-2 text-xs">
+                        {protocol.xray && (
+                          <div>
+                            <strong className="text-blue-800 dark:text-blue-200">X-ray Views:</strong>
+                            <ul className="ml-3 mt-1 space-y-1">
+                              {protocol.xray.map((view: string, idx: number) => (
+                                <li key={idx} className="text-blue-600 dark:text-blue-400">• {view}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {protocol.ct && (
+                          <div><strong className="text-blue-800 dark:text-blue-200">CT:</strong> <span className="text-blue-600 dark:text-blue-400">{protocol.ct}</span></div>
+                        )}
+                        {protocol.mri && (
+                          <div><strong className="text-blue-800 dark:text-blue-200">MRI:</strong> <span className="text-blue-600 dark:text-blue-400">{protocol.mri}</span></div>
+                        )}
+                        {protocol.nuclear && (
+                          <div><strong className="text-blue-800 dark:text-blue-200">Nuclear Medicine:</strong> <span className="text-blue-600 dark:text-blue-400">{protocol.nuclear}</span></div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -594,6 +705,11 @@ const PhotorealisticBoneViewer: React.FC<PhotorealisticBoneViewerProps> = memo((
   const [selectedHotspot, setSelectedHotspot] = useState<any>(null);
   const [isRotating, setIsRotating] = useState(true);
   const [fps, setFps] = useState(60);
+  const [modelScale, setModelScale] = useState(1);
+  const [rotation, setRotation] = useState({ x: 0, y: 0, z: 0 });
+  const [displayMode, setDisplayMode] = useState('normal');
+  const [showLabels, setShowLabels] = useState(false);
+  const [interactionMode, setInteractionMode] = useState('orbit');
   
   // Get enhanced bone data
   const boneData = useMemo(() => {
@@ -643,59 +759,154 @@ const PhotorealisticBoneViewer: React.FC<PhotorealisticBoneViewerProps> = memo((
     } as EnhancedBoneData;
   }, [boneId]);
 
+  // Enhanced geometry generation for better visual fidelity
+  const generateEnhancedGeometry = useMemo(() => {
+    if (!boneId) return null;
+    
+    // Create base geometry with enhanced detail levels
+    const baseGeometry = new THREE.SphereGeometry(
+      boneId === 'femur' ? 0.8 : 0.6,
+      boneId === 'femur' ? 48 : 32,
+      boneId === 'femur' ? 24 : 16
+    );
+    
+    // Apply anatomical modifications based on bone type
+    if (boneId === 'femur') {
+      // Femur-specific shape modifications
+      const positions = baseGeometry.attributes.position.array;
+      for (let i = 0; i < positions.length; i += 3) {
+        const y = positions[i + 1];
+        // Create characteristic femur neck curvature
+        if (y > 0.3) {
+          positions[i] *= 0.7; // Narrow the neck
+          positions[i + 2] *= 0.7;
+        }
+        // Enhance condyles at the bottom
+        if (y < -0.3) {
+          positions[i] *= 1.3;
+          positions[i + 2] *= 1.1;
+        }
+      }
+      baseGeometry.attributes.position.needsUpdate = true;
+    }
+    
+    // Compute normals for proper lighting
+    baseGeometry.computeVertexNormals();
+    baseGeometry.computeTangents();
+    
+    return baseGeometry;
+  }, [boneId]);
+
+  // Enhanced material with subsurface scattering simulation
+  const enhancedBoneMaterial = useMemo(() => {
+    const material = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xfdf6e3),
+      roughness: 0.7,
+      metalness: 0.0,
+      transmission: 0.1, // Slight translucency
+      thickness: 0.5,
+      envMapIntensity: 0.4,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.8,
+    });
+    
+    // Add subtle color variation based on bone type
+    if (boneId === 'femur') {
+      material.color.setHex(0xf5f0e8); // Slightly warmer for femur
+    }
+    
+    return material;
+  }, [boneId]);
+
+  // Enhanced fracture classification system
+  const getFractureClassification = (boneType: string) => {
+    const classifications = {
+      femur: [
+        {
+          type: "Neck Fractures",
+          subcervical: "Below femoral head",
+          transcervical: "Through femoral neck", 
+          basicervical: "At base of femoral neck",
+          mechanism: "Low-energy fall in elderly, high-energy trauma in young",
+          classification: "Garden Classification (I-IV based on displacement)",
+          complications: "Avascular necrosis, nonunion, hardware failure"
+        },
+        {
+          type: "Intertrochanteric Fractures",
+          location: "Between greater and lesser trochanters",
+          mechanism: "Low-energy fall, osteoporotic bone",
+          classification: "AO/OTA 31-A1 to 31-A3",
+          treatment: "Intramedullary nailing (gamma nail, PFNA)",
+          prognosis: "Generally good healing potential"
+        },
+        {
+          type: "Subtrochanteric Fractures", 
+          location: "5cm below lesser trochanter",
+          mechanism: "High-energy trauma, pathological",
+          classification: "Russell-Taylor classification",
+          treatment: "Long intramedullary nail",
+          complications: "Delayed union, implant failure"
+        },
+        {
+          type: "Shaft Fractures",
+          location: "Mid-diaphysis",
+          mechanism: "High-energy trauma, motor vehicle accidents",
+          classification: "AO/OTA 32-A, B, C",
+          treatment: "Antegrade/retrograde intramedullary nailing",
+          complications: "Fat embolism, compartment syndrome"
+        },
+        {
+          type: "Distal Femur Fractures",
+          location: "Supracondylar/intercondylar region",
+          mechanism: "High-energy trauma, elderly osteoporotic",
+          classification: "AO/OTA 33-A, B, C",
+          treatment: "Locking plate fixation, retrograde nail",
+          complications: "Knee stiffness, nonunion, infection"
+        }
+      ],
+      // Add other bone types...
+    };
+    
+    return classifications[boneType as keyof typeof classifications] || [];
+  };
+
+  // Enhanced clinical correlation with imaging
+  const getImagingProtocol = (boneType: string) => {
+    const protocols = {
+      femur: {
+        xray: ["AP pelvis", "Lateral hip", "AP/Lateral femur"],
+        ct: "For complex fractures, preoperative planning",
+        mri: "Occult fractures, avascular necrosis assessment",
+        nuclear: "Stress fractures, infection evaluation"
+      }
+    };
+    
+    return protocols[boneType as keyof typeof protocols] || {};
+  };
+
   // Event handlers
-  const handleHotspotClick = useCallback((data: any) => {
+  const handleHotspotClick = (data: any) => {
     playClickSound();
     setSelectedHotspot(data);
-  }, [playClickSound]);
+  };
 
-  const handleTabChange = useCallback((tab: string) => {
-    playClickSound();
-    setCurrentTab(tab);
-    
-    // Update visibility based on tab
-    switch (tab) {
-      case 'anatomy':
-        setShowHotspots({ anatomy: true, vascular: false, clinical: false });
-        setShowMuscles(false);
-        setShowVascular(false);
-        setShowLigaments(false);
-        break;
-      case 'muscles':
-        setShowHotspots({ anatomy: false, vascular: false, clinical: false });
-        setShowMuscles(true);
-        setShowVascular(false);
-        setShowLigaments(true);
-        break;
-      case 'clinical':
-        setShowHotspots({ anatomy: false, vascular: false, clinical: true });
-        setShowMuscles(false);
-        setShowVascular(true);
-        setShowLigaments(false);
-        break;
-      case 'education':
-        setShowHotspots({ anatomy: true, vascular: true, clinical: true });
-        setShowMuscles(false);
-        setShowVascular(false);
-        setShowLigaments(false);
-        break;
-    }
-  }, [playClickSound]);
+  const handleToggleHotspots = (type: string) => {
+    setShowHotspots(prev => ({ ...prev, [type]: !prev[type] }));
+  };
 
-  const handleToggleHotspots = useCallback((type: string) => {
-    setShowHotspots(prev => ({ ...prev, [type]: !prev[type as keyof typeof prev] }));
-  }, []);
-
-  const handleReset = useCallback(() => {
-    playClickSound();
+  const handleToggleMuscles = () => setShowMuscles(!showMuscles);
+  const handleToggleVascular = () => setShowVascular(!showVascular);
+  const handleToggleLigaments = () => setShowLigaments(!showLigaments);
+  const handleToggleRotation = () => setIsRotating(!isRotating);
+  const handleTabChange = (tab: string) => setCurrentTab(tab);
+  const handleReset = () => {
+    setRotation({ x: 0, y: 0, z: 0 });
+    setModelScale(1);
     setShowHotspots({ anatomy: true, vascular: false, clinical: false });
     setShowMuscles(false);
     setShowVascular(false);
     setShowLigaments(false);
-    setSelectedHotspot(null);
-    setCurrentTab('anatomy');
-    setIsRotating(true);
-  }, [playClickSound]);
+  };
 
   // Keyboard controls
   useEffect(() => {
@@ -879,6 +1090,7 @@ const PhotorealisticBoneViewer: React.FC<PhotorealisticBoneViewerProps> = memo((
       <div className="absolute left-4 top-20 w-96 z-40 max-h-[calc(100vh-6rem)] overflow-y-auto">
         <ControlPanel
           boneData={boneData}
+          boneId={boneId}
           showHotspots={showHotspots}
           showMuscles={showMuscles}
           showVascular={showVascular}
@@ -893,6 +1105,8 @@ const PhotorealisticBoneViewer: React.FC<PhotorealisticBoneViewerProps> = memo((
           onToggleRotation={() => setIsRotating(prev => !prev)}
           onTabChange={handleTabChange}
           onReset={handleReset}
+          getFractureClassification={getFractureClassification}
+          getImagingProtocol={getImagingProtocol}
         />
       </div>
 
