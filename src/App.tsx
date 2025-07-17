@@ -66,6 +66,7 @@ import MedicalDemo from "./pages/MedicalDemo";
 import ThreeDModelBonesPage from "./pages/ThreeDModelBonesPage";
 import BallArrangementGame from "./components/games/BallArrangementGame";
 import GamesList from "./pages/GamesList";
+import Notifications from "./components/Notifications";
 
 // Helper functions
 const isAuthenticated = (): boolean => localStorage.getItem('isAuthenticated') === 'true';
