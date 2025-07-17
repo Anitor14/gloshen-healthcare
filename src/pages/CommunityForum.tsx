@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import InfiniteScroll from "react-infinite-scroll-component";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ const CommunityForum: React.FC = () => {
   const [activeTab, setActiveTab] = useState("trending");
   const [discussions, setDiscussions] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
   const aiActivity = useAIActivity();
 
   // Mock discussion data
@@ -85,6 +87,20 @@ const CommunityForum: React.FC = () => {
       tags: ["pediatrics", "children", "checkup"],
       timestamp: "3 days ago",
       isPinned: false,
+    },
+    {
+      id: 6,
+      title: "Workplace Safety Protocol Implementation at City Medical",
+      author: "SafetyFirst2024",
+      authorImg: "SF",
+      content: "City Medical has introduced new safety protocols for handling hazardous materials. The training was comprehensive and staff compliance has improved significantly. Great to see workplace safety being prioritized.",
+      replies: 22,
+      views: 284,
+      likes: 45,
+      category: "ohs",
+      tags: ["workplace-safety", "protocols", "training"],
+      timestamp: "1 day ago",
+      isPinned: false,
     }
   ];
 
@@ -98,6 +114,121 @@ const CommunityForum: React.FC = () => {
     // Track page view with AI Activity Agent
     aiActivity.trackActivity('page_view', { page: 'community_forum' });
   }, []);
+
+  // Fetch more discussions for infinite scroll
+  const fetchMoreDiscussions = () => {
+    // Simulate API call to fetch more discussions
+    setTimeout(() => {
+      const currentMaxId = Math.max(...discussions.map(d => d.id));
+      const newDiscussions = [
+        {
+          id: currentMaxId + 1,
+          title: "Emergency Response Training at Regional Medical",
+          author: "MedStaff2024",
+          authorImg: "MS",
+          content: "Just completed the emergency response training at Regional Medical. The simulation scenarios were incredibly realistic and helped prepare for high-stress situations.",
+          replies: 18,
+          views: 245,
+          likes: 38,
+          category: "tutors",
+          tags: ["emergency", "training", "simulation"],
+          timestamp: "4 hours ago",
+          isPinned: false,
+        },
+        {
+          id: currentMaxId + 2,
+          title: "New Telemedicine Services at Summit Healthcare",
+          author: "TechHealth",
+          authorImg: "TH",
+          content: "Summit Healthcare has launched comprehensive telemedicine services. The platform is user-friendly and has significantly reduced travel time for routine consultations.",
+          replies: 25,
+          views: 398,
+          likes: 62,
+          category: "facilities",
+          tags: ["telemedicine", "technology", "convenience"],
+          timestamp: "6 hours ago",
+          isPinned: false,
+        },
+        {
+          id: currentMaxId + 3,
+          title: "Dr. Martinez's Surgical Technique Demonstration",
+          author: "SurgicalStudent",
+          authorImg: "SS",
+          content: "Attended Dr. Martinez's surgical technique demonstration. Her precision and teaching methodology were exceptional. Great learning experience for medical students.",
+          replies: 12,
+          views: 156,
+          likes: 29,
+          category: "professionals",
+          tags: ["surgery", "education", "technique"],
+          timestamp: "8 hours ago",
+          isPinned: false,
+        },
+        {
+          id: currentMaxId + 4,
+          title: "Mental Health Support at Community Health Center",
+          author: "CareAdvocate",
+          authorImg: "CA",
+          content: "The mental health support services at Community Health Center have been outstanding. The counselors are compassionate and the programs are well-structured.",
+          replies: 31,
+          views: 467,
+          likes: 74,
+          category: "facilities",
+          tags: ["mental-health", "counseling", "support"],
+          timestamp: "10 hours ago",
+          isPinned: false,
+        },
+        {
+          id: currentMaxId + 5,
+          title: "Workplace Incident Reporting System Update",
+          author: "SafetyOfficer",
+          authorImg: "SO",
+          content: "Our hospital updated the incident reporting system. The new digital platform makes it easier to report near-misses and safety concerns. Staff engagement has increased by 40%.",
+          replies: 16,
+          views: 234,
+          likes: 28,
+          category: "ohs",
+          tags: ["incident-reporting", "safety", "digital-platform"],
+          timestamp: "11 hours ago",
+          isPinned: false,
+        },
+        {
+          id: currentMaxId + 6,
+          title: "CPR Certification Course by Instructor Wilson",
+          author: "LifeSaver123",
+          authorImg: "LS",
+          content: "Completed CPR certification with Instructor Wilson. The hands-on practice was excellent and I feel confident in my ability to respond to emergencies now.",
+          replies: 14,
+          views: 203,
+          likes: 35,
+          category: "tutors",
+          tags: ["CPR", "certification", "emergency-response"],
+          timestamp: "12 hours ago",
+          isPinned: false,
+        },
+        {
+          id: currentMaxId + 7,
+          title: "Ergonomic Assessment Program at General Hospital",
+          author: "ErgonomicsExpert",
+          authorImg: "EE",
+          content: "General Hospital implemented a comprehensive ergonomic assessment program for all staff. The adjustable workstations and lifting equipment have significantly reduced workplace injuries.",
+          replies: 19,
+          views: 287,
+          likes: 41,
+          category: "ohs",
+          tags: ["ergonomics", "workplace-injury", "prevention"],
+          timestamp: "14 hours ago",
+          isPinned: false,
+        }
+      ];
+      
+      setDiscussions((prev) => [...prev, ...newDiscussions]);
+      
+      // Stop loading more after reaching a certain threshold
+      if (discussions.length + newDiscussions.length >= 35) {
+        setHasMore(false);
+      }
+    }, 1000);
+  };
 
   // Join a discussion
   const joinDiscussion = (discussionId: number) => {
@@ -113,17 +244,17 @@ const CommunityForum: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
       <PreHeader currentPage="discussion" />
       
       <main className="flex-grow pt-20 md:pt-24 pb-16 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900">
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
                 Community Forum
               </h1>
-              <p className="text-gray-600 mt-2">
+              <p className="text-gray-600 dark:text-gray-200 mt-2">
                 Join discussions about healthcare experiences, professionals, and facilities.
               </p>
             </div>
@@ -140,18 +271,18 @@ const CommunityForum: React.FC = () => {
           <div className="flex flex-col md:flex-row gap-6">
             {/* Main content */}
             <div className="w-full md:w-3/4">
-              <Card className="mb-6">
+              <Card className="mb-6 dark:bg-gray-800 dark:border-gray-700">
                 <CardHeader className="p-4 pb-2">
                   <div className="flex justify-between items-center">
                     <div className="flex gap-2">
                       <div className="relative max-w-xs">
-                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
                         <Input 
                           placeholder="Search discussions..." 
-                          className="pl-8 max-w-xs"
+                          className="pl-8 max-w-xs dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 dark:placeholder-gray-400"
                         />
                       </div>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" className="dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
                         <Filter className="mr-1 h-4 w-4" />
                         Filter
                       </Button>
@@ -161,83 +292,79 @@ const CommunityForum: React.FC = () => {
                 
                 <CardContent className="p-0">
                   <Tabs defaultValue="trending" value={activeTab} onValueChange={setActiveTab}>
-                    <div className="border-b px-4">
+                    <div className="border-b px-4 dark:border-gray-700">
                       <TabsList className="mb-0 bg-transparent">
-                        <TabsTrigger value="trending">
+                        <TabsTrigger value="trending" className="dark:text-gray-200 dark:data-[state=active]:text-white">
                           <Star className="mr-1 h-4 w-4" /> Trending
                         </TabsTrigger>
-                        <TabsTrigger value="recent">Recent</TabsTrigger>
-                        <TabsTrigger value="professionals">Professionals</TabsTrigger>
-                        <TabsTrigger value="facilities">Facilities</TabsTrigger>
-                        <TabsTrigger value="tutors">Tutors</TabsTrigger>
+                        <TabsTrigger value="recent" className="dark:text-gray-200 dark:data-[state=active]:text-white">Recent</TabsTrigger>
+                        <TabsTrigger value="professionals" className="dark:text-gray-200 dark:data-[state=active]:text-white">Professionals</TabsTrigger>
+                        <TabsTrigger value="facilities" className="dark:text-gray-200 dark:data-[state=active]:text-white">Facilities</TabsTrigger>
+                        <TabsTrigger value="tutors" className="dark:text-gray-200 dark:data-[state=active]:text-white">Tutors</TabsTrigger>
+                        <TabsTrigger value="ohs" className="dark:text-gray-200 dark:data-[state=active]:text-white">OHS</TabsTrigger>
                       </TabsList>
                     </div>
                     
                     <TabsContent value="trending" className="m-0 pt-2">
-                      {isLoading ? (
-                        <div className="flex justify-center py-8">
-                          <div className="animate-spin h-8 w-8 border-4 border-gray-200 border-t-red-600 rounded-full"></div>
-                        </div>
-                      ) : (
-                        <DiscussionsList 
-                          discussions={discussions.filter(d => d.isPinned || d.likes > 40)} 
-                          onJoin={joinDiscussion}
-                        />
-                      )}
+                      <DiscussionsList 
+                        discussions={discussions.filter(d => d.isPinned || d.likes > 40)}
+                        onJoin={joinDiscussion}
+                        hasMore={hasMore}
+                        fetchMore={fetchMoreDiscussions}
+                        isLoading={isLoading}
+                      />
                     </TabsContent>
                     
                     <TabsContent value="recent" className="m-0 pt-2">
-                      {isLoading ? (
-                        <div className="flex justify-center py-8">
-                          <div className="animate-spin h-8 w-8 border-4 border-gray-200 border-t-red-600 rounded-full"></div>
-                        </div>
-                      ) : (
-                        <DiscussionsList 
-                          discussions={discussions.sort((a, b) => 
-                            a.timestamp.localeCompare(b.timestamp)
-                          )} 
-                          onJoin={joinDiscussion}
-                        />
-                      )}
+                      <DiscussionsList 
+                        discussions={discussions.sort((a, b) => 
+                          a.timestamp.localeCompare(b.timestamp)
+                        )}
+                        onJoin={joinDiscussion}
+                        hasMore={hasMore}
+                        fetchMore={fetchMoreDiscussions}
+                        isLoading={isLoading}
+                      />
                     </TabsContent>
                     
                     <TabsContent value="professionals" className="m-0 pt-2">
-                      {isLoading ? (
-                        <div className="flex justify-center py-8">
-                          <div className="animate-spin h-8 w-8 border-4 border-gray-200 border-t-red-600 rounded-full"></div>
-                        </div>
-                      ) : (
-                        <DiscussionsList 
-                          discussions={discussions.filter(d => d.category === "professionals")} 
-                          onJoin={joinDiscussion}
-                        />
-                      )}
+                      <DiscussionsList 
+                        discussions={discussions.filter(d => d.category === "professionals")}
+                        onJoin={joinDiscussion}
+                        hasMore={hasMore}
+                        fetchMore={fetchMoreDiscussions}
+                        isLoading={isLoading}
+                      />
                     </TabsContent>
 
                     <TabsContent value="facilities" className="m-0 pt-2">
-                      {isLoading ? (
-                        <div className="flex justify-center py-8">
-                          <div className="animate-spin h-8 w-8 border-4 border-gray-200 border-t-red-600 rounded-full"></div>
-                        </div>
-                      ) : (
-                        <DiscussionsList 
-                          discussions={discussions.filter(d => d.category === "facilities")} 
-                          onJoin={joinDiscussion}
-                        />
-                      )}
+                      <DiscussionsList 
+                        discussions={discussions.filter(d => d.category === "facilities")}
+                        onJoin={joinDiscussion}
+                        hasMore={hasMore}
+                        fetchMore={fetchMoreDiscussions}
+                        isLoading={isLoading}
+                      />
                     </TabsContent>
 
                     <TabsContent value="tutors" className="m-0 pt-2">
-                      {isLoading ? (
-                        <div className="flex justify-center py-8">
-                          <div className="animate-spin h-8 w-8 border-4 border-gray-200 border-t-red-600 rounded-full"></div>
-                        </div>
-                      ) : (
-                        <DiscussionsList 
-                          discussions={discussions.filter(d => d.category === "tutors")} 
-                          onJoin={joinDiscussion}
-                        />
-                      )}
+                      <DiscussionsList 
+                        discussions={discussions.filter(d => d.category === "tutors")}
+                        onJoin={joinDiscussion}
+                        hasMore={hasMore}
+                        fetchMore={fetchMoreDiscussions}
+                        isLoading={isLoading}
+                      />
+                    </TabsContent>
+
+                    <TabsContent value="ohs" className="m-0 pt-2">
+                      <DiscussionsList 
+                        discussions={discussions.filter(d => d.category === "ohs")}
+                        onJoin={joinDiscussion}
+                        hasMore={hasMore}
+                        fetchMore={fetchMoreDiscussions}
+                        isLoading={isLoading}
+                      />
                     </TabsContent>
                   </Tabs>
                 </CardContent>
@@ -246,12 +373,12 @@ const CommunityForum: React.FC = () => {
             
             {/* Sidebar */}
             <div className="w-full md:w-1/4">
-              <Card className="mb-6">
+              <Card className="mb-6 dark:bg-gray-800 dark:border-gray-700">
                 <CardHeader className="p-4 pb-2">
-                  <CardTitle className="text-lg">Community Guidelines</CardTitle>
+                  <CardTitle className="text-lg text-gray-900 dark:text-white">Community Guidelines</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 pt-2">
-                  <ul className="text-sm space-y-2 text-gray-700 dark:text-gray-300">
+                  <ul className="text-sm space-y-2 text-gray-700 dark:text-gray-200">
                     <li>Be respectful to all community members</li>
                     <li>Provide constructive feedback</li>
                     <li>No personal attacks or harassment</li>
@@ -261,9 +388,9 @@ const CommunityForum: React.FC = () => {
                 </CardContent>
               </Card>
               
-              <Card>
+              <Card className="dark:bg-gray-800 dark:border-gray-700">
                 <CardHeader className="p-4 pb-2">
-                  <CardTitle className="text-lg">Active Members</CardTitle>
+                  <CardTitle className="text-lg text-gray-900 dark:text-white">Active Members</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 pt-2">
                   <div className="flex flex-col space-y-2">
@@ -296,7 +423,7 @@ const CommunityForum: React.FC = () => {
                     </div>
                   </div>
                   
-                  <Button variant="ghost" size="sm" className="w-full mt-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                  <Button variant="ghost" size="sm" className="w-full mt-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
                     <Users className="mr-1 h-4 w-4" />
                     View All Members
                   </Button>
@@ -312,8 +439,28 @@ const CommunityForum: React.FC = () => {
   );
 };
 
-// Discussion List Component
-const DiscussionsList = ({ discussions, onJoin }: { discussions: any[], onJoin: (id: number) => void }) => {
+// Discussion List Component with Infinite Scroll
+const DiscussionsList = ({ 
+  discussions, 
+  onJoin, 
+  hasMore, 
+  fetchMore, 
+  isLoading 
+}: { 
+  discussions: any[], 
+  onJoin: (id: number) => void,
+  hasMore: boolean,
+  fetchMore: () => void,
+  isLoading: boolean
+}) => {
+  if (isLoading && discussions.length === 0) {
+    return (
+      <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+        Loading discussions...
+      </div>
+    );
+  }
+
   if (discussions.length === 0) {
     return (
       <div className="text-center py-8 text-gray-500 dark:text-gray-400">
@@ -323,7 +470,22 @@ const DiscussionsList = ({ discussions, onJoin }: { discussions: any[], onJoin: 
   }
   
   return (
-    <div className="divide-y dark:divide-gray-700">
+    <InfiniteScroll
+      dataLength={discussions.length}
+      next={fetchMore}
+      hasMore={hasMore}
+      loader={
+        <div className="flex justify-center py-4">
+          <div className="animate-spin h-6 w-6 border-3 border-gray-300 dark:border-gray-600 border-t-red-600 rounded-full"></div>
+        </div>
+      }
+      endMessage={
+        <div className="text-center py-4 text-gray-500 dark:text-gray-400">
+          <p>You've seen all discussions in this category!</p>
+        </div>
+      }
+      className="divide-y dark:divide-gray-700"
+    >
       {discussions.map((discussion) => (
         <div key={discussion.id} className={`px-4 py-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${discussion.isPinned ? 'bg-amber-50 dark:bg-amber-900/20' : ''}`}>
           <div className="flex flex-col md:flex-row justify-between">
@@ -383,7 +545,7 @@ const DiscussionsList = ({ discussions, onJoin }: { discussions: any[], onJoin: 
           </div>
         </div>
       ))}
-    </div>
+    </InfiniteScroll>
   );
 };
 

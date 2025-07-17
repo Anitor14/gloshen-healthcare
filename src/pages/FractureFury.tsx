@@ -44,12 +44,14 @@ import {
   Stethoscope,
   ArrowRight,
   Home,
-  BarChart3
+  BarChart3,
+  Layers
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSound } from '../contexts/SoundContext';
 import { toast } from 'sonner';
 import FractureFuryGame from '../components/FractureFuryGame';
+import FemurModel3D from '../components/models/FemurModel3D';
 import PreHeader from '../components/PreHeader';
 import Footer from '../components/Footer';
 
@@ -160,6 +162,7 @@ const FractureFury: React.FC = () => {
   
   const [gameStarted, setGameStarted] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [show3DModel, setShow3DModel] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   
   // Mock game statistics
@@ -185,6 +188,36 @@ const FractureFury: React.FC = () => {
     playClickSound();
     setGameStarted(false);
   };
+
+  const open3DModel = () => {
+    playClickSound();
+    setShow3DModel(true);
+    toast.success('Loading anatomically accurate 3D femur model...');
+  };
+
+  const close3DModel = () => {
+    playClickSound();
+    setShow3DModel(false);
+  };
+
+  // If 3D model is open, show it
+  if (show3DModel) {
+    return (
+      <div className="min-h-screen">
+        <div className="absolute top-4 left-4 z-50">
+          <Button
+            variant="outline"
+            onClick={close3DModel}
+            className="flex items-center space-x-2 bg-white/90 backdrop-blur-sm"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Back to Menu</span>
+          </Button>
+        </div>
+        <FemurModel3D />
+      </div>
+    );
+  }
 
   if (gameStarted) {
     return (
@@ -231,22 +264,7 @@ const FractureFury: React.FC = () => {
               and progressive diagnostic challenges. Experience the future of medical education.
             </p>
             
-            <div className="flex items-center justify-center space-x-6 mb-8">
-              <div className="flex items-center space-x-2">
-                <Trophy className="w-6 h-6 text-yellow-400" />
-                <span className="text-lg font-semibold">{gameStats.totalXP} XP</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Target className="w-6 h-6 text-green-400" />
-                <span className="text-lg font-semibold">{gameStats.accuracy}% Accuracy</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Flame className="w-6 h-6 text-orange-400" />
-                <span className="text-lg font-semibold">{gameStats.currentStreak} Streak</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-center space-x-4">
+            <div className="flex items-center justify-center space-x-4 mb-8">
               <Button
                 onClick={startGame}
                 size="lg"
@@ -254,6 +272,15 @@ const FractureFury: React.FC = () => {
               >
                 <Play className="w-6 h-6 mr-2" />
                 Start Playing
+              </Button>
+              
+              <Button
+                onClick={open3DModel}
+                size="lg"
+                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold px-8 py-4 text-lg"
+              >
+                <Layers className="w-6 h-6 mr-2" />
+                3D Femur Model
               </Button>
               
               <Button
@@ -352,6 +379,27 @@ const FractureFury: React.FC = () => {
 
             {/* Game Features */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Layers className="w-5 h-5 text-blue-500" />
+                    <span>3D Anatomical Models</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 dark:text-gray-300 mb-4">
+                    Photorealistic 3D femur model with anatomical atlas accuracy. Features all muscle attachments, vascular grooves, and clinical landmarks.
+                  </p>
+                  <div className="flex space-x-2 mb-4">
+                    <Badge variant="secondary">Netter Accurate</Badge>
+                    <Badge variant="secondary">3D Printable</Badge>
+                  </div>
+                  <Button onClick={open3DModel} className="w-full">
+                    Explore Model
+                  </Button>
+                </CardContent>
+              </Card>
+              
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
@@ -580,7 +628,7 @@ const FractureFury: React.FC = () => {
         </div>
       </div>
 
-      <Footer />
+      <Footer isActive={false} />
     </div>
   );
 };

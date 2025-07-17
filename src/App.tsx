@@ -22,7 +22,6 @@ import TutorDashboard from "./pages/TutorDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
 import AccountSettings from "./pages/AccountSettings";
-import Notifications from "./pages/Notifications";
 import ProfessionalNotifications from "./pages/ProfessionalNotifications";
 import TutorNotifications from "./pages/TutorNotifications";
 import StudentNotifications from "./pages/StudentNotifications";
@@ -64,6 +63,9 @@ import AccessibilityStatement from "./pages/AccessibilityStatement";
 import Support from "./pages/Support";
 import FractureFury from "./pages/FractureFury";
 import MedicalDemo from "./pages/MedicalDemo";
+import ThreeDModelBonesPage from "./pages/ThreeDModelBonesPage";
+import BallArrangementGame from "./components/games/BallArrangementGame";
+import GamesList from "./pages/GamesList";
 
 // Helper functions
 const isAuthenticated = (): boolean => localStorage.getItem('isAuthenticated') === 'true';
@@ -106,6 +108,14 @@ const getPageTitle = (pathname: string): string => {
     "/job-board": "Job Board",
     "/community-forum": "Community Forum",
     "/games-quizzes": "Games & Quizzes",
+    "/games-list": "Medical Training Games",
+    "/surgical-training": "Surgical Eye-Hand Coordination Training",
+    "/ball-arrangement": "Ball Arrangement Surgical Training",
+    "/3d-model-bones": "3D Model Bones - Complete Human Skeleton",
+    "/3d-bones": "3D Model Bones - Complete Human Skeleton", 
+    "/bones-3d": "3D Model Bones - Complete Human Skeleton",
+    "/fracture-fury": "Fracture Fury Game",
+    "/medical-demo": "Medical Visualization Demo",
     "/blog": "Blog",
     "/feedback": "Feedback",
     "/profile-completion": "Complete Your Profile",
@@ -255,8 +265,20 @@ const AppContent = () => {
                     <Route path="/community-forum" element={<CommunityForum />} />
                     <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
                     <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
-                    <Route path="/fracture-fury" element={<FractureFury />} />
-                    <Route path="/medical-demo" element={<MedicalDemo />} />
+
+                <Route path="/fracture-fury" element={<FractureFury />} />
+                <Route path="/medical-demo" element={<MedicalDemo />} />
+                <Route path="/3d-model-bones" element={<ThreeDModelBonesPage />} />
+                <Route path="/3d-bones" element={<ThreeDModelBonesPage />} />
+                <Route path="/bones-3d" element={<ThreeDModelBonesPage />} />
+                <Route path="/medical-visualization" element={<MedicalDemo />} />
+                <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
+                <Route path="/games" element={<GamesAndQuizzes />} />
+                <Route path="/quizzes" element={<GamesAndQuizzes />} />
+                <Route path="/games-list" element={<GamesList />} />
+                <Route path="/surgical-training" element={<BallArrangementGame />} />
+                <Route path="/ball-arrangement" element={<BallArrangementGame />} />
+
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/feedback" element={<GeneralFeedbackForm />} />
                     <Route path="/ProfessionalsHandbook" element={<ProfessionalsHandbook />} />
@@ -280,6 +302,14 @@ const AppContent = () => {
                     <Route path="/dashboard/tutor" element={<TutorDashboard />} />
                     <Route path="/dashboard/student" element={<StudentDashboard />} />
                     <Route path="/dashboard/client" element={<ClientDashboard />} />
+
+                    
+                    {/* Specific Notification Routes */}
+                    <Route path="/tutor-notifications" element={<TutorNotifications />} />
+                    <Route path="/student-notifications" element={<StudentNotifications />} />
+                    <Route path="/employer-notifications" element={<EmployerNotifications />} />
+                    <Route path="/client-notifications" element={<ClientNotifications />} />
+                    <Route path="/professional-notifications" element={<ProfessionalNotifications />} />
 
                     {/* Notifications */}
                     <Route path="/dashboard/:userType/notifications" element={<Notifications />} />

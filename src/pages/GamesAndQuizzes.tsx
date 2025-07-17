@@ -158,6 +158,7 @@ interface EnhancedGame {
   };
   buyCoursePrice?: string;
   courseTier: 'free' | 'premium' | 'pro';
+  linkTo?: string;
 }
 
 // Theme interface
@@ -225,8 +226,35 @@ interface GameState {
   isPlaying: boolean;
 }
 
-// Comprehensive games and quizzes data with enhanced features - ALL 22 GAMES
+// Comprehensive games and quizzes data with enhanced features - ALL 23 GAMES
 const allGamesAndQuizzes: EnhancedGame[] = [
+  {
+    id: "surgical-training",
+    title: "Surgical Eye-Hand Coordination Training",
+    description: "Advanced 3D ball arrangement game designed to enhance surgical precision, reduce tremor, and improve eye-hand coordination for medical professionals",
+    icon: Target,
+    color: "from-emerald-500 to-teal-600",
+    difficulty: "Advanced",
+    students: "2.1k",
+    rating: 4.9,
+    estimatedTime: "15 min",
+    category: "Surgical Skills",
+    isNew: true,
+    featured: true,
+    tags: ["Surgery", "Precision", "3D", "Training", "Coordination"],
+    courseField: "Surgical Training",
+    completionRate: 87,
+    hotStreak: 12,
+    timeToComplete: "15m",
+    ratingSystem: {
+      stars: 5,
+      thumbsUp: 298,
+      thumbsDown: 7,
+      doubleThumbsUp: 89
+    },
+    buyCoursePrice: "$49.99",
+    courseTier: "premium"
+  },
   {
     id: "clotquest",
     title: "ClotQuest",
@@ -278,6 +306,34 @@ const allGamesAndQuizzes: EnhancedGame[] = [
       doubleThumbsUp: 287
     },
     courseTier: "free"
+  },
+  {
+    id: "3d-model-bones",
+    title: "3D Model Bones",
+    description: "Complete interactive human skeleton with 206 bones - medical-grade 3D visualization and educational hotspots",
+    icon: Bone,
+    color: "from-slate-500 to-blue-600",
+    difficulty: "All Levels",
+    students: "15.2k",
+    rating: 4.9,
+    estimatedTime: "45 min",
+    category: "Anatomy",
+    isNew: true,
+    featured: true,
+    tags: ["3D Visualization", "Skeleton", "Medical Education", "Interactive", "Anatomy"],
+    courseField: "Anatomy & Physiology",
+    completionRate: 97,
+    hotStreak: 12,
+    timeToComplete: "45m",
+    ratingSystem: {
+      stars: 5,
+      thumbsUp: 1542,
+      thumbsDown: 8,
+      doubleThumbsUp: 387
+    },
+    buyCoursePrice: "Free",
+    courseTier: "free",
+    linkTo: "/3d-model-bones"
   },
   {
     id: "fracture-fury",
@@ -1805,6 +1861,13 @@ const GamesAndQuizzes = () => {
       }, 500);
     }
     
+    // Handle Surgical Training specifically
+    if (gameId === 'surgical-training') {
+      // Navigate to the surgical training game
+      window.location.href = '/surgical-training';
+      return;
+    }
+    
     // Handle Diagnostic Detective specifically
     if (gameId === 'diagnosis-detective') {
       // Navigate to the diagnostic detective game
@@ -1816,6 +1879,13 @@ const GamesAndQuizzes = () => {
     if (gameId === 'fracture-fury') {
       // Navigate to the fracture fury game
       window.location.href = '/fracture-fury';
+      return;
+    }
+    
+    // Handle 3D Model Bones specifically
+    if (gameId === '3d-model-bones') {
+      // Navigate to the 3D Model Bones experience
+      window.location.href = '/3d-model-bones';
       return;
     }
     
