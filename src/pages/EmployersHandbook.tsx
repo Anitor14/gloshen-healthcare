@@ -61,8 +61,12 @@ function EmployersHandbook() {
     const audio = new Audio('/CHIME -169854__gnotesoundz__wind-chime-crunch.mp3');
     audio.volume = 0.3;
     audio.play().catch(() => {});
-  }, []);  return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 to-yellow-50/30 dark:from-gray-900 dark:to-amber-950/20 print:bg-white relative overflow-hidden">
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-stone-50 to-yellow-50/30 dark:from-gray-900 dark:to-amber-950/20 print:bg-white relative" style={{scrollbarWidth: 'thin', scrollbarColor: '#f59e0b #e5e7eb'}}>
+      
+      <PreHeader />
       
       {/* Animated Background Elements - Premium Touch */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none no-print">
@@ -84,6 +88,55 @@ function EmployersHandbook() {
           .bg-gradient-to-br { background: white !important; }
           .text-white { color: black !important; }
           .border { border-color: #ccc !important; }
+        }
+        
+        /* Enhanced Scroll Bar Styles */
+        html {
+          overflow-y: scroll;
+        }
+        
+        body {
+          overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar {
+          width: 12px;
+          height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border-radius: 6px;
+          border: 2px solid #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(45deg, #d97706, #b45309);
+        }
+        
+        /* Dark mode scroll bar */
+        .dark ::-webkit-scrollbar-track {
+          background: #374151;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border: 2px solid #374151;
+        }
+        
+        /* Firefox scrollbar styling */
+        html {
+          scrollbar-width: thin;
+          scrollbar-color: #f59e0b #f1f5f9;
+        }
+        
+        .dark html {
+          scrollbar-color: #f59e0b #374151;
         }
       `}</style>
 
@@ -343,7 +396,7 @@ function EmployersHandbook() {
                             </div>
                             
                             <div className={`text-3xl font-black opacity-20 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300 ${
-                              isGold ? 'text-yellow-500' : isGray ? 'text-gray-500' : 'text-gray-800 dark:text-black'
+                              isGold ? 'text-yellow-500' : isGray ? 'text-gray-500' : 'text-gray-800 dark:text-gray-300'
                             }`}>
                               {String(index + 1).padStart(2, '0')}
                             </div>
@@ -355,13 +408,13 @@ function EmployersHandbook() {
                           </h3>
                           
                           {/* Description */}
-                          <p className="text-gray-700 dark:text-black leading-relaxed mb-6 group-hover:text-gray-600 dark:group-hover:text-gray-200 transition-colors duration-300">
+                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6 group-hover:text-gray-600 dark:group-hover:text-gray-200 transition-colors duration-300">
                             {item.description}
                           </p>
                             {/* Action Button */}
                           <div className="flex items-center justify-between">
                             <span className={`text-sm font-bold ${
-                              isGold ? 'text-yellow-600' : isGray ? 'text-gray-600 dark:text-gray-400' : 'text-gray-800 dark:text-black'
+                              isGold ? 'text-yellow-600' : isGray ? 'text-gray-600 dark:text-gray-400' : 'text-gray-800 dark:text-gray-300'
                             } group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors duration-300`}>
                               Read More
                             </span>
@@ -369,7 +422,7 @@ function EmployersHandbook() {
                               isGold ? 'bg-yellow-100 group-hover:bg-yellow-200' : isGray ? 'bg-gray-100 group-hover:bg-gray-200' : 'bg-gray-200 group-hover:bg-gray-300'
                             }`}>
                               <ArrowRight className={`w-4 h-4 ${
-                                isGold ? 'text-yellow-600' : isGray ? 'text-gray-600 dark:text-gray-400' : 'text-gray-800 dark:text-black'
+                                isGold ? 'text-yellow-600' : isGray ? 'text-gray-600 dark:text-gray-400' : 'text-gray-800 dark:text-gray-300'
                               } group-hover:translate-x-1 transition-transform duration-300`} />
                             </div>
                           </div>
@@ -502,7 +555,7 @@ function EmployersHandbook() {
                         {/* Content Grid */}
                       <div className="grid lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-2">
-                          <p className="text-lg text-gray-700 dark:text-black leading-relaxed mb-6">
+                          <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
                             GLOHSEN is an AI-powered healthcare ecosystem that revolutionizes professional evaluation and development.
                           </p>
                         </div>
@@ -796,7 +849,7 @@ function EmployersHandbook() {
                               <li key={index} className="flex items-start group/item">                                <div className="w-6 h-6 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0 group-hover/item:scale-110 transition-transform duration-300">
                                   <IconComponent className="w-3 h-3 text-white" />
                                 </div>
-                                <span className="text-gray-800 dark:text-black print:text-gray-700 leading-relaxed font-medium group-hover/item:text-yellow-600 transition-colors duration-300">
+                                <span className="text-gray-800 dark:text-white print:text-gray-700 leading-relaxed font-medium group-hover/item:text-yellow-600 transition-colors duration-300">
                                   {item.text}
                                 </span>
                               </li>
@@ -858,7 +911,7 @@ function EmployersHandbook() {
                                 <div className="w-6 h-6 bg-gradient-to-br from-gray-700 to-black rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0 group-hover/item:scale-110 transition-transform duration-300">
                                   <IconComponent className="w-3 h-3 text-white" />
                                 </div>
-                                <span className="text-gray-800 dark:text-black print:text-gray-700 leading-relaxed font-medium group-hover/item:text-gray-600 transition-colors duration-300">
+                                <span className="text-gray-800 dark:text-white print:text-gray-700 leading-relaxed font-medium group-hover/item:text-gray-600 transition-colors duration-300">
                                   {item.text}
                                 </span>
                               </li>
@@ -965,7 +1018,7 @@ function EmployersHandbook() {
                                     <IconComponent className="w-6 h-6 text-white" />
                                   </div>
                                     <div className={`text-4xl print:text-3xl font-black opacity-20 group-hover/card:opacity-100 group-hover/card:scale-110 transition-all duration-300 ${
-                                    isGold ? 'text-yellow-500' : isGray ? 'text-gray-500' : isBlack ? 'text-gray-800 dark:text-black' : 'text-gray-700 dark:text-black'
+                                    isGold ? 'text-yellow-500' : isGray ? 'text-gray-500' : isBlack ? 'text-gray-800 dark:text-gray-300' : 'text-gray-700 dark:text-gray-300'
                                   }`}>
                                     {item.step}
                                   </div>
@@ -975,7 +1028,7 @@ function EmployersHandbook() {
                                 <h6 className="text-lg print:text-base font-black text-gray-900 dark:text-white print:text-black mb-3 leading-tight">
                                   {item.title}
                                 </h6>
-                                <p className="text-gray-700 dark:text-black print:text-gray-700 text-sm leading-relaxed">
+                                <p className="text-gray-700 dark:text-white print:text-gray-700 text-sm leading-relaxed">
                                   {item.description}
                                 </p>
                               </div>
@@ -1111,7 +1164,7 @@ function EmployersHandbook() {
                                   }`}>
                                     <IconComponent className="w-6 h-6 text-white" />
                                   </div>                                  <div className={`text-2xl font-black ${
-                                    isGold ? 'text-yellow-500' : isGray ? 'text-gray-500' : 'text-gray-800 dark:text-black'
+                                    isGold ? 'text-yellow-500' : isGray ? 'text-gray-500' : 'text-gray-800 dark:text-gray-300'
                                   }`}>
                                     {String(index + 1).padStart(2, '0')}
                                   </div>
@@ -1131,10 +1184,12 @@ function EmployersHandbook() {
                                 </div>
                                 
                                 {/* Title & Description */}
-                                <h6 className="text-xl print:text-lg font-black text-gray-900 dark:text-white print:text-black mb-3">
+                                <h6 className={`text-xl print:text-lg font-black mb-3 ${
+                                  isGold ? 'text-amber-600 dark:text-black' : isGray ? 'text-amber-600 dark:text-black' : 'text-amber-600 dark:text-black'
+                                } print:text-black`}>
                                   {kpi.title}
                                 </h6>
-                                <p className="text-gray-700 dark:text-black print:text-gray-700 leading-relaxed text-sm">
+                                <p className="text-amber-700 dark:text-black print:text-gray-700 leading-relaxed text-sm">
                                   {kpi.description}
                                 </p>
                               </div>
@@ -1333,10 +1388,10 @@ function EmployersHandbook() {
                         }`}>
                           <div className="text-center">
                             <div className="text-3xl mb-3">{kpi.icon}</div>
-                            <h6 className="text-lg font-bold text-black dark:text-stone-100 mb-2">
+                            <h6 className="text-lg font-bold text-amber-600 dark:text-black mb-2">
                               {kpi.title}
                             </h6>
-                            <p className="text-gray-700 dark:text-stone-300 text-sm">
+                            <p className="text-amber-700 dark:text-black text-sm">
                               {kpi.description}
                             </p>
                           </div>
@@ -1408,7 +1463,7 @@ function EmployersHandbook() {
                           <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Immediate Benefits</h4>
                         </div>
                         
-                        <ul className="space-y-3 text-gray-800 dark:text-black">
+                        <ul className="space-y-3 text-gray-800 dark:text-white">
                           <li className="flex items-start group-hover/card:translate-x-1 transition-transform duration-300">
                             <CheckCircle className="w-5 h-5 text-yellow-600 mr-3 mt-0.5 flex-shrink-0" />
                             <span>Access to pre-verified, high-quality professionals</span>
@@ -1449,7 +1504,7 @@ function EmployersHandbook() {
                           <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Long-term Advantages</h4>
                         </div>
                         
-                        <ul className="space-y-3 text-gray-800 dark:text-black">
+                        <ul className="space-y-3 text-gray-800 dark:text-white">
                           <li className="flex items-start group-hover/card:translate-x-1 transition-transform duration-300">
                             <CheckCircle className="w-5 h-5 text-gray-600 mr-3 mt-0.5 flex-shrink-0" />
                             <span>Improved patient satisfaction scores</span>
@@ -1490,7 +1545,7 @@ function EmployersHandbook() {
                         <h4 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
                           Workflow Enhancement
                         </h4>
-                        <p className="text-lg text-gray-800 dark:text-black max-w-2xl mx-auto">
+                        <p className="text-lg text-gray-800 dark:text-white max-w-2xl mx-auto">
                           GLOHSEN streamlines your entire hiring workflow from job posting to onboarding with AI-powered precision
                         </p>
                       </div>
@@ -1521,7 +1576,7 @@ function EmployersHandbook() {
                             } rounded-full flex items-center justify-center mx-auto mb-3 shadow-lg group-hover/step:scale-110 transition-transform duration-300`}>
                               <span className="text-white font-bold text-lg">{item.step}</span>
                             </div>
-                            <h6 className="font-bold text-gray-800 dark:text-black mb-2">{item.title}</h6>
+                            <h6 className="font-bold text-gray-800 dark:text-white mb-2">{item.title}</h6>
                             <p className="text-sm text-gray-600 dark:text-gray-400">{item.description}</p>
                           </div>
                         ))}
@@ -1679,7 +1734,7 @@ function EmployersHandbook() {
                           <h4 className="text-xl font-bold text-gray-900 dark:text-white">Platform Messaging</h4>
                         </div>
                         
-                        <ul className="space-y-2 text-gray-800 dark:text-black">
+                        <ul className="space-y-2 text-gray-800 dark:text-white">
                           <li className="flex items-start group-hover/card:translate-x-1 transition-transform duration-300">
                             <CheckCircle className="w-5 h-5 text-gray-600 mr-3 mt-0.5 flex-shrink-0" />
                             <span>Secure in-platform messaging system</span>
@@ -1720,7 +1775,7 @@ function EmployersHandbook() {
                           <h4 className="text-xl font-bold text-gray-900 dark:text-white">Job Board Integration</h4>
                         </div>
                         
-                        <ul className="space-y-2 text-gray-800 dark:text-black">
+                        <ul className="space-y-2 text-gray-800 dark:text-white">
                           <li className="flex items-start group-hover/card:translate-x-1 transition-transform duration-300">
                             <CheckCircle className="w-5 h-5 text-yellow-600 mr-3 mt-0.5 flex-shrink-0" />
                             <span>Direct application responses</span>
@@ -1759,7 +1814,7 @@ function EmployersHandbook() {
                           </div>
                         </div>
                         <h4 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Best Practices for Candidate Contact</h4>
-                        <p className="text-lg text-gray-800 dark:text-black max-w-2xl mx-auto">
+                        <p className="text-lg text-gray-800 dark:text-white max-w-2xl mx-auto">
                           Proven strategies for effective communication and professional relationship building
                         </p>
                       </div>
@@ -1773,7 +1828,7 @@ function EmployersHandbook() {
                             </div>
                             <h5 className="text-lg font-bold text-gray-900 dark:text-white">Initial Contact</h5>
                           </div>
-                          <ul className="space-y-3 text-gray-800 dark:text-black">
+                          <ul className="space-y-3 text-gray-800 dark:text-white">
                             <li className="flex items-start group-hover/practices:translate-x-1 transition-transform duration-300">
                               <CheckCircle className="w-5 h-5 text-yellow-600 mr-3 mt-0.5 flex-shrink-0" />
                               <span>Review candidate profiles and GLOHSEN Scores before making contact</span>
@@ -1799,7 +1854,7 @@ function EmployersHandbook() {
                             </div>
                             <h5 className="text-lg font-bold text-gray-900 dark:text-white">Ongoing Communication</h5>
                           </div>
-                          <ul className="space-y-3 text-gray-800 dark:text-black">
+                          <ul className="space-y-3 text-gray-800 dark:text-white">
                             <li className="flex items-start group-hover/practices:translate-x-1 transition-transform duration-300">
                               <CheckCircle className="w-5 h-5 text-gray-600 mr-3 mt-0.5 flex-shrink-0" />
                               <span>Provide constructive feedback even for unsuccessful candidates</span>
@@ -1833,7 +1888,7 @@ function EmployersHandbook() {
                             </div>
                           </div>
                           <h5 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Pro Tip</h5>
-                          <p className="text-gray-800 dark:text-black">
+                          <p className="text-gray-800 dark:text-white">
                             Use GLOHSEN's built-in analytics to track your communication effectiveness and optimize your candidate outreach strategy for better hiring outcomes.
                           </p>
                         </div>
@@ -2061,7 +2116,7 @@ function EmployersHandbook() {
                           >
                             <feature.icon className="w-6 h-6 text-white" />
                           </motion.div>
-                          <h6 className="font-bold text-gray-800 dark:text-black mb-3">{feature.title}</h6>
+                          <h6 className="font-bold text-gray-800 dark:text-white mb-3">{feature.title}</h6>
                           <p className="text-sm text-gray-600 dark:text-gray-400">{feature.description}</p>
                         </motion.div>
                       ))}
@@ -2310,7 +2365,7 @@ function EmployersHandbook() {
                       >
                         <div className="flex items-center mb-4">
                           <motion.div
-                            animate={{ rotate: [0, 360] }}
+                            animate={{ rotateY: [30, 360] }}
                             transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                           >
                             <Briefcase className="w-6 h-6 text-yellow-500 mr-3" />
@@ -2351,7 +2406,13 @@ function EmployersHandbook() {
                     <div className="flex items-center mb-6">
                       <motion.div 
                         className="p-3 bg-gradient-to-br from-gray-700 to-black rounded-xl shadow-lg mr-4"
-                        whileHover={{ rotate: 15, scale: 1.1 }}
+                        animate={{ rotateY: 360 }}
+                        transition={{ 
+                          duration: 10, 
+                          repeat: Infinity, 
+                          ease: "linear" 
+                        }}
+                        whileHover={{ scale: 1.1 }}
                       >
                         <Globe className="w-8 h-8 text-white" />
                       </motion.div>
