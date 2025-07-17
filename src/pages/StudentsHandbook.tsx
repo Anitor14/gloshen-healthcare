@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useAnimation, useInView } from 'framer-motion';
 import { GraduationCap, BookOpen, Gamepad2, Users, DollarSign, Shield, TrendingUp, AlertTriangle, Heart, Award, Sparkles, Star, Target, Zap, CheckCircle, Crown, Medal, Trophy, Briefcase, Globe, Clock, X, ChevronRight, ArrowUpRight, FileText, PlayCircle, Brain, Search, RefreshCw, MessageSquare } from 'lucide-react';
+import PreHeader from '../components/PreHeader';
+import Footer from '../components/Footer';
 
 export default function StudentsHandbook() {
   // Sound effects (if audio files are available)
@@ -16,8 +18,61 @@ export default function StudentsHandbook() {
   }, []);
   return (
     <>
+      <PreHeader />
+      
+      {/* Enhanced Scroll Bar Styles */}
+      <style>{`
+        html {
+          overflow-y: scroll;
+        }
+        
+        body {
+          overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar {
+          width: 12px;
+          height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border-radius: 6px;
+          border: 2px solid #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(45deg, #d97706, #b45309);
+        }
+        
+        /* Dark mode scroll bar */
+        .dark ::-webkit-scrollbar-track {
+          background: #374151;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border: 2px solid #374151;
+        }
+        
+        /* Firefox scrollbar styling */
+        html {
+          scrollbar-width: thin;
+          scrollbar-color: #f59e0b #f1f5f9;
+        }
+        
+        .dark html {
+          scrollbar-color: #f59e0b #374151;
+        }
+      `}</style>
+      
       {/* Premium Background with Animated Elements */}
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-yellow-50 to-red-50 dark:from-gray-900 dark:via-red-950 dark:to-black relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-yellow-50 to-red-50 dark:from-gray-900 dark:via-red-950 dark:to-black relative overflow-hidden" style={{scrollbarWidth: 'thin', scrollbarColor: '#f59e0b #e5e7eb'}}>
         {/* Animated Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-10 w-32 h-32 bg-red-200/30 dark:bg-red-800/20 rounded-full blur-xl animate-pulse"></div>
@@ -2069,9 +2124,13 @@ export default function StudentsHandbook() {
               <div className="mt-6 flex justify-center space-x-8">
                 <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
                 <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse delay-300"></div>
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse delay-600"></div>              </div>
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse delay-600"></div>
+              </div>
             </div>
-          </div>        </div>
+          </div>
+        </div>
+      
+      <Footer isActive={true} />
     </>
   );
 }

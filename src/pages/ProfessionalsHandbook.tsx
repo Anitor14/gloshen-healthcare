@@ -18,7 +18,58 @@ export default function ProfessionalsHandbook() {
   
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50/30 to-red-50/20 dark:from-black dark:via-gray-900 dark:to-red-950/20 py-16 relative overflow-hidden">
+      {/* Enhanced Scroll Bar Styles */}
+      <style>{`
+        html {
+          overflow-y: scroll;
+        }
+        
+        body {
+          overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar {
+          width: 12px;
+          height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border-radius: 6px;
+          border: 2px solid #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(45deg, #d97706, #b45309);
+        }
+        
+        /* Dark mode scroll bar */
+        .dark ::-webkit-scrollbar-track {
+          background: #374151;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border: 2px solid #374151;
+        }
+        
+        /* Firefox scrollbar styling */
+        html {
+          scrollbar-width: thin;
+          scrollbar-color: #f59e0b #f1f5f9;
+        }
+        
+        .dark html {
+          scrollbar-color: #f59e0b #374151;
+        }
+      `}</style>
+      
+      <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50/30 to-red-50/20 dark:from-black dark:via-gray-900 dark:to-red-950/20 py-16 relative overflow-hidden" style={{scrollbarWidth: 'thin', scrollbarColor: '#f59e0b #e5e7eb'}}>
         {/* Animated Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-red-500/10 to-yellow-500/10 rounded-full blur-3xl animate-pulse"></div>

@@ -21,8 +21,59 @@ export default function TutorHandbook() {
     <>
       <PreHeader />
       
+      {/* Enhanced Scroll Bar Styles */}
+      <style>{`
+        html {
+          overflow-y: scroll;
+        }
+        
+        body {
+          overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar {
+          width: 12px;
+          height: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border-radius: 6px;
+          border: 2px solid #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(45deg, #d97706, #b45309);
+        }
+        
+        /* Dark mode scroll bar */
+        .dark ::-webkit-scrollbar-track {
+          background: #374151;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #f59e0b, #d97706);
+          border: 2px solid #374151;
+        }
+        
+        /* Firefox scrollbar styling */
+        html {
+          scrollbar-width: thin;
+          scrollbar-color: #f59e0b #f1f5f9;
+        }
+        
+        .dark html {
+          scrollbar-color: #f59e0b #374151;
+        }
+      `}</style>
+      
       {/* Premium Background with Animated Elements */}
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-yellow-50 to-red-50 dark:from-gray-900 dark:via-red-950 dark:to-black relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-yellow-50 to-red-50 dark:from-gray-900 dark:via-red-950 dark:to-black relative overflow-hidden" style={{scrollbarWidth: 'thin', scrollbarColor: '#f59e0b #e5e7eb'}}>
         {/* Animated Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-20 left-10 w-32 h-32 bg-red-200/30 dark:bg-red-800/20 rounded-full blur-xl animate-pulse"></div>
@@ -170,7 +221,7 @@ export default function TutorHandbook() {
                             <h3 className="text-lg font-semibold text-gray-800 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors duration-300 leading-tight">
                               {item.title}
                             </h3>
-                            <p className="text-sm text-gray-600 dark:text-black mt-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                            <p className="text-sm text-gray-600 dark:text-white mt-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
                               {item.description}
                             </p>
                           </div>
@@ -207,7 +258,7 @@ export default function TutorHandbook() {
                       <Globe className="w-6 h-6 mr-3 text-red-500" />
                       GLOHSEN Platform Overview
                     </h4>
-                    <p className="text-lg text-gray-700 dark:text-black leading-relaxed">
+                    <p className="text-lg text-gray-700 dark:text-stone-300 leading-relaxed">
                       GLOHSEN (21st Century Global Health Services Network) is a comprehensive healthcare platform for 
                       education, staffing, and professional development. As a tutor, you play a crucial role in shaping 
                       the next generation of healthcare professionals through high-quality educational content.
@@ -219,7 +270,7 @@ export default function TutorHandbook() {
                       <Trophy className="w-6 h-6 mr-3 text-yellow-500" />
                       The GLOHSEN Standard for Education - Is It 'FREI'?
                     </h4>
-                    <p className="text-lg text-gray-700 dark:text-black leading-relaxed mb-8">
+                    <p className="text-lg text-gray-700 dark:text-stone-300 leading-relaxed mb-8">
                       All educational content must meet our three-pillar standard to ensure exceptional learning experiences:
                     </p>
                     <div className="grid md:grid-cols-3 gap-8">
@@ -228,7 +279,7 @@ export default function TutorHandbook() {
                           <span className="text-white font-bold text-xl">F</span>
                         </div>
                         <h5 className="font-bold text-gray-800 dark:text-white text-lg mb-3">FUN</h5>
-                        <p className="text-sm text-gray-600 dark:text-black leading-relaxed">
+                        <p className="text-sm text-gray-600 dark:text-stone-300 leading-relaxed">
                           Engaging, interactive, and enjoyable learning experiences that motivate students
                         </p>
                       </div>
@@ -237,7 +288,7 @@ export default function TutorHandbook() {
                           <span className="text-white font-bold text-lg">RE</span>
                         </div>
                         <h5 className="font-bold text-gray-800 dark:text-white text-lg mb-3">RIDICULOUSLY EASY</h5>
-                        <p className="text-sm text-gray-600 dark:text-black leading-relaxed">
+                        <p className="text-sm text-gray-600 dark:text-stone-300 leading-relaxed">
                           Well-structured, clear, and accessible content that simplifies complex concepts
                         </p>
                       </div>
@@ -246,7 +297,7 @@ export default function TutorHandbook() {
                           <span className="text-white font-bold text-xl">I</span>
                         </div>
                         <h5 className="font-bold text-gray-800 dark:text-white text-lg mb-3">INDIVIDUALIZED</h5>
-                        <p className="text-sm text-gray-600 dark:text-black leading-relaxed">
+                        <p className="text-sm text-gray-600 dark:text-stone-300 leading-relaxed">
                           Personalized content that adapts to different learning styles and needs
                         </p>
                       </div>
@@ -258,7 +309,7 @@ export default function TutorHandbook() {
                       <GraduationCap className="w-6 h-6 mr-3 text-yellow-500" />
                       Your Role as an Educator
                     </h4>
-                    <p className="text-lg text-gray-700 dark:text-black leading-relaxed">
+                    <p className="text-lg text-gray-700 dark:text-stone-300 leading-relaxed">
                       Tutors on GLOHSEN are more than content creators—you're mentors, innovators, and leaders in 
                       healthcare education. Your expertise helps bridge the gap between theoretical knowledge and 
                       practical application, preparing the next generation of healthcare professionals for real-world challenges.
@@ -292,7 +343,7 @@ export default function TutorHandbook() {
                         <Briefcase className="w-6 h-6 text-red-500 mr-3" />
                         <h4 className="text-xl font-semibold text-gray-800 dark:text-white">Professional Benefits</h4>
                       </div>
-                      <ul className="space-y-3 text-gray-700 dark:text-black">
+                      <ul className="space-y-3 text-gray-700 dark:text-stone-300">
                         <li className="flex items-start">
                           <CheckCircle className="w-5 h-5 text-yellow-500 mr-3 mt-0.5 flex-shrink-0" />
                           <span>Share your expertise with a global healthcare community</span>
@@ -325,7 +376,7 @@ export default function TutorHandbook() {
                         <Heart className="w-6 h-6 text-yellow-600 mr-3" />
                         <h4 className="text-xl font-semibold text-gray-800 dark:text-white">Impact & Recognition</h4>
                       </div>
-                      <ul className="space-y-3 text-gray-700 dark:text-black">
+                      <ul className="space-y-3 text-gray-700 dark:text-stone-300">
                         <li className="flex items-start">
                           <CheckCircle className="w-5 h-5 text-red-500 mr-3 mt-0.5 flex-shrink-0" />
                           <span>Make a meaningful difference in healthcare education</span>
@@ -362,17 +413,17 @@ export default function TutorHandbook() {
                       <div className="text-center p-4 bg-red-50/50 dark:bg-red-900/20 rounded-xl">
                         <Zap className="w-8 h-8 text-red-500 mx-auto mb-2" />
                         <h5 className="font-bold text-gray-800 dark:text-white">AI-POWERED TOOLS</h5>
-                        <p className="text-sm text-gray-600 dark:text-black">CREATE-A-COURSE AI Agent for faster development</p>
+                        <p className="text-sm text-gray-600 dark:text-stone-300">CREATE-A-COURSE AI Agent for faster development</p>
                       </div>
                       <div className="text-center p-4 bg-yellow-50/50 dark:bg-yellow-900/20 rounded-xl">
                         <Globe className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
                         <h5 className="font-bold text-gray-800 dark:text-white">GLOBAL REACH</h5>
-                        <p className="text-sm text-gray-600 dark:text-black">Access students worldwide</p>
+                        <p className="text-sm text-gray-600 dark:text-stone-300">Access students worldwide</p>
                       </div>
                       <div className="text-center p-4 bg-black/10 dark:bg-black/20 rounded-xl">
                         <Shield className="w-8 h-8 text-gray-700 dark:text-black mx-auto mb-2" />
                         <h5 className="font-bold text-gray-800 dark:text-white">COMPREHENSIVE SUPPORT</h5>
-                        <p className="text-sm text-gray-600 dark:text-black">Technical, marketing & educational resources</p>
+                        <p className="text-sm text-gray-600 dark:text-stone-300">Technical, marketing & educational resources</p>
                       </div>
                     </div>
                   </div>
