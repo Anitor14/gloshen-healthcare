@@ -117,17 +117,17 @@ export default function TutorHandbook() {
                 <div className="text-center p-6 backdrop-blur-lg bg-red-50/50 dark:bg-red-900/20 rounded-2xl border border-red-200/30 dark:border-red-700/30 hover:scale-105 transition-transform duration-300">
                   <Trophy className="w-10 h-10 text-red-500 mx-auto mb-3" />
                   <h3 className="text-2xl font-bold text-gray-800 dark:text-white">10,000+</h3>
-                  <p className="text-gray-600 dark:text-black">Active Tutors</p>
+                  <p className="text-gray-600 dark:text-white">Active Tutors</p>
                 </div>
                 <div className="text-center p-6 backdrop-blur-lg bg-yellow-50/50 dark:bg-yellow-900/20 rounded-2xl border border-yellow-200/30 dark:border-yellow-700/30 hover:scale-105 transition-transform duration-300">
                   <Users className="w-10 h-10 text-yellow-600 mx-auto mb-3" />
                   <h3 className="text-2xl font-bold text-gray-800 dark:text-white">500,000+</h3>
-                  <p className="text-gray-600 dark:text-black">Students Reached</p>
+                  <p className="text-gray-600 dark:text-white">Students Reached</p>
                 </div>
                 <div className="text-center p-6 backdrop-blur-lg bg-black/10 dark:bg-black/20 rounded-2xl border border-gray-300/30 dark:border-gray-700/30 hover:scale-105 transition-transform duration-300">
-                  <BookOpen className="w-10 h-10 text-gray-700 dark:text-black mx-auto mb-3" />
+                  <BookOpen className="w-10 h-10 text-gray-700 dark:text-white mx-auto mb-3" />
                   <h3 className="text-2xl font-bold text-gray-800 dark:text-white">50,000+</h3>
-                  <p className="text-gray-600 dark:text-black">Courses Created</p>
+                  <p className="text-gray-600 dark:text-white">Courses Created</p>
                 </div>
               </div>
             </div>
