@@ -40,3 +40,32 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Hide any persistent XR buttons that shouldn't be visible */
+button[aria-label*="Enter VR"]:not([data-game-ui="fracture-fury"]),
+button[aria-label*="Enter AR"]:not([data-game-ui="fracture-fury"]),
+.xr-button:not([data-game-ui="fracture-fury"]),
+[data-xr-button]:not([data-game-ui="fracture-fury"]) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Ensure fracture fury game buttons are always visible when needed */
+[data-game-ui="fracture-fury"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Force visibility for specific fracture fury VR button */
+#fracture-fury-vr-button {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 1000 !important;
+}

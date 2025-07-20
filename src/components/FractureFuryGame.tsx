@@ -8,7 +8,7 @@ import { createXRStore, XR } from '@react-three/xr';
 import { Perf } from 'r3f-perf';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 // Enhanced Medical Utilities - these are mock imports for demo purposes
 // import { BlenderPipeline } from '../utils/BlenderPipeline';
 // import { NVIDIACanvas, nvidiaCanvas } from '../utils/NVIDIACanvas';
@@ -607,13 +607,10 @@ const BoneModel: React.FC<BoneModelProps> = (props) => {
   );
 };
 
-// XR Environment for VR/AR Support
-// Create XR store
-const store = createXRStore();
-
-const XREnvironment: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+// XR Environment for VR/AR Support - Using the component's own store
+const XREnvironment: React.FC<{ children: React.ReactNode; xrStore: any }> = ({ children, xrStore }) => {
   return (
-    <XR store={store}>
+    <XR store={xrStore}>
       {children}
     </XR>
   );
@@ -1370,10 +1367,81 @@ const ACHIEVEMENTS = [
 ];
 
 // Main Game Component
+// Custom hook for comprehensive XR cleanup
+const useXRCleanup = () => {
+  const location = useLocation();
+
+  const cleanupXRElements = useCallback(() => {
+    const xrSelectors = [
+      '[data-xr-button]',
+      '.xr-button', 
+      '[aria-label*="XR"]', 
+      '[aria-label*="VR"]', 
+      '[aria-label*="AR"]',
+      'button[aria-label*="Enter"]',
+      'button:contains("Enter VR")',
+      'button:contains("Enter AR")',
+      'button:contains("ENTER XR")',
+      '[class*="xr"]',
+      '[class*="vr"]',
+      '[data-xr]',
+      '.webxr-button',
+      '#webxr-button'
+    ];
+    
+    xrSelectors.forEach(selector => {
+      try {
+        const elements = document.querySelectorAll(selector);
+        elements.forEach(element => {
+          // Don't remove our own game UI buttons
+          if (element.getAttribute('data-game-ui') !== 'fracture-fury' && 
+              !element.id?.includes('fracture-fury') &&
+              !element.closest('[data-game-ui="fracture-fury"]')) {
+            element.remove();
+          }
+        });
+      } catch (error) {
+        console.log('XR cleanup selector error:', selector, error);
+      }
+    });
+    
+    // Additional cleanup for buttons with XR-related text content
+    const allButtons = document.querySelectorAll('button');
+    allButtons.forEach(button => {
+      const text = button.textContent?.toLowerCase() || '';
+      const ariaLabel = button.getAttribute('aria-label')?.toLowerCase() || '';
+      if ((text.includes('enter') && (text.includes('vr') || text.includes('ar') || text.includes('xr'))) ||
+          (ariaLabel.includes('enter') && (ariaLabel.includes('vr') || ariaLabel.includes('ar') || ariaLabel.includes('xr')))) {
+        // Don't remove our own buttons
+        if (button.getAttribute('data-game-ui') !== 'fracture-fury' && 
+            !button.id?.includes('fracture-fury') &&
+            !button.closest('[data-game-ui="fracture-fury"]')) {
+          button.remove();
+        }
+      }
+    });
+  }, []);
+
+  // Cleanup on route change
+  useEffect(() => {
+    cleanupXRElements();
+    
+    // Additional cleanup with delays
+    setTimeout(cleanupXRElements, 100);
+    setTimeout(cleanupXRElements, 500);
+  }, [location.pathname, cleanupXRElements]);
+
+  return { cleanupXRElements };
+};
+
 const FractureFuryGame: React.FC = () => {
   const { theme } = useTheme();
   const { playClickSound } = useSound();
   const navigate = useNavigate();
+  const { cleanupXRElements } = useXRCleanup(); // Use the custom XR cleanup hook
+  
+  // Create XR store for VR functionality
+  const [xrStore] = useState(() => createXRStore());
   
   // Game State
   const [currentLevel, setCurrentLevel] = useState(1);
@@ -1476,6 +1544,99 @@ const FractureFuryGame: React.FC = () => {
     
     return () => {
       contextManager.cleanup();
+    };
+  }, []);
+
+  // XR Cleanup Effect - Handle component unmount and VR state changes
+  useEffect(() => {
+    // Cleanup function for component unmount or VR disable
+    const performXRCleanup = () => {
+      console.log('Performing XR cleanup...');
+      
+      // Remove all XR-related DOM elements
+      const xrSelectors = [
+        '[data-xr-button]',
+        '.xr-button', 
+        '[aria-label*="XR"]', 
+        '[aria-label*="VR"]', 
+        '[aria-label*="AR"]',
+        'button[aria-label*="Enter"]',
+        '[class*="xr"]:not([data-game-ui="fracture-fury"])',
+        '[class*="vr"]:not([data-game-ui="fracture-fury"])'
+      ];
+      
+      xrSelectors.forEach(selector => {
+        try {
+          const elements = document.querySelectorAll(selector);
+          elements.forEach(element => {
+            // Protect our own game UI elements
+            if (element.getAttribute('data-game-ui') !== 'fracture-fury' && 
+                !element.id?.includes('fracture-fury') &&
+                !element.closest('[data-game-ui="fracture-fury"]')) {
+              element.remove();
+              console.log('Removed XR element:', element);
+            }
+          });
+        } catch (error) {
+          console.log('XR cleanup error:', error);
+        }
+      });
+      
+      // Check for buttons with VR/AR text content
+      const allButtons = document.querySelectorAll('button');
+      allButtons.forEach(button => {
+        const text = button.textContent?.toLowerCase() || '';
+        const ariaLabel = button.getAttribute('aria-label')?.toLowerCase() || '';
+        if ((text.includes('enter') && (text.includes('vr') || text.includes('ar'))) ||
+            (ariaLabel.includes('enter') && (ariaLabel.includes('vr') || ariaLabel.includes('ar')))) {
+          if (button.getAttribute('data-game-ui') !== 'fracture-fury' && 
+              !button.id?.includes('fracture-fury') &&
+              !button.closest('[data-game-ui="fracture-fury"]')) {
+            button.remove();
+            console.log('Removed XR button with text:', text);
+          }
+        }
+      });
+    };
+
+    // Cleanup when VR is disabled
+    if (!vrEnabled) {
+      setTimeout(performXRCleanup, 100);
+    }
+
+    // Cleanup on component unmount
+    return () => {
+      console.log('Component unmounting, performing final XR cleanup');
+      performXRCleanup();
+      // Additional cleanup with delay for async elements
+      setTimeout(performXRCleanup, 50);
+      setTimeout(performXRCleanup, 200);
+    };
+  }, [vrEnabled]);
+
+  // Global cleanup on page navigation/unload
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      // Clean up any XR elements before page unload
+      const xrElements = document.querySelectorAll('[data-xr-button], .xr-button, [aria-label*="Enter VR"], [aria-label*="Enter AR"]');
+      xrElements.forEach(element => element.remove());
+    };
+
+    const handlePopState = () => {
+      // Clean up XR elements on navigation
+      handleBeforeUnload();
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('pagehide', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('pagehide', handleBeforeUnload);
+      // Final cleanup
+      handleBeforeUnload();
     };
   }, []);
 
@@ -1828,7 +1989,185 @@ const FractureFuryGame: React.FC = () => {
     playClickSound();
   };
 
+  // Comprehensive XR cleanup on component lifecycle
+  useEffect(() => {
+    // Cleanup function for XR elements
+    const cleanupXRElements = () => {
+      const xrSelectors = [
+        '[data-xr-button]',
+        '.xr-button', 
+        '[aria-label*="XR"]', 
+        '[aria-label*="VR"]', 
+        '[aria-label*="AR"]',
+        'button[aria-label*="Enter"]',
+        'button:contains("Enter VR")',
+        'button:contains("Enter AR")',
+        'button:contains("ENTER XR")',
+        '[class*="xr"]',
+        '[class*="vr"]',
+        '[data-xr]',
+        '.webxr-button',
+        '#webxr-button'
+      ];
+      
+      xrSelectors.forEach(selector => {
+        try {
+          const elements = document.querySelectorAll(selector);
+          elements.forEach(element => {
+            // Don't remove our own game UI buttons
+            if (element.getAttribute('data-game-ui') !== 'fracture-fury' && 
+                !element.id?.includes('fracture-fury') &&
+                !element.closest('[data-game-ui="fracture-fury"]')) {
+              element.remove();
+            }
+          });
+        } catch (error) {
+          console.log('XR cleanup selector error:', selector, error);
+        }
+      });
+      
+      // Additional cleanup for buttons with XR-related text content
+      const allButtons = document.querySelectorAll('button');
+      allButtons.forEach(button => {
+        const text = button.textContent?.toLowerCase() || '';
+        const ariaLabel = button.getAttribute('aria-label')?.toLowerCase() || '';
+        if ((text.includes('enter') && (text.includes('vr') || text.includes('ar') || text.includes('xr'))) ||
+            (ariaLabel.includes('enter') && (ariaLabel.includes('vr') || ariaLabel.includes('ar') || ariaLabel.includes('xr')))) {
+          // Don't remove our own buttons
+          if (button.getAttribute('data-game-ui') !== 'fracture-fury' && 
+              !button.id?.includes('fracture-fury') &&
+              !button.closest('[data-game-ui="fracture-fury"]')) {
+            button.remove();
+          }
+        }
+      });
+    };
+
+    // Cleanup on page navigation
+    const handleBeforeUnload = () => {
+      cleanupXRElements();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        cleanupXRElements();
+      }
+    };
+
+    // Add event listeners for page navigation
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      // Comprehensive cleanup on unmount
+      cleanupXRElements();
+      
+      // Clean up with delays to catch async elements
+      setTimeout(cleanupXRElements, 50);
+      setTimeout(cleanupXRElements, 200);
+      setTimeout(cleanupXRElements, 500);
+      
+      // Remove event listeners
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   const confirmExit = () => {
+    // Comprehensive XR cleanup before exiting
+    if (vrEnabled) {
+      setVrEnabled(false);
+    }
+    
+    // Force cleanup of any remaining XR elements
+    const cleanupXRElements = () => {
+      // Remove any XR buttons that might still exist
+      const xrSelectors = [
+        '[data-xr-button]',
+        '.xr-button', 
+        '[aria-label*="XR"]', 
+        '[aria-label*="VR"]', 
+        '[aria-label*="AR"]',
+        'button[aria-label*="Enter"]',
+        'button:contains("Enter VR")',
+        'button:contains("Enter AR")',
+        'button:contains("ENTER XR")',
+        '[class*="xr"]',
+        '[class*="vr"]',
+        '[data-xr]',
+        '.webxr-button',
+        '#webxr-button'
+      ];
+      
+      xrSelectors.forEach(selector => {
+        try {
+          const elements = document.querySelectorAll(selector);
+          elements.forEach(element => {
+            // Don't remove our own game UI buttons
+            if (element.getAttribute('data-game-ui') !== 'fracture-fury' && 
+                !element.id?.includes('fracture-fury') &&
+                !element.closest('[data-game-ui="fracture-fury"]')) {
+              element.remove();
+            }
+          });
+        } catch (error) {
+          console.log('XR cleanup selector error:', selector, error);
+        }
+      });
+      
+      // Additional check for buttons with XR-related text content
+      const allButtons = document.querySelectorAll('button');
+      allButtons.forEach(button => {
+        const text = button.textContent?.toLowerCase() || '';
+        const ariaLabel = button.getAttribute('aria-label')?.toLowerCase() || '';
+        if ((text.includes('enter') && (text.includes('vr') || text.includes('ar') || text.includes('xr'))) ||
+            (ariaLabel.includes('enter') && (ariaLabel.includes('vr') || ariaLabel.includes('ar') || ariaLabel.includes('xr')))) {
+          // Don't remove our own buttons
+          if (button.getAttribute('data-game-ui') !== 'fracture-fury' && 
+              !button.id?.includes('fracture-fury') &&
+              !button.closest('[data-game-ui="fracture-fury"]')) {
+            button.remove();
+          }
+        }
+      });
+
+      // Force cleanup of XR sessions if any exist
+      if (navigator.xr) {
+        navigator.xr.isSessionSupported('immersive-vr').then(() => {
+          // Additional cleanup for XR sessions
+        }).catch(() => {
+          // Ignore errors
+        });
+      }
+      
+      // Clean up any XR-related canvas or WebGL contexts
+      const canvases = document.querySelectorAll('canvas');
+      canvases.forEach(canvas => {
+        const context = canvas.getContext('webgl') || canvas.getContext('webgl2');
+        if (context && !canvas.closest('[data-game-ui="fracture-fury"]')) {
+          // Check if this is an XR-related canvas that should be cleaned
+          const hasXRIndicators = canvas.className?.toLowerCase().includes('xr') ||
+                                  canvas.id?.toLowerCase().includes('xr') ||
+                                  canvas.getAttribute('data-xr');
+          if (hasXRIndicators) {
+            // Clean up the canvas
+            try {
+              context.getExtension('WEBGL_lose_context')?.loseContext();
+            } catch (error) {
+              // Ignore cleanup errors
+            }
+          }
+        }
+      });
+    };
+    
+    // Cleanup immediately and with delays to catch async elements
+    cleanupXRElements();
+    setTimeout(cleanupXRElements, 50);
+    setTimeout(cleanupXRElements, 200);
+    setTimeout(cleanupXRElements, 500);
+    setTimeout(cleanupXRElements, 1000); // Additional delay for stubborn elements
+    
     setShowExitDialog(false);
     navigate('/games-quizzes');
     playClickSound();
@@ -1840,7 +2179,68 @@ const FractureFuryGame: React.FC = () => {
   };
 
   const toggleVR = () => {
-    setVrEnabled(!vrEnabled);
+    const newVrState = !vrEnabled;
+    setVrEnabled(newVrState);
+    
+    // If disabling VR, ensure comprehensive cleanup of XR library buttons
+    if (!newVrState) {
+      setTimeout(() => {
+        const xrSelectors = [
+          '[data-xr-button]',
+          '.xr-button',
+          '[aria-label*="Enter VR"]',
+          '[aria-label*="Enter AR"]',
+          '[aria-label*="ENTER XR"]',
+          'button:contains("Enter VR")',
+          'button:contains("Enter AR")',
+          'button:contains("ENTER XR")',
+          '[class*="xr"]',
+          '[data-xr]'
+        ];
+        
+        xrSelectors.forEach(selector => {
+          const elements = document.querySelectorAll(selector);
+          elements.forEach(element => {
+            if (element.getAttribute('data-game-ui') !== 'fracture-fury' && 
+                !element.id?.includes('fracture-fury') &&
+                !element.closest('[data-game-ui="fracture-fury"]')) {
+              element.remove();
+            }
+          });
+        });
+
+        // Additional text-based cleanup
+        const allButtons = document.querySelectorAll('button');
+        allButtons.forEach(button => {
+          const text = button.textContent?.toLowerCase() || '';
+          if (text.includes('enter') && (text.includes('vr') || text.includes('ar') || text.includes('xr'))) {
+            if (button.getAttribute('data-game-ui') !== 'fracture-fury' && 
+                !button.id?.includes('fracture-fury') &&
+                !button.closest('[data-game-ui="fracture-fury"]')) {
+              button.remove();
+            }
+          }
+        });
+      }, 100);
+      
+      // Additional cleanup with longer delay
+      setTimeout(() => {
+        const xrButtons = document.querySelectorAll('button');
+        xrButtons.forEach(button => {
+          const text = button.textContent?.toLowerCase() || '';
+          const ariaLabel = button.getAttribute('aria-label')?.toLowerCase() || '';
+          if ((text.includes('enter') && (text.includes('vr') || text.includes('ar') || text.includes('xr'))) ||
+              (ariaLabel.includes('enter') && (ariaLabel.includes('vr') || ariaLabel.includes('ar') || ariaLabel.includes('xr')))) {
+            if (button.getAttribute('data-game-ui') !== 'fracture-fury' && 
+                !button.id?.includes('fracture-fury') &&
+                !button.closest('[data-game-ui="fracture-fury"]')) {
+              button.remove();
+            }
+          }
+        });
+      }, 500);
+    }
+    
     playClickSound();
   };
 
@@ -1906,12 +2306,14 @@ const FractureFuryGame: React.FC = () => {
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span>3D Bone Visualization</span>
-                <div className="flex space-x-2">
+                <div className="flex space-x-2" data-game-ui="fracture-fury">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={toggleVR}
-                    className="flex items-center space-x-2"
+                    className="flex items-center space-x-2 bg-blue-600 text-white border-blue-500 hover:bg-blue-700"
+                    data-game-ui="fracture-fury"
+                    id="fracture-fury-vr-button"
                   >
                     <Eye className="w-4 h-4" />
                     <span>{vrEnabled ? 'Exit VR' : 'Enter VR'}</span>
@@ -1920,6 +2322,9 @@ const FractureFuryGame: React.FC = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => setSoundEnabled(!soundEnabled)}
+                    className="flex items-center space-x-2"
+                    data-game-ui="fracture-fury"
+                    id="fracture-fury-sound-button"
                   >
                     {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                   </Button>
@@ -1928,22 +2333,7 @@ const FractureFuryGame: React.FC = () => {
             </CardHeader>
             <CardContent className="h-[500px] p-0">
               <div className="w-full h-full relative">
-                {vrEnabled && (
-                  <div className="absolute top-4 left-4 z-10">
-                    <button
-                      onClick={() => store.enterVR()}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded mr-2"
-                    >
-                      Enter VR
-                    </button>
-                    <button
-                      onClick={() => store.enterAR()}
-                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded"
-                    >
-                      Enter AR
-                    </button>
-                  </div>
-                )}
+                {/* Manual XR buttons removed - @react-three/xr library handles this automatically */}
                 
                 {/* Medical Visualization Controls */}
                 <div className="absolute top-4 right-4 z-10 bg-black/70 backdrop-blur-sm rounded-lg p-3 space-y-2">
@@ -2156,7 +2546,7 @@ const FractureFuryGame: React.FC = () => {
                     {/* Physics World */}
                     <Physics gravity={[0, -9.81, 0]} debug={renderQuality === 'ultra'}>
                       {vrEnabled ? (
-                        <XREnvironment>
+                        <XREnvironment xrStore={xrStore}>
                           <MedicalBoneModel 
                             boneType={currentCase.boneType}
                             fractureType={currentCase.fractureType}
