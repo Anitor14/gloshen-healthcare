@@ -18,6 +18,7 @@ import DashboardPage from "./pages/ProfessionalDashboard";
 import SignUp from "./pages/SignUpPage";
 import SignInPage from "./pages/SignInPage";
 import EmployerDashboard from "./pages/EmployerDashboard";
+import LocumPracticeSimulator from "./components/LocumPracticeSimulator";
 import TutorDashboard from "./pages/TutorDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
@@ -267,6 +268,10 @@ const AppContent = () => {
                     <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
                     <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
 
+                    {/* Employer Criteria - moved to public routes */}
+                    <Route path="/employer/criteria" element={<EmployerCriteriaPage />} />
+                    <Route path="/employer-criteria" element={<EmployerCriteriaPage />} />
+
                 <Route path="/fracture-fury" element={<FractureFury />} />
                 <Route path="/medical-demo" element={<MedicalDemo />} />
                 <Route path="/3d-model-bones" element={<ThreeDModelBonesPage />} />
@@ -276,6 +281,7 @@ const AppContent = () => {
                 <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
                 <Route path="/games" element={<GamesAndQuizzes />} />
                 <Route path="/quizzes" element={<GamesAndQuizzes />} />
+                <Route path="/locum-practice-simulator" element={<LocumPracticeSimulator />} />
                 <Route path="/games-list" element={<GamesList />} />
                 <Route path="/surgical-training" element={<BallArrangementGame />} />
                 <Route path="/ball-arrangement" element={<BallArrangementGame />} />
@@ -331,7 +337,6 @@ const AppContent = () => {
                     <Route path="/kpi-dashboard" element={<KPIDashboard />} />
 
                     {/* Employer */}
-                    <Route path="/employer/criteria" element={<EmployerCriteriaPage />} />
                     <Route path="/employer/payment" element={<EmployerPayment />} />
 
                     {/* Wallet/Purse */}

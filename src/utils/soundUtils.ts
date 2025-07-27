@@ -114,6 +114,17 @@ export class SoundManager {
   public stopAmbientSound() {
     this.stopSound('ambient');
   }
+
+  public playGameMusic(gameId: string) {
+    // In a real implementation, you might have a map of gameId to music files
+    // For now, we'll play a generic track.
+    console.log(`Playing music for game: ${gameId}`);
+    this.playSound('ambientHiphop', true);
+  }
+
+  public stopGameMusic() {
+    this.stopSound('ambientHiphop');
+  }
 }
 
 // Export a singleton instance
@@ -126,3 +137,5 @@ export const playAmbient = () => soundManager.playAmbientSound();
 export const playPageTurn = () => soundManager.playPageTurnSound();
 export const playChime = () => soundManager.playChimeSound();
 export const stopAmbient = () => soundManager.stopAmbientSound();
+export const playGameMusic = (gameId: string) => soundManager.playGameMusic(gameId);
+export const stopGameMusic = () => soundManager.stopGameMusic();
