@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { ChevronsUp, MessageSquare, X, Send, Sun, Moon, Volume2, VolumeX } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,10 @@ const FloatingActionButtons: React.FC = () => {
   const [isLoadingConversation, setIsLoadingConversation] = useState(false);
   const [conversationError, setConversationError] = useState<string | null>(null);
 
+  // Use refs to store cleanup functions
+  const scrollHandlerRef = useRef<(() => void) | null>(null);
+  const conversationTimeoutRef = useRef<number | null>(null);
+
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > window.innerHeight) {
@@ -31,11 +35,31 @@ const FloatingActionButtons: React.FC = () => {
       }
     };
 
+    // Store the handler for cleanup
+    scrollHandlerRef.current = handleScroll;
+
     window.addEventListener('scroll', handleScroll);
+    
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      if (scrollHandlerRef.current) {
+        window.removeEventListener('scroll', scrollHandlerRef.current);
+        scrollHandlerRef.current = null;
+      }
     };
-  }, []);  const scrollToTop = () => {
+  }, []);
+
+  // Cleanup function for component unmount
+  useEffect(() => {
+    return () => {
+      // Clear any pending timeouts
+      if (conversationTimeoutRef.current) {
+        clearTimeout(conversationTimeoutRef.current);
+        conversationTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
+  const scrollToTop = useCallback(() => {
     console.log('ScrollToTop clicked - Sound enabled:', isSoundEnabled, 'playClickSound available:', !!playClickSound);
     if (playClickSound) {
       try {
@@ -48,7 +72,9 @@ const FloatingActionButtons: React.FC = () => {
       top: 0,
       behavior: 'smooth'
     });
-  };    const createConversation = async () => {
+  }, [playClickSound, isSoundEnabled]);
+
+  const createConversation = useCallback(async () => {
     setIsLoadingConversation(true);
     setConversationError(null);
     
@@ -96,8 +122,9 @@ const FloatingActionButtons: React.FC = () => {
     } finally {
       setIsLoadingConversation(false);
     }
-  };
-  const toggleChat = async () => {
+  }, []);
+
+  const toggleChat = useCallback(async () => {
     console.log('ToggleChat clicked - Sound enabled:', isSoundEnabled, 'playClickSound available:', !!playClickSound);
     if (playClickSound) {
       try {
@@ -127,7 +154,9 @@ const FloatingActionButtons: React.FC = () => {
       setConversationUrl(null);
       setConversationError(null);
     }
-  };const handleThemeToggle = () => {
+  }, [isChatOpen, conversationUrl, isLoadingConversation, createConversation, playClickSound, isSoundEnabled]);
+
+  const handleThemeToggle = useCallback(() => {
     console.log('ThemeToggle clicked - Sound enabled:', isSoundEnabled, 'playClickSound available:', !!playClickSound);
     if (playClickSound) {
       try {
@@ -141,9 +170,9 @@ const FloatingActionButtons: React.FC = () => {
       title: `Switched to ${theme === 'light' ? 'dark' : 'light'} mode`,
       description: "Theme preference has been saved."
     });
-  };
+  }, [theme, toggleTheme, playClickSound, isSoundEnabled]);
 
-  const handleSoundToggle = () => {
+  const handleSoundToggle = useCallback(() => {
     if (playClickSound) {
       playClickSound();
     }
@@ -153,7 +182,19 @@ const FloatingActionButtons: React.FC = () => {
         title: `Sound ${!isSoundEnabled ? 'enabled' : 'muted'}`,
       });
     }
-  };
+  }, [playClickSound, toggleSound, isSoundEnabled]);
+
+  const handleChatClose = useCallback(() => {
+    console.log('ChatClose clicked - Sound enabled:', isSoundEnabled, 'playClickSound available:', !!playClickSound);
+    if (playClickSound) {
+      try {
+        playClickSound();
+      } catch (error) {
+        console.warn('Error playing click sound:', error);
+      }
+    }
+    toggleChat();
+  }, [playClickSound, isSoundEnabled, toggleChat]);
 
   return (
     <>
@@ -180,7 +221,9 @@ const FloatingActionButtons: React.FC = () => {
             Switch to {theme === 'light' ? 'dark' : 'light'} mode
             <div className="absolute left-full top-1/2 transform -translate-y-1/2 border-4 border-transparent border-l-gray-900 dark:border-l-white"></div>
           </div>
-        </button>        {/* Chat with us button */}
+        </button>
+
+        {/* Chat with us button */}
         <button
           onClick={toggleChat}
           className="group relative w-10 h-10 p-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 focus:scale-110 bg-[#ea384c] hover:bg-[#d12e42] text-white border-2 border-[#ea384c] hover:border-[#d12e42] focus:outline-none focus:ring-4 focus:ring-[#ea384c]/20"
@@ -270,24 +313,15 @@ const FloatingActionButtons: React.FC = () => {
               </p>
             </div>
             <button 
-              onClick={() => {
-                console.log('ChatClose clicked - Sound enabled:', isSoundEnabled, 'playClickSound available:', !!playClickSound);
-                if (playClickSound) {
-                  try {
-                    playClickSound();
-                  } catch (error) {
-                    console.warn('Error playing click sound:', error);
-                  }
-                }
-                toggleChat();
-              }}
+              onClick={handleChatClose}
               className="p-2 rounded-full text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-[#ea384c] focus:ring-offset-2"
               aria-label="Close live AI agent"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
-            {/* Tavus CVI Integration */}
+
+          {/* Tavus CVI Integration */}
           <div className="flex-1 bg-gray-50 dark:bg-gray-900 rounded-b-lg overflow-hidden">
             {isLoadingConversation ? (
               <div className="flex items-center justify-center h-full">

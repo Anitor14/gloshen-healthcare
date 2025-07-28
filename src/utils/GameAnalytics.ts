@@ -60,6 +60,7 @@ export class GameAnalytics {
   private _batchSize = 10;
   private _flushInterval = 5000; // 5 seconds
   private _flushTimer?: number;
+  private _beforeUnloadHandler?: () => void;
 
   static getInstance(): GameAnalytics {
     if (!GameAnalytics._instance) {
@@ -109,16 +110,28 @@ export class GameAnalytics {
   }
 
   private startAutoFlush(): void {
+    // Clear any existing timer to prevent memory leaks
+    if (this._flushTimer) {
+      clearInterval(this._flushTimer);
+    }
+    
     this._flushTimer = window.setInterval(() => {
       this.flush();
     }, this._flushInterval);
   }
 
   private setupBeforeUnload(): void {
-    window.addEventListener('beforeunload', () => {
+    // Remove any existing handler to prevent memory leaks
+    if (this._beforeUnloadHandler) {
+      window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+    }
+    
+    this._beforeUnloadHandler = () => {
       this.endSession();
       this.flush(true); // Force immediate flush
-    });
+    };
+    
+    window.addEventListener('beforeunload', this._beforeUnloadHandler);
   }
 
   /**
@@ -386,10 +399,24 @@ export class GameAnalytics {
    * Clean up resources
    */
   destroy(): void {
+    // Clear interval
     if (this._flushTimer) {
       clearInterval(this._flushTimer);
+      this._flushTimer = undefined;
     }
+    
+    // Remove event listener
+    if (this._beforeUnloadHandler) {
+      window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+      this._beforeUnloadHandler = undefined;
+    }
+    
+    // Force flush before destroying
     this.flush(true);
+    
+    // Clear data to prevent memory leaks
+    this._eventQueue = [];
+    this._sessionData.events = [];
   }
 }
 
