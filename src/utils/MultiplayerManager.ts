@@ -54,6 +54,8 @@ class MultiplayerManager {
   private _connectionListeners: ((connected: boolean) => void)[] = [];
   private _gameUpdateListeners: ((update: GameUpdate) => void)[] = [];
   private _playerUpdateListeners: ((players: Player[]) => void)[] = [];
+  private _reconnectTimeout?: number;
+  private _connectionTimeout?: number;
 
   static getInstance(): MultiplayerManager {
     if (!MultiplayerManager._instance) {
@@ -75,6 +77,9 @@ class MultiplayerManager {
    */
   async connect(serverUrl?: string): Promise<boolean> {
     try {
+      // Clean up any existing connection
+      this.disconnect();
+      
       const wsUrl = serverUrl || this.getOptimalServerUrl();
       this._socket = new WebSocket(wsUrl);
 
@@ -110,7 +115,7 @@ class MultiplayerManager {
         };
 
         // Connection timeout
-        setTimeout(() => {
+        this._connectionTimeout = window.setTimeout(() => {
           if (this._socket?.readyState !== WebSocket.OPEN) {
             reject(new Error('Connection timeout'));
           }
@@ -175,13 +180,19 @@ class MultiplayerManager {
         this._gameUpdateListeners.push(listener);
         
         // Timeout after 5 seconds
-        setTimeout(() => {
+        const timeoutId = window.setTimeout(() => {
           const index = this._gameUpdateListeners.indexOf(listener);
           if (index > -1) {
             this._gameUpdateListeners.splice(index, 1);
           }
           resolve(null);
         }, 5000);
+        
+        // Clean up timeout if listener is removed
+        const originalLength = this._gameUpdateListeners.length;
+        if (this._gameUpdateListeners.length < originalLength) {
+          window.clearTimeout(timeoutId);
+        }
       });
     } catch (error) {
       console.error('Failed to create room:', error);
@@ -212,13 +223,19 @@ class MultiplayerManager {
         
         this._gameUpdateListeners.push(listener);
         
-        setTimeout(() => {
+        const timeoutId = window.setTimeout(() => {
           const index = this._gameUpdateListeners.indexOf(listener);
           if (index > -1) {
             this._gameUpdateListeners.splice(index, 1);
           }
           resolve(false);
         }, 5000);
+        
+        // Clean up timeout if listener is removed
+        const originalLength = this._gameUpdateListeners.length;
+        if (this._gameUpdateListeners.length < originalLength) {
+          window.clearTimeout(timeoutId);
+        }
       });
     } catch (error) {
       console.error('Failed to join room:', error);
@@ -316,6 +333,11 @@ class MultiplayerManager {
    * Start heartbeat to maintain connection
    */
   private startHeartbeat(): void {
+    // Clear any existing heartbeat to prevent memory leaks
+    if (this._heartbeatInterval) {
+      clearInterval(this._heartbeatInterval);
+    }
+    
     this._heartbeatInterval = window.setInterval(() => {
       if (this._socket?.readyState === WebSocket.OPEN) {
         this.sendMessage({ type: 'ping', timestamp: Date.now() });
@@ -345,7 +367,12 @@ class MultiplayerManager {
     const delay = Math.pow(2, this._reconnectAttempts) * 1000; // Exponential backoff
     this._reconnectAttempts++;
 
-    setTimeout(() => {
+    // Clear any existing reconnect timeout
+    if (this._reconnectTimeout) {
+      clearTimeout(this._reconnectTimeout);
+    }
+
+    this._reconnectTimeout = window.setTimeout(() => {
       console.log(`Attempting reconnection (${this._reconnectAttempts}/${this._maxReconnectAttempts})`);
       this.connect();
     }, delay);
@@ -372,10 +399,25 @@ class MultiplayerManager {
     this.leaveRoom();
     this.stopHeartbeat();
     
+    // Clear connection timeout
+    if (this._connectionTimeout) {
+      clearTimeout(this._connectionTimeout);
+      this._connectionTimeout = undefined;
+    }
+    
+    // Clear reconnect timeout
+    if (this._reconnectTimeout) {
+      clearTimeout(this._reconnectTimeout);
+      this._reconnectTimeout = undefined;
+    }
+    
     if (this._socket) {
       this._socket.close();
       this._socket = null;
     }
+    
+    // Clear message queue to prevent memory leaks
+    this._messageQueue = [];
   }
 
   /**
@@ -446,6 +488,18 @@ class MultiplayerManager {
     if (this._currentRoom) {
       this._playerUpdateListeners.forEach(listener => listener(this._currentRoom!.players));
     }
+  }
+
+  /**
+   * Clean up all resources
+   */
+  destroy(): void {
+    this.disconnect();
+    
+    // Clear all listeners to prevent memory leaks
+    this._connectionListeners = [];
+    this._gameUpdateListeners = [];
+    this._playerUpdateListeners = [];
   }
 }
 
