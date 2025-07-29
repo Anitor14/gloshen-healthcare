@@ -36,8 +36,8 @@ This enhanced surgical training platform integrates the best features from the H
 ### Components Structure
 ```
 src/components/games/
-├── BallArrangementGame.tsx          # Main 3D game component
-├── BallArrangementGame2D.tsx        # 2D compatibility version
+├── SurgicalTrainingPrecision.tsx    # Main 3D game component
+├── SurgicalTrainingPrecision2D.tsx  # 2D compatibility version
 ├── SurgicalTrainingWrapper.tsx      # Multiplayer integration wrapper
 ├── SurgicalTools.tsx               # 3D surgical tool models
 └── SurgicalMetrics.tsx             # Performance tracking hooks
@@ -106,14 +106,14 @@ const detectDeviceCapabilities = () => {
 
 ### Basic Integration
 ```typescript
-import BallArrangementGame from './components/games/BallArrangementGame';
+import SurgicalTrainingPrecision from './components/games/SurgicalTrainingPrecision';
 
 // Auto-detecting mode
-<BallArrangementGame />
+<SurgicalTrainingPrecision />
 
 // Force specific mode
-<BallArrangementGame forceMode="2d" />
-<BallArrangementGame forceMode="3d" />
+<SurgicalTrainingPrecision forceMode="2d" />
+<SurgicalTrainingPrecision forceMode="3d" />
 ```
 
 ### Multiplayer Integration
@@ -135,9 +135,9 @@ import SurgicalTrainingWrapper from './components/games/SurgicalTrainingWrapper'
 // In your games listing component
 const games = [
   {
-    id: 'surgical-ball-trainer',
-    name: 'Surgical Ball Arrangement Trainer',
-    component: BallArrangementGame,
+    id: 'surgical-precision-trainer',
+    name: 'Surgical Training Precision',
+    component: SurgicalTrainingPrecision,
     multiplayerEnabled: true,
     supportedModes: ['2d', '3d'],
     difficulty: 'progressive',
