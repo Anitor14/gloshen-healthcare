@@ -46,6 +46,7 @@ const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
   targetX: number;
   targetY: number;
   isPlaced: boolean;
+  isLockedIn: boolean; // NEW: Permanent lock-in state
   isDragging: boolean;
   dropVelocity: number;
   bounceCount: number;
@@ -388,6 +389,13 @@ function SurgicalTrainingPrecision2D() {
     playAudioTone(1000, 0.1, 50, 'square');
   }, [playAudioTone]);
 
+  const playLockInSound = useCallback(() => {
+    console.log("🔒 BALL LOCKED IN!");
+    // Satisfying "click" sound - higher pitch success
+    playAudioTone(800, 0.4, 150, 'sine');
+    setTimeout(() => playAudioTone(1200, 0.3, 100, 'sine'), 50);
+  }, [playAudioTone]);
+
   const playBackgroundAmbient = useCallback(() => {
     if (!audioEnabled) return;
     console.log("🏥 Surgical training ambient sound activated");
@@ -713,6 +721,7 @@ function SurgicalTrainingPrecision2D() {
         targetX: centerX + targetPos[0] * minScale,
         targetY: centerY + targetPos[1] * minScale,
         isPlaced: false,
+        isLockedIn: false, // NEW: Start unlocked
         isDragging: false,
         dropVelocity: 1 + Math.random() * 2, // Initial drop velocity
         bounceCount: 1, // Reduced to single bounce only
@@ -756,24 +765,24 @@ function SurgicalTrainingPrecision2D() {
       }, 1000);
       return () => clearTimeout(timer);
     } else if (timeRemaining === 0 && gameStatus === 'playing') {
-      // CRITICAL FIX: Check if all balls are placed before marking as failed
-      const allPlaced = balls.length > 0 && balls.every(b => b.isPlaced);
-      const placedCount = balls.filter(b => b.isPlaced).length;
+      // CRITICAL FIX: Check if all balls are locked in before marking as failed
+      const allLockedIn = balls.length > 0 && balls.every(b => b.isLockedIn);
+      const lockedCount = balls.filter(b => b.isLockedIn).length;
       const totalRequired = targetShape.balls;
       
-      console.log('⏰ TIME UP - Checking completion before failing:', {
-        allPlaced,
-        placedCount,
+      console.log('⏰ TIME UP - Checking lock-in completion before failing:', {
+        allLockedIn,
+        lockedCount,
         totalRequired,
         ballsLength: balls.length
       });
       
-      if (allPlaced && placedCount === totalRequired) {
-        console.log('🎉 LAST SECOND COMPLETION! All balls placed just as time ran out!');
+      if (allLockedIn && lockedCount === totalRequired) {
+        console.log('🎉 LAST SECOND LOCK-IN COMPLETION! All balls locked just as time ran out!');
         // Don't set to failed - let the completion check handle this
         // The completion useEffect will trigger and handle the success
       } else {
-        console.log('❌ Time up and not all balls placed - game failed');
+        console.log('❌ Time up and not all balls locked in - game failed');
         setGameStatus('failed');
         playWrongSound();
       }
@@ -786,13 +795,14 @@ function SurgicalTrainingPrecision2D() {
 
     const physicsInterval = setInterval(() => {
       setBalls(prevBalls => prevBalls.map(ball => {
-        // COMPLETELY SKIP physics for placed balls - they should stay in their rings and not interfere with completion!
-        if (ball.isPlaced) {
+        // COMPLETELY SKIP physics for locked-in balls - they are permanently fixed!
+        if (ball.isLockedIn) {
           return {
             ...ball,
             isDropping: false,
             dropVelocity: 0,
-            bounceCount: 0
+            bounceCount: 0,
+            isDragging: false // Locked balls cannot be dragged
           };
         }
         
@@ -850,19 +860,19 @@ function SurgicalTrainingPrecision2D() {
     return () => clearInterval(physicsInterval);
   }, [physicsEnabled, canvasHeight, canvasWidth, playWrongSound]);
 
-  // Disable physics only when all balls are either placed OR have finished dropping
+  // Disable physics only when all balls are either locked-in OR have finished dropping
   useEffect(() => {
-    const unplacedBalls = balls.filter(b => !b.isPlaced);
-    const activePhysics = unplacedBalls.some(b => b.isDropping);
+    const unlockedBalls = balls.filter(b => !b.isLockedIn);
+    const activePhysics = unlockedBalls.some(b => b.isDropping);
     
     // Only disable physics if:
-    // 1. No unplaced balls are currently dropping, AND
-    // 2. We have some unplaced balls that have settled (not all balls are placed yet)
-    if (physicsEnabled && !activePhysics && unplacedBalls.length > 0) {
+    // 1. No unlocked balls are currently dropping, AND
+    // 2. We have some unlocked balls that have settled (not all balls are locked yet)
+    if (physicsEnabled && !activePhysics && unlockedBalls.length > 0) {
       // Give a small delay to ensure all physics settle
       setTimeout(() => {
         setBalls(prevBalls => {
-          const stillHasActivePhysics = prevBalls.some(b => b.isDropping && !b.isPlaced);
+          const stillHasActivePhysics = prevBalls.some(b => b.isDropping && !b.isLockedIn);
           if (!stillHasActivePhysics) {
             setPhysicsEnabled(false);
           }
@@ -871,8 +881,8 @@ function SurgicalTrainingPrecision2D() {
       }, 100);
     }
     
-    // If all balls are placed, definitely disable physics
-    if (physicsEnabled && balls.length > 0 && balls.every(b => b.isPlaced)) {
+    // If all balls are locked in, definitely disable physics
+    if (physicsEnabled && balls.length > 0 && balls.every(b => b.isLockedIn)) {
       setPhysicsEnabled(false);
     }
   }, [balls, physicsEnabled]);
@@ -891,22 +901,23 @@ function SurgicalTrainingPrecision2D() {
     // CRITICAL FIX: Allow completion check for 'playing' status regardless of time
     // This handles last-second completions where time hits 0 but all balls are placed
     if (gameStatus === 'playing' && balls.length > 0) {
-      const allPlaced = balls.every(b => b.isPlaced);
-      const placedCount = balls.filter(b => b.isPlaced).length;
+      const allLockedIn = balls.every(b => b.isLockedIn);
+      const lockedCount = balls.filter(b => b.isLockedIn).length;
       const totalRequired = targetShape.balls;
       
-      console.log(`🔍 DETAILED CHECK - Placed: ${placedCount}/${totalRequired}, All Placed: ${allPlaced}`);
-      console.log('🔍 BALL STATES:', balls.map((b, i) => ({ 
+      console.log(`� LOCK-IN CHECK - Locked: ${lockedCount}/${totalRequired}, All Locked: ${allLockedIn}`);
+      console.log('� BALL LOCK STATES:', balls.map((b, i) => ({ 
         id: i, 
-        isPlaced: b.isPlaced, 
+        isLockedIn: b.isLockedIn,
+        isPlaced: b.isPlaced,
         x: b.x.toFixed(1), 
         y: b.y.toFixed(1),
         targetX: b.targetX.toFixed(1),
         targetY: b.targetY.toFixed(1)
       })));
       
-      if (allPlaced && placedCount === totalRequired && !showLevelComplete) {
-        console.log('🎉🎉🎉 LEVEL COMPLETED! All balls placed correctly - Triggering congratulatory sequence');
+      if (allLockedIn && lockedCount === totalRequired && !showLevelComplete) {
+        console.log('🎉🎉🎉 LEVEL COMPLETED! All balls LOCKED IN - Triggering congratulatory sequence');
         
         // Calculate surgical performance metrics like the HTML version
         const timeRemainingSecs = Math.max(0, timeRemaining); // Handle 0 time gracefully
@@ -914,6 +925,7 @@ function SurgicalTrainingPrecision2D() {
         const levelBonus = 200 + (currentLevel * 50);
         const perfectPlacementBonus = balls.length > 5 ? 100 : 50; // Extra bonus for complex shapes
         const lastSecondBonus = timeRemaining === 0 ? 50 : 0; // Bonus for last-second completion
+        const lockInBonus = 25; // Extra bonus for successful lock-in mechanism
         
         // Set completion state immediately
         console.log('🚀 SETTING COMPLETION STATES...');
@@ -921,9 +933,9 @@ function SurgicalTrainingPrecision2D() {
         setGameStatus('completed'); // Override any 'failed' status
         
         // Update scores with surgical performance bonuses
-        setTimeBonus(timeBonusEarned + lastSecondBonus);
-        setLevelScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus);
-        setScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus);
+        setTimeBonus(timeBonusEarned + lastSecondBonus + lockInBonus);
+        setLevelScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus);
+        setScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus);
         
         // Initialize audio context and play success sounds like HTML version
         initAudioContext();
@@ -949,13 +961,14 @@ function SurgicalTrainingPrecision2D() {
         }
         
         // Track completion analytics
-        gameAnalytics.trackEvent('2d_level_completed_enhanced', {
+        gameAnalytics.trackEvent('2d_level_completed_lockin', {
           level: currentLevel,
-          score: levelScore + levelBonus + perfectPlacementBonus + lastSecondBonus,
+          score: levelScore + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus,
           timeRemaining: timeRemainingSecs,
-          timeBonusEarned: timeBonusEarned + lastSecondBonus,
+          timeBonusEarned: timeBonusEarned + lastSecondBonus + lockInBonus,
           perfectPlacementBonus,
           lastSecondBonus,
+          lockInBonus,
           totalBalls: totalRequired,
           sessionId
         });
@@ -963,12 +976,12 @@ function SurgicalTrainingPrecision2D() {
         console.log('✅✅✅ CONGRATULATORY SEQUENCE COMPLETE - Popup should be visible');
       } else {
         console.log('❌ COMPLETION CONDITIONS NOT MET:', {
-          allPlaced,
-          placedCount,
+          allLockedIn,
+          lockedCount,
           totalRequired,
           showLevelComplete,
-          reasonFailed: !allPlaced ? 'Not all balls placed' : 
-                       placedCount !== totalRequired ? 'Count mismatch' : 
+          reasonFailed: !allLockedIn ? 'Not all balls locked in' : 
+                       lockedCount !== totalRequired ? 'Lock count mismatch' : 
                        showLevelComplete ? 'Already showing popup' : 'Unknown'
         });
       }
@@ -1032,7 +1045,12 @@ function SurgicalTrainingPrecision2D() {
       targetShape.positions.forEach((pos, index) => {
         const targetX = centerX + pos[0] * minScale;
         const targetY = centerY + pos[1] * minScale;
-        const isOccupied = balls[index]?.isPlaced || false;
+        
+        // Check if any locked ball is close to this target (proximity-based occupation check)
+        const isOccupied = balls.some(ball => 
+          ball.isLockedIn && 
+          Math.sqrt((ball.x - targetX) ** 2 + (ball.y - targetY) ** 2) < 40 // Slightly larger than lock-in threshold
+        );
         
         // Target ring with difficulty-based colors
         const difficultyColors = {
@@ -1075,6 +1093,23 @@ function SurgicalTrainingPrecision2D() {
         ctx.fillStyle = color;
         ctx.fill();
         
+        // Lock-in indicator for occupied targets
+        if (isOccupied) {
+          ctx.strokeStyle = '#FFD700';
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.8;
+          ctx.beginPath();
+          ctx.arc(targetX, targetY, targetRadius * 1.2, 0, 2 * Math.PI);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          
+          // Lock icon in center
+          ctx.fillStyle = '#FFD700';
+          ctx.font = `${Math.max(12, 16 * minScale)}px Arial`;
+          ctx.textAlign = 'center';
+          ctx.fillText('🔒', targetX, targetY + 4);
+        }
+        
         // Magnetic field effect for expert levels
         if (targetShape.difficulty === 'expert' && !isOccupied) {
           ctx.strokeStyle = color;
@@ -1109,10 +1144,10 @@ function SurgicalTrainingPrecision2D() {
         ctx.fill();
         
         // Main ball with gradient
-        const ballColor = ball.isPlaced ? '#4CAF50' : ballColors[index % ballColors.length];
+        const ballColor = ball.isLockedIn ? '#4CAF50' : ball.isPlaced ? '#81C784' : ballColors[index % ballColors.length];
         const gradient = ctx.createRadialGradient(ball.x - 3, ball.y - 3, 0, ball.x, ball.y, radius);
         gradient.addColorStop(0, ballColor);
-        gradient.addColorStop(1, ball.isPlaced ? '#2d7d32' : ballColors[index % ballColors.length]);
+        gradient.addColorStop(1, ball.isLockedIn ? '#2d7d32' : ball.isPlaced ? '#4CAF50' : ballColors[index % ballColors.length]);
         
         ctx.fillStyle = gradient;
         ctx.beginPath();
@@ -1126,11 +1161,28 @@ function SurgicalTrainingPrecision2D() {
           ctx.stroke();
         }
         
-        // Precision glow for placed balls
-        if (ball.isPlaced) {
+        // Lock-in visual effects
+        if (ball.isLockedIn) {
+          // Golden locked-in glow
           ctx.beginPath();
           ctx.arc(ball.x, ball.y, radius * 1.8, 0, 2 * Math.PI);
-          ctx.strokeStyle = '#4CAF50';
+          ctx.strokeStyle = '#FFD700';
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.6;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          
+          // Lock icon on ball
+          ctx.fillStyle = '#FFD700';
+          ctx.font = `${Math.max(8, 10 * minScale)}px Arial`;
+          ctx.textAlign = 'center';
+          ctx.fillText('🔒', ball.x, ball.y + 3);
+        }
+        // Precision glow for placed but not locked balls
+        else if (ball.isPlaced) {
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, radius * 1.5, 0, 2 * Math.PI);
+          ctx.strokeStyle = '#81C784';
           ctx.lineWidth = 2;
           ctx.globalAlpha = 0.4;
           ctx.stroke();
@@ -1217,7 +1269,7 @@ function SurgicalTrainingPrecision2D() {
       const ball = balls[i];
       const distance = Math.sqrt((pos.x - ball.x) ** 2 + (pos.y - ball.y) ** 2);
       
-      if (distance < hitRadius && !ball.isPlaced) {
+      if (distance < hitRadius && !ball.isLockedIn) { // Locked-in balls cannot be dragged
         setDraggedBall(i);
         setDragOffset({
           x: pos.x - ball.x,
@@ -1268,83 +1320,117 @@ function SurgicalTrainingPrecision2D() {
     setBalls(prev => {
       const updatedBalls = prev.map((ball, index) => {
         if (index === draggedBall) {
-          const distance = Math.sqrt(
-            (ball.x - ball.targetX) ** 2 + (ball.y - ball.targetY) ** 2
-          );
+          // NEW APPROACH: Find the nearest available target for this ball
+          const lockInThreshold = 35;
+          let nearestTarget = null;
+          let nearestDistance = Infinity;
+          let nearestTargetIndex = -1;
           
-          // Make the threshold more generous for testing
-          const surgicalPrecisionThreshold = 50; // Increased from 35
+          // Calculate scale factor for target positions
+          const scaleX = canvasWidth / 800;
+          const scaleY = canvasHeight / 600;
+          const minScale = Math.min(scaleX, scaleY) * 0.05;
           
-          const isPlaced = distance < surgicalPrecisionThreshold;
-          
-          console.log(`🎯 Ball ${index} placement check:`, {
-            distance: distance.toFixed(2),
-            threshold: surgicalPrecisionThreshold,
-            isPlaced,
-            ballPosition: { x: ball.x.toFixed(1), y: ball.y.toFixed(1) },
-            targetPosition: { x: ball.targetX.toFixed(1), y: ball.targetY.toFixed(1) }
+          // Check all target positions to find the closest one
+          targetShape.positions.forEach((targetPos, targetIndex) => {
+            const targetX = centerX + targetPos[0] * minScale;
+            const targetY = centerY + targetPos[1] * minScale;
+            
+            const distance = Math.sqrt(
+              (ball.x - targetX) ** 2 + (ball.y - targetY) ** 2
+            );
+            
+            // Check if this target is closer and not already occupied by another locked ball
+            const isTargetOccupied = prev.some((otherBall, otherIndex) => 
+              otherIndex !== index && otherBall.isLockedIn && 
+              Math.sqrt((otherBall.x - targetX) ** 2 + (otherBall.y - targetY) ** 2) < lockInThreshold
+            );
+            
+            if (distance < nearestDistance && distance < lockInThreshold && !isTargetOccupied) {
+              nearestDistance = distance;
+              nearestTarget = { x: targetX, y: targetY };
+              nearestTargetIndex = targetIndex;
+            }
           });
           
-          if (isPlaced && !ball.isPlaced) {
-            console.log(`✅ Ball ${index} SUCCESSFULLY PLACED!`);
-            playSuccessSound();
+          console.log(`🎯 Ball ${index} nearest target check:`, {
+            nearestDistance: nearestDistance === Infinity ? 'No target found' : nearestDistance.toFixed(2),
+            threshold: lockInThreshold,
+            nearestTargetIndex,
+            hasNearestTarget: nearestTarget !== null,
+            ballPosition: { x: ball.x.toFixed(1), y: ball.y.toFixed(1) },
+            nearestTargetPosition: nearestTarget ? { x: nearestTarget.x.toFixed(1), y: nearestTarget.y.toFixed(1) } : null
+          });
+          
+          if (nearestTarget && !ball.isLockedIn) {
+            console.log(`🔒 Ball ${index} LOCKED IN to target ${nearestTargetIndex}! Permanent placement achieved!`);
+            
+            // Play satisfying lock-in sound
+            playLockInSound();
             initAudioContext();
             
-            const precisionScore = Math.max(50, 150 - Math.floor(distance * 2));
+            const precisionScore = Math.max(75, 200 - Math.floor(nearestDistance * 3));
             const tremorPenalty = Math.floor(tremor * 50);
-            const perfectPlacementBonus = distance < surgicalPrecisionThreshold * 0.5 ? 25 : 0;
+            const perfectLockBonus = nearestDistance < lockInThreshold * 0.5 ? 50 : 25;
             const difficultyBonus = {
-              basic: 0,
-              intermediate: 10,
-              advanced: 20,
-              expert: 30
+              basic: 10,
+              intermediate: 20,
+              advanced: 35,
+              expert: 50
             }[targetShape.difficulty] || 0;
             
-            const finalScore = Math.max(50, precisionScore - tremorPenalty + perfectPlacementBonus + difficultyBonus);
+            const finalScore = Math.max(75, precisionScore - tremorPenalty + perfectLockBonus + difficultyBonus);
             
             setScore(prev => prev + finalScore);
             setLevelScore(prev => prev + finalScore);
             
-            gameAnalytics.trackEvent('2d_ball_placed', {
+            gameAnalytics.trackEvent('2d_ball_locked_in_proximity', {
               ballId: index,
-              precision: distance,
+              targetIndex: nearestTargetIndex,
+              precision: nearestDistance,
               score: finalScore,
               level: currentLevel,
               timeRemaining,
               difficulty: targetShape.difficulty,
+              perfectLockBonus,
               canvasSize: `${canvasWidth}x${canvasHeight}`,
               sessionId
             });
             
             return { 
               ...ball, 
-              isPlaced: true, 
+              isPlaced: true,
+              isLockedIn: true,
               isDragging: false, 
-              isDropping: false, // IMMEDIATELY stop physics for placed balls
+              isDropping: false, 
               dropVelocity: 0,
               bounceCount: 0,
-              x: ball.targetX,
-              y: ball.targetY
+              x: nearestTarget.x, // Snap to nearest target
+              y: nearestTarget.y,
+              targetX: nearestTarget.x, // Update target to nearest
+              targetY: nearestTarget.y
             };
           } else {
-            console.log(`❌ Ball ${index} placement failed - distance: ${distance.toFixed(2)}`);
-            // Ball placed incorrectly - mark for physics enable
+            console.log(`❌ Ball ${index} lock-in failed - nearest distance: ${nearestDistance === Infinity ? 'No target found' : nearestDistance.toFixed(2)}`);
+            // Ball not close enough to any target - mark for physics enable
             shouldEnablePhysics = true;
             return { 
               ...ball, 
               isDragging: false, 
               isDropping: true,
               dropVelocity: 1,
-              bounceCount: 1
+              bounceCount: 1,
+              isPlaced: false,
+              isLockedIn: false
             };
           }
         }
         return ball;
       });
       
-      // DIRECT COMPLETION CHECK - Simplified logic
-      const placedCount = updatedBalls.filter(b => b.isPlaced).length;
-      console.log(`🔍 Placed balls: ${placedCount}/${targetShape.balls}`);
+      // DIRECT COMPLETION CHECK - Using lock-in mechanism
+      const lockedCount = updatedBalls.filter(b => b.isLockedIn).length;
+      console.log(`� Locked balls: ${lockedCount}/${targetShape.balls}`);
       
       return updatedBalls;
     });
@@ -1507,16 +1593,22 @@ function SurgicalTrainingPrecision2D() {
                 <div>Time: <span className={timeRemaining <= 5 ? 'text-red-400' : 'text-green-400'}>{timeRemaining}s</span></div>
                 <div className="text-xs">{getDifficultyBadge(targetShape.difficulty)}</div>
                 
-                {/* DEBUG: Test Completion Button */}
+                {/* DEBUG: Test Lock-In Button */}
                 <button
                   onClick={() => {
-                    console.log('🧪 TESTING COMPLETION - Setting all balls as placed');
-                    setBalls(prev => prev.map(ball => ({ ...ball, isPlaced: true })));
+                    console.log('🧪 TESTING LOCK-IN - Setting all balls as locked in');
+                    setBalls(prev => prev.map(ball => ({ 
+                      ...ball, 
+                      isPlaced: true,
+                      isLockedIn: true,
+                      x: ball.targetX,
+                      y: ball.targetY
+                    })));
                   }}
                   className="mt-2 px-2 py-1 bg-yellow-500 text-black text-xs rounded hover:bg-yellow-400 transition-colors"
-                  title="Test Completion (Debug)"
+                  title="Test Lock-In Completion (Debug)"
                 >
-                  🧪 TEST COMPLETE
+                  🔒 TEST LOCK-IN
                 </button>
               </div>
             </div>
