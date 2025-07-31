@@ -179,7 +179,8 @@ function LevelCompletePopup({
       levelScore
     });
     if (isVisible) {
-      console.log('✅ LevelCompletePopup mounted and VISIBLE for level:', level + 1);
+      console.log('✅✅✅ LevelCompletePopup mounted and VISIBLE for level:', level + 1);
+      console.log('🎉 POPUP SHOULD BE SHOWING NOW!');
     }
     return () => {
       if (isVisible) {
@@ -188,12 +189,14 @@ function LevelCompletePopup({
     };
   }, [isVisible, level, score, timeBonus, isGameComplete, levelScore]);
 
+  console.log('🔍 LevelCompletePopup render check:', { isVisible, level: level + 1 });
+
   if (!isVisible) {
     console.log('🚫 LevelCompletePopup NOT VISIBLE - returning null');
     return null;
   }
 
-  console.log('🎉 LevelCompletePopup RENDERING for level:', level + 1);
+  console.log('🎉🎉🎉 LevelCompletePopup RENDERING for level:', level + 1);
 
   // Enhanced surgeon title system matching 3D reference progression
   const getSurgeonTitle = (score: number) => {
@@ -731,7 +734,7 @@ function SurgicalTrainingPrecision2D() {
     
     setTimeRemaining(totalTime);
     setGameStatus('playing');
-    setShowLevelComplete(false); // Ensure this is reset
+    // Remove setShowLevelComplete(false) to prevent hiding popup immediately
     setTimeBonus(0);
     
     // Add a small delay before starting the drop-in animation
@@ -741,7 +744,7 @@ function SurgicalTrainingPrecision2D() {
     }, 300);
   }, [currentLevel, timeBonus, initializeBalls]);
 
-  // Timer effect with audio feedback
+  // Timer effect with audio feedback - Check completion before failing
   useEffect(() => {
     if (gameStatus === 'playing' && timeRemaining > 0) {
       const timer = setTimeout(() => {
@@ -753,10 +756,29 @@ function SurgicalTrainingPrecision2D() {
       }, 1000);
       return () => clearTimeout(timer);
     } else if (timeRemaining === 0 && gameStatus === 'playing') {
-      setGameStatus('failed');
-      playWrongSound();
+      // CRITICAL FIX: Check if all balls are placed before marking as failed
+      const allPlaced = balls.length > 0 && balls.every(b => b.isPlaced);
+      const placedCount = balls.filter(b => b.isPlaced).length;
+      const totalRequired = targetShape.balls;
+      
+      console.log('⏰ TIME UP - Checking completion before failing:', {
+        allPlaced,
+        placedCount,
+        totalRequired,
+        ballsLength: balls.length
+      });
+      
+      if (allPlaced && placedCount === totalRequired) {
+        console.log('🎉 LAST SECOND COMPLETION! All balls placed just as time ran out!');
+        // Don't set to failed - let the completion check handle this
+        // The completion useEffect will trigger and handle the success
+      } else {
+        console.log('❌ Time up and not all balls placed - game failed');
+        setGameStatus('failed');
+        playWrongSound();
+      }
     }
-  }, [timeRemaining, gameStatus, playTickSound, playWrongSound]);
+  }, [timeRemaining, gameStatus, playTickSound, playWrongSound, balls, targetShape.balls]);
 
   // Physics engine effect - separate from rendering
   useEffect(() => {
@@ -855,35 +877,110 @@ function SurgicalTrainingPrecision2D() {
     }
   }, [balls, physicsEnabled]);
 
-  // SINGLE completion check - no multiple resets
+  // ENHANCED completion check with immediate response and better congratulatory system
   useEffect(() => {
+    console.log('🔍 COMPLETION CHECK TRIGGERED:', {
+      gameStatus,
+      ballsLength: balls.length,
+      targetBalls: targetShape.balls,
+      showLevelComplete,
+      timeRemaining,
+      currentLevel
+    });
+
+    // CRITICAL FIX: Allow completion check for 'playing' status regardless of time
+    // This handles last-second completions where time hits 0 but all balls are placed
     if (gameStatus === 'playing' && balls.length > 0) {
       const allPlaced = balls.every(b => b.isPlaced);
       const placedCount = balls.filter(b => b.isPlaced).length;
+      const totalRequired = targetShape.balls;
       
-      if (allPlaced && placedCount === targetShape.balls && !showLevelComplete) {
-        console.log('🎉 Level completed! All balls placed correctly');
-        setShowLevelComplete(true);
-        setGameStatus('completed');
+      console.log(`🔍 DETAILED CHECK - Placed: ${placedCount}/${totalRequired}, All Placed: ${allPlaced}`);
+      console.log('🔍 BALL STATES:', balls.map((b, i) => ({ 
+        id: i, 
+        isPlaced: b.isPlaced, 
+        x: b.x.toFixed(1), 
+        y: b.y.toFixed(1),
+        targetX: b.targetX.toFixed(1),
+        targetY: b.targetY.toFixed(1)
+      })));
+      
+      if (allPlaced && placedCount === totalRequired && !showLevelComplete) {
+        console.log('🎉🎉🎉 LEVEL COMPLETED! All balls placed correctly - Triggering congratulatory sequence');
         
-        // Calculate bonuses
-        const timeBonusEarned = Math.floor(timeRemaining / 2);
-        setTimeBonus(timeBonusEarned);
+        // Calculate surgical performance metrics like the HTML version
+        const timeRemainingSecs = Math.max(0, timeRemaining); // Handle 0 time gracefully
+        const timeBonusEarned = Math.floor(timeRemainingSecs / 2);
         const levelBonus = 200 + (currentLevel * 50);
-        setLevelScore(prev => prev + levelBonus);
-        setScore(prev => prev + levelBonus);
+        const perfectPlacementBonus = balls.length > 5 ? 100 : 50; // Extra bonus for complex shapes
+        const lastSecondBonus = timeRemaining === 0 ? 50 : 0; // Bonus for last-second completion
         
-        // Play completion sound
-        playLevelUpSound();
+        // Set completion state immediately
+        console.log('🚀 SETTING COMPLETION STATES...');
+        setShowLevelComplete(true);
+        setGameStatus('completed'); // Override any 'failed' status
+        
+        // Update scores with surgical performance bonuses
+        setTimeBonus(timeBonusEarned + lastSecondBonus);
+        setLevelScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus);
+        setScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus);
+        
+        // Initialize audio context and play success sounds like HTML version
+        initAudioContext();
+        
+        // Play multiple success sounds for better feedback
+        setTimeout(() => {
+          console.log('🔊 Playing success sound...');
+          playSuccessSound();
+        }, 100);
+        setTimeout(() => {
+          console.log('🔊 Playing level up sound...');
+          playLevelUpSound();
+        }, 300);
         
         // Check if game is complete
         if (currentLevel >= SURGICAL_2D_LEVELS.length - 1) {
+          console.log('🏆 GAME COMPLETE! Setting final completion state...');
           setIsGameComplete(true);
-          playGameOverSound();
+          setTimeout(() => {
+            console.log('🔊 Playing game over sound...');
+            playGameOverSound();
+          }, 600);
         }
+        
+        // Track completion analytics
+        gameAnalytics.trackEvent('2d_level_completed_enhanced', {
+          level: currentLevel,
+          score: levelScore + levelBonus + perfectPlacementBonus + lastSecondBonus,
+          timeRemaining: timeRemainingSecs,
+          timeBonusEarned: timeBonusEarned + lastSecondBonus,
+          perfectPlacementBonus,
+          lastSecondBonus,
+          totalBalls: totalRequired,
+          sessionId
+        });
+        
+        console.log('✅✅✅ CONGRATULATORY SEQUENCE COMPLETE - Popup should be visible');
+      } else {
+        console.log('❌ COMPLETION CONDITIONS NOT MET:', {
+          allPlaced,
+          placedCount,
+          totalRequired,
+          showLevelComplete,
+          reasonFailed: !allPlaced ? 'Not all balls placed' : 
+                       placedCount !== totalRequired ? 'Count mismatch' : 
+                       showLevelComplete ? 'Already showing popup' : 'Unknown'
+        });
       }
+    } else {
+      console.log('❌ COMPLETION CHECK SKIPPED:', {
+        reason: gameStatus !== 'playing' ? 'Game not playing' : 'No balls present',
+        gameStatus,
+        ballsLength: balls.length,
+        timeRemaining
+      });
     }
-  }, [balls, gameStatus, targetShape.balls, showLevelComplete, timeRemaining, currentLevel, playLevelUpSound, playGameOverSound]);
+  }, [balls, gameStatus, targetShape.balls, showLevelComplete, timeRemaining, currentLevel, playLevelUpSound, playGameOverSound, playSuccessSound, initAudioContext, levelScore, sessionId]);
 
   // Level initialization effect - simplified
   useEffect(() => {
@@ -1281,11 +1378,15 @@ function SurgicalTrainingPrecision2D() {
     if (currentLevel < SURGICAL_2D_LEVELS.length - 1) {
       playClickAudio();
       console.log(`🚀 Advancing to level ${currentLevel + 2}`);
-      setShowLevelComplete(false); // Hide popup first
-      setCurrentLevel(prev => prev + 1);
-      setLevelScore(0); // Reset level score for new level
-      setGameStatus('playing'); // Ensure game status is set to playing
-      loadLevel();
+      
+      // Add delay to ensure popup is seen before transitioning
+      setTimeout(() => {
+        setShowLevelComplete(false); // Hide popup after delay
+        setCurrentLevel(prev => prev + 1);
+        setLevelScore(0); // Reset level score for new level
+        setGameStatus('playing'); // Ensure game status is set to playing
+        loadLevel();
+      }, 100);
     } else {
       console.log('🏆 Game completed - all levels finished!');
       setGameStatus('completed');
@@ -1297,10 +1398,14 @@ function SurgicalTrainingPrecision2D() {
   const replayLevel = () => {
     playClickAudio();
     console.log(`🔄 Replaying level ${currentLevel + 1}`);
-    setShowLevelComplete(false); // Hide popup first
-    setTimeBonus(0);
-    setLevelScore(0); // Reset level score for replay
-    loadLevel();
+    
+    // Add delay to ensure popup is seen before transitioning
+    setTimeout(() => {
+      setShowLevelComplete(false); // Hide popup after delay
+      setTimeBonus(0);
+      setLevelScore(0); // Reset level score for replay
+      loadLevel();
+    }, 100);
   };
 
   // Difficulty badge
@@ -1401,6 +1506,18 @@ function SurgicalTrainingPrecision2D() {
                 <div>Level: {levelScore}</div>
                 <div>Time: <span className={timeRemaining <= 5 ? 'text-red-400' : 'text-green-400'}>{timeRemaining}s</span></div>
                 <div className="text-xs">{getDifficultyBadge(targetShape.difficulty)}</div>
+                
+                {/* DEBUG: Test Completion Button */}
+                <button
+                  onClick={() => {
+                    console.log('🧪 TESTING COMPLETION - Setting all balls as placed');
+                    setBalls(prev => prev.map(ball => ({ ...ball, isPlaced: true })));
+                  }}
+                  className="mt-2 px-2 py-1 bg-yellow-500 text-black text-xs rounded hover:bg-yellow-400 transition-colors"
+                  title="Test Completion (Debug)"
+                >
+                  🧪 TEST COMPLETE
+                </button>
               </div>
             </div>
             
