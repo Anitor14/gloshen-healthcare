@@ -182,14 +182,30 @@ const SURGICAL_LEVELS: ShapeConfig[] = [
 interface DraggableBallProps {
   position: [number, number, number];
   onDrag: (id: number, position: [number, number, number]) => void;
+  onDragStart: (id: number) => void;
+  onDragEnd: (id: number) => void;
   isPlaced: boolean;
   targetPosition: [number, number, number];
   id: number;
   isDropping?: boolean;
   use2D?: boolean;
+  isDraggingAnyBall: boolean;
+  draggedBallId: number | null;
 }
 
-function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropping, use2D }: DraggableBallProps) {
+function DraggableBall({ 
+  position, 
+  onDrag, 
+  onDragStart, 
+  onDragEnd, 
+  isPlaced, 
+  targetPosition, 
+  id, 
+  isDropping, 
+  use2D, 
+  isDraggingAnyBall,
+  draggedBallId
+}: DraggableBallProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [currentPosition, setCurrentPosition] = useState(position);
@@ -197,6 +213,7 @@ function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropp
   const [velocity, setVelocity] = useState({ x: 0, y: 0, z: 0 });
   const [isBouncing, setIsBouncing] = useState(false);
   const [bounceCount, setBounceCount] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
 
   // Ball colors for better visual distinction
   const ballColors = [
@@ -271,18 +288,32 @@ function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropp
   });
 
   const handlePointerDown = (event: any) => {
-    if (!hasDropped || isBouncing) return;
+    if (!hasDropped || isBouncing || isDraggingAnyBall) return;
     event.stopPropagation();
+    
     setIsDragging(true);
+    onDragStart(id);
+    
+    // Update cursor immediately
+    document.body.style.cursor = 'grabbing';
     
     // Add smooth pickup effect
     if (meshRef.current) {
       meshRef.current.scale.setScalar(1.1);
     }
+    
+    // Prevent camera controls during drag
+    event.target.setPointerCapture?.(event.pointerId);
   };
 
   const handlePointerUp = (event: any) => {
+    if (!isDragging) return;
+    
     setIsDragging(false);
+    onDragEnd(id);
+    
+    // Reset cursor
+    document.body.style.cursor = 'default';
     
     // Reset scale with smooth transition
     if (meshRef.current) {
@@ -293,10 +324,16 @@ function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropp
       const pos = meshRef.current.position;
       onDrag(id, [pos.x, pos.y, use2D ? 0 : pos.z] as [number, number, number]);
     }
+    
+    // Release pointer capture
+    event.target.releasePointerCapture?.(event.pointerId);
   };
 
   const handlePointerMove = (event: any) => {
     if (isDragging && meshRef.current && hasDropped && !isBouncing) {
+      // Prevent event bubbling to camera controls
+      event.stopPropagation();
+      
       // Smooth movement with slight delay for more natural feel
       const targetX = event.point.x;
       const targetY = event.point.y;
@@ -312,6 +349,29 @@ function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropp
     }
   };
 
+  const handlePointerEnter = () => {
+    if (hasDropped && !isBouncing && !isDraggingAnyBall) {
+      setIsHovered(true);
+      document.body.style.cursor = isDragging ? 'grabbing' : 'grab';
+      if (meshRef.current) {
+        meshRef.current.scale.setScalar(1.05);
+      }
+    } else if (isDraggingAnyBall && id !== draggedBallId) {
+      // Don't allow interaction with other balls while dragging
+      document.body.style.cursor = 'not-allowed';
+    }
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    if (!isDragging) {
+      document.body.style.cursor = 'default';
+    }
+    if (meshRef.current && !isDragging) {
+      meshRef.current.scale.setScalar(1);
+    }
+  };
+
   return (
     <mesh
       ref={meshRef}
@@ -319,26 +379,14 @@ function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropp
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerMove={handlePointerMove}
-      onPointerEnter={() => {
-        if (hasDropped && !isBouncing && !isDragging) {
-          document.body.style.cursor = 'grab';
-          if (meshRef.current) {
-            meshRef.current.scale.setScalar(1.05);
-          }
-        }
-      }}
-      onPointerLeave={() => {
-        document.body.style.cursor = 'default';
-        if (meshRef.current && !isDragging) {
-          meshRef.current.scale.setScalar(1);
-        }
-      }}
-      scale={isDragging ? [1.2, 1.2, 1.2] : [1, 1, 1]}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      scale={isDragging ? [1.2, 1.2, 1.2] : isHovered ? [1.05, 1.05, 1.05] : [1, 1, 1]}
     >
       <sphereGeometry args={[0.15, 32, 32]} />
       <meshStandardMaterial 
         color={isPlaced ? '#4CAF50' : ballColors[id % ballColors.length]}
-        emissive={isDragging ? '#333333' : isPlaced ? '#004d25' : '#000000'}
+        emissive={isDragging ? '#333333' : isPlaced ? '#004d25' : isHovered ? '#222222' : '#000000'}
         roughness={0.3}
         metalness={0.1}
         transparent={isBouncing}
@@ -349,6 +397,24 @@ function DraggableBall({ position, onDrag, isPlaced, targetPosition, id, isDropp
         <pointLight
           color="#4CAF50"
           intensity={0.8}
+          distance={3}
+          position={[0, 0, 0]}
+        />
+      )}
+      {/* Hover glow effect */}
+      {isHovered && !isPlaced && !isDragging && (
+        <pointLight
+          color="#ffffff"
+          intensity={0.3}
+          distance={2}
+          position={[0, 0, 0]}
+        />
+      )}
+      {/* Dragging glow effect */}
+      {isDragging && (
+        <pointLight
+          color="#00bfff"
+          intensity={0.6}
           distance={3}
           position={[0, 0, 0]}
         />
@@ -722,9 +788,83 @@ function SurgicalTrainingPrecision({
   const [performanceMetrics, setPerformanceMetrics] = useState<any>(null);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   
+  // Camera and interaction control state
+  const [cameraControlMode, setCameraControlMode] = useState<'mouse' | 'keyboard'>('mouse');
+  const [isDraggingAnyBall, setIsDraggingAnyBall] = useState(false);
+  const [draggedBallId, setDraggedBallId] = useState<number | null>(null);
+  const [showControlsHelp, setShowControlsHelp] = useState(false);
+  const cameraControlsRef = useRef<any>(null);
+  
   // Ball positions
   const [balls, setBalls] = useState<Ball[]>([]);
   const [targetShape, setTargetShape] = useState(SURGICAL_LEVELS[0]);
+
+  // Keyboard controls for camera movement
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (gameStatus !== 'playing' || use2D) return;
+      
+      const moveStep = 0.5;
+      const rotateStep = 0.1;
+      
+      if (cameraControlsRef.current) {
+        const controls = cameraControlsRef.current;
+        
+        switch (event.key.toLowerCase()) {
+          case 'w':
+          case 'arrowup':
+            controls.object.position.z -= moveStep;
+            controls.update();
+            break;
+          case 's':
+          case 'arrowdown':
+            controls.object.position.z += moveStep;
+            controls.update();
+            break;
+          case 'a':
+          case 'arrowleft':
+            controls.object.position.x -= moveStep;
+            controls.update();
+            break;
+          case 'd':
+          case 'arrowright':
+            controls.object.position.x += moveStep;
+            controls.update();
+            break;
+          case 'q':
+            controls.object.position.y += moveStep;
+            controls.update();
+            break;
+          case 'e':
+            controls.object.position.y -= moveStep;
+            controls.update();
+            break;
+          case 'r':
+            // Reset camera position
+            controls.reset();
+            break;
+          case 'c':
+            // Toggle camera control mode
+            setCameraControlMode(prev => prev === 'mouse' ? 'keyboard' : 'mouse');
+            break;
+          case 'h':
+            // Toggle help
+            setShowControlsHelp(prev => !prev);
+            break;
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [gameStatus, use2D]);
+
+  // Auto-switch to keyboard mode when dragging balls
+  useEffect(() => {
+    if (isDraggingAnyBall) {
+      setCameraControlMode('keyboard');
+    }
+  }, [isDraggingAnyBall]);
 
   // Performance monitoring setup
   useEffect(() => {
@@ -1162,6 +1302,30 @@ function SurgicalTrainingPrecision({
     });
   };
 
+  // Ball drag start handler
+  const handleBallDragStart = (ballId: number) => {
+    setIsDraggingAnyBall(true);
+    setDraggedBallId(ballId);
+    
+    gameAnalytics.trackEvent('ball_drag_start', {
+      ballId,
+      level: currentLevel,
+      sessionId
+    });
+  };
+
+  // Ball drag end handler
+  const handleBallDragEnd = (ballId: number) => {
+    setIsDraggingAnyBall(false);
+    setDraggedBallId(null);
+    
+    gameAnalytics.trackEvent('ball_drag_end', {
+      ballId,
+      level: currentLevel,
+      sessionId
+    });
+  };
+
   // Complete level with surgical excellence
   const completeLevel = () => {
     setGameStatus('completed');
@@ -1235,6 +1399,16 @@ function SurgicalTrainingPrecision({
               Master eye-hand coordination through progressive surgical training. 
               From basic shapes to complex 3D procedures - develop the precision of a surgeon.
             </p>
+            
+            <div className="mb-6 p-4 bg-blue-600/20 rounded-lg border border-blue-400/30">
+              <h3 className="text-white font-semibold mb-2">🎮 Enhanced Controls</h3>
+              <div className="text-sm text-white/80 space-y-1">
+                <div>• Dedicated ball dragging without camera interference</div>
+                <div>• Automatic control switching during ball manipulation</div>
+                <div>• Keyboard camera controls for 3D precision</div>
+                <div>• Visual feedback for all interactions</div>
+              </div>
+            </div>
             
             {/* Device Info */}
             {!forceMode && (
@@ -1349,6 +1523,59 @@ function SurgicalTrainingPrecision({
             </div>
           </div>
 
+          {/* Camera Controls Help */}
+          {showControlsHelp && !use2D && (
+            <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10">
+              <div className="bg-black/80 backdrop-blur-lg rounded-xl p-6 text-white max-w-xs">
+                <h3 className="font-bold text-lg mb-4">🎮 Camera Controls</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div><kbd className="bg-gray-700 px-2 py-1 rounded">W/↑</kbd> Forward</div>
+                    <div><kbd className="bg-gray-700 px-2 py-1 rounded">S/↓</kbd> Back</div>
+                    <div><kbd className="bg-gray-700 px-2 py-1 rounded">A/←</kbd> Left</div>
+                    <div><kbd className="bg-gray-700 px-2 py-1 rounded">D/→</kbd> Right</div>
+                    <div><kbd className="bg-gray-700 px-2 py-1 rounded">Q</kbd> Up</div>
+                    <div><kbd className="bg-gray-700 px-2 py-1 rounded">E</kbd> Down</div>
+                  </div>
+                  <hr className="border-gray-600 my-3" />
+                  <div><kbd className="bg-gray-700 px-2 py-1 rounded">R</kbd> Reset View</div>
+                  <div><kbd className="bg-gray-700 px-2 py-1 rounded">C</kbd> Toggle Mode</div>
+                  <div><kbd className="bg-gray-700 px-2 py-1 rounded">H</kbd> Hide Help</div>
+                </div>
+                <div className="mt-4 text-xs opacity-75">
+                  💡 Camera switches to keyboard mode automatically when dragging balls
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Camera Control Mode Indicator */}
+          <div className="absolute top-20 right-4 z-10">
+            <div className={`bg-white/10 backdrop-blur-lg rounded-xl p-3 text-white border transition-all ${
+              isDraggingAnyBall ? 'border-yellow-400/50 bg-yellow-600/20' : 'border-white/20'
+            }`}>
+              <div className="flex items-center gap-2 text-sm">
+                <div className={`w-2 h-2 rounded-full ${
+                  cameraControlMode === 'mouse' ? 'bg-blue-400' : 'bg-green-400'
+                } ${isDraggingAnyBall ? 'animate-pulse' : ''}`}></div>
+                <span className="font-medium">
+                  {cameraControlMode === 'mouse' ? '🖱️ Mouse Camera' : '⌨️ Keyboard Camera'}
+                </span>
+              </div>
+              {isDraggingAnyBall && (
+                <div className="text-xs opacity-80 mt-1">
+                  Dragging Ball #{draggedBallId !== null ? draggedBallId + 1 : '?'}
+                </div>
+              )}
+              <button
+                onClick={() => setShowControlsHelp(!showControlsHelp)}
+                className="text-xs opacity-60 hover:opacity-100 transition-opacity mt-1"
+              >
+                Press H for help
+              </button>
+            </div>
+          </div>
+
           {/* Navigation Buttons */}
           <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 flex gap-3">
             <button
@@ -1365,14 +1592,26 @@ function SurgicalTrainingPrecision({
             </button>
           </div>
 
-          {/* Surgical Instruction */}
-          <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-10">
-            <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3">
-              <p className="text-white text-center font-medium">
-                🎯 {targetShape.hint}
-              </p>
+          {/* Interaction Instructions */}
+          {gameStatus === 'playing' && targetShape.name !== 'surgical_cut' && (
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10">
+              <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3">
+                <p className="text-white text-center font-medium">
+                  🎯 {targetShape.hint}
+                </p>
+                {!use2D && (
+                  <p className="text-white/70 text-center text-sm mt-1">
+                    {isDraggingAnyBall 
+                      ? `Dragging ball ${draggedBallId !== null ? draggedBallId + 1 : '?'} - Use keyboard to move camera`
+                      : cameraControlMode === 'mouse' 
+                        ? 'Click and drag balls to move them • Mouse controls camera'
+                        : 'Click and drag balls to move them • Keyboard controls camera'
+                    }
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Tool Selection for Advanced Levels */}
           {targetShape.difficulty === 'expert' && targetShape.name !== 'surgical_cut' && (
@@ -1486,6 +1725,14 @@ function SurgicalTrainingPrecision({
         {/* Surgical Training Environment */}
         {gameStatus === 'playing' && (
           <>
+            {/* Invisible interaction blocker when dragging balls */}
+            {isDraggingAnyBall && (
+              <mesh position={[0, 0, -10]} scale={[100, 100, 1]}>
+                <planeGeometry />
+                <meshBasicMaterial transparent opacity={0} />
+              </mesh>
+            )}
+            
             {/* Target Position Indicators */}
             {targetShape.name !== 'surgical_cut' && targetShape.positions.map((pos, index) => (
               <TargetPosition 
@@ -1506,8 +1753,12 @@ function SurgicalTrainingPrecision({
                 targetPosition={ball.targetPosition}
                 isPlaced={ball.isPlaced}
                 onDrag={handleBallDrag}
+                onDragStart={handleBallDragStart}
+                onDragEnd={handleBallDragEnd}
                 isDropping={ballsDropping}
                 use2D={use2D}
+                isDraggingAnyBall={isDraggingAnyBall}
+                draggedBallId={draggedBallId}
               />
             ))}
             
@@ -1545,11 +1796,15 @@ function SurgicalTrainingPrecision({
         )}
         
         <OrbitControls 
-          enablePan={true}
-          enableZoom={true}
-          enableRotate={!use2D}
+          ref={cameraControlsRef}
+          enabled={cameraControlMode === 'mouse' && !isDraggingAnyBall}
+          enablePan={cameraControlMode === 'mouse' && !isDraggingAnyBall}
+          enableZoom={!isDraggingAnyBall}
+          enableRotate={!use2D && cameraControlMode === 'mouse' && !isDraggingAnyBall}
           maxDistance={15}
           minDistance={use2D ? 8 : 3}
+          dampingFactor={0.05}
+          enableDamping={true}
         />
       </Canvas>
     </div>
