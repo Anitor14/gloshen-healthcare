@@ -1,6 +1,6 @@
 // @ts-nocheck - Temporary disable for React 19/Types 18 mismatch
 import React, { useState, useEffect, useRef, useCallback, Suspense, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { useSound } from '../../contexts/SoundContext';
@@ -14,6 +14,7 @@ import { performanceMonitor } from '../../utils/PerformanceMonitor';
 import { gameAnalytics } from '../../utils/GameAnalytics';
 import { multiplayerManager } from '../../utils/MultiplayerManager';
 import { curriculumGenerator } from '../../utils/CurriculumGenerator';
+import { gameSounds } from '../../utils/GameSounds';
 
 // Lazy load 2D version for performance with error handling
 const SurgicalTrainingPrecision2D = React.lazy(() => 
@@ -207,7 +208,6 @@ function DraggableBall({
   draggedBallId
 }: DraggableBallProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [currentPosition, setCurrentPosition] = useState(position);
   const [hasDropped, setHasDropped] = useState(false);
   const [velocity, setVelocity] = useState({ x: 0, y: 0, z: 0 });
@@ -221,25 +221,46 @@ function DraggableBall({
     '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'
   ];
 
+  // Set ball ID in userData for mouse interaction system
+  useEffect(() => {
+    if (meshRef.current) {
+      meshRef.current.userData.ballId = id;
+    }
+  }, [id]);
+
+  // Initial ball drop positioning - make sure balls fall in visible area
+  useEffect(() => {
+    if (isDropping && !hasDropped) {
+      // Position balls to fall in the game area (centered around origin)
+      const dropPosition: [number, number, number] = [
+        (Math.random() - 0.5) * 3, // Smaller spread horizontally
+        Math.random() * 1 + 4,     // Start higher but not too high
+        use2D ? 0 : (Math.random() - 0.5) * 1 // Smaller spread in Z
+      ];
+      setCurrentPosition(dropPosition);
+    }
+  }, [isDropping, hasDropped, use2D]);
+
   useFrame((state, delta) => {
     if (meshRef.current) {
-      // Realistic dropping animation with bounce physics
+      // Realistic dropping animation with bounce physics (same as HTML game)
       if (isDropping && !hasDropped) {
         const gravity = -9.8;
         const bounceDamping = 0.7;
-        const groundLevel = position[1];
+        const groundLevel = 0; // Set ground level to 0 for better positioning
         
         // Apply gravity
         setVelocity(prev => ({
           ...prev,
-          y: prev.y + gravity * delta * 2 // Faster fall
+          y: prev.y + gravity * delta * 2
         }));
         
         // Update position
-        meshRef.current.position.y += velocity.y * delta;
+        const newY = meshRef.current.position.y + velocity.y * delta;
+        meshRef.current.position.y = newY;
         
         // Bounce logic
-        if (meshRef.current.position.y <= groundLevel && velocity.y < 0) {
+        if (newY <= groundLevel && velocity.y < 0) {
           meshRef.current.position.y = groundLevel;
           setVelocity(prev => ({
             ...prev,
@@ -248,17 +269,26 @@ function DraggableBall({
           setBounceCount(prev => prev + 1);
           setIsBouncing(true);
           
+          // Play bounce sound
+          gameSounds.play('ballDrop', 0.3);
+          
           // Stop bouncing after a few bounces or when velocity is very low
-          if (bounceCount > 3 || Math.abs(velocity.y) < 0.5) {
+          if (bounceCount > 2 || Math.abs(velocity.y) < 0.5) {
             setVelocity({ x: 0, y: 0, z: 0 });
             setHasDropped(true);
             setIsBouncing(false);
+            // Update the current position state
+            setCurrentPosition([
+              meshRef.current.position.x,
+              meshRef.current.position.y,
+              meshRef.current.position.z
+            ]);
           }
         }
       }
       
-      // Smooth magnetic attraction to target when placed
-      if (!isDragging && isPlaced && targetPosition) {
+      // Smooth magnetic attraction to target when placed (HTML game style)
+      if (!isDraggingAnyBall && isPlaced && targetPosition) {
         const targetVector = new THREE.Vector3(...targetPosition);
         const currentPos = meshRef.current.position.clone();
         const distance = currentPos.distanceTo(targetVector);
@@ -274,85 +304,26 @@ function DraggableBall({
         }
       }
 
-      // Gentle floating animation when not dragging (only if not bouncing)
-      if (!isDragging && !isDropping && hasDropped && !isBouncing && !isPlaced) {
-        meshRef.current.position.y = position[1] + Math.sin(state.clock.elapsedTime + id) * 0.05;
+      // Gentle floating animation when not dragging and has dropped
+      if (!isDraggingAnyBall && !isDropping && hasDropped && !isBouncing && !isPlaced) {
+        const baseY = currentPosition[1];
+        meshRef.current.position.y = baseY + Math.sin(state.clock.elapsedTime + id) * 0.05;
       }
       
-      // Hover effect when dragging
-      if (isDragging && !use2D) {
-        const hoverHeight = 0.3;
-        meshRef.current.position.y = Math.max(meshRef.current.position.y, position[1] + hoverHeight);
+      // Visual feedback when being dragged
+      if (isDraggingAnyBall && draggedBallId === id) {
+        // Ensure ball stays above ground when dragged
+        if (meshRef.current.position.y < 0.15) {
+          meshRef.current.position.y = 0.15;
+        }
       }
     }
   });
 
-  const handlePointerDown = (event: any) => {
-    if (!hasDropped || isBouncing || isDraggingAnyBall) return;
-    event.stopPropagation();
-    
-    setIsDragging(true);
-    onDragStart(id);
-    
-    // Update cursor immediately
-    document.body.style.cursor = 'grabbing';
-    
-    // Add smooth pickup effect
-    if (meshRef.current) {
-      meshRef.current.scale.setScalar(1.1);
-    }
-    
-    // Prevent camera controls during drag
-    event.target.setPointerCapture?.(event.pointerId);
-  };
-
-  const handlePointerUp = (event: any) => {
-    if (!isDragging) return;
-    
-    setIsDragging(false);
-    onDragEnd(id);
-    
-    // Reset cursor
-    document.body.style.cursor = 'default';
-    
-    // Reset scale with smooth transition
-    if (meshRef.current) {
-      meshRef.current.scale.setScalar(1);
-    }
-    
-    if (onDrag && meshRef.current) {
-      const pos = meshRef.current.position;
-      onDrag(id, [pos.x, pos.y, use2D ? 0 : pos.z] as [number, number, number]);
-    }
-    
-    // Release pointer capture
-    event.target.releasePointerCapture?.(event.pointerId);
-  };
-
-  const handlePointerMove = (event: any) => {
-    if (isDragging && meshRef.current && hasDropped && !isBouncing) {
-      // Prevent event bubbling to camera controls
-      event.stopPropagation();
-      
-      // Smooth movement with slight delay for more natural feel
-      const targetX = event.point.x;
-      const targetY = event.point.y;
-      const targetZ = use2D ? 0 : event.point.z;
-      
-      meshRef.current.position.x += (targetX - meshRef.current.position.x) * 0.8;
-      meshRef.current.position.y += (targetY - meshRef.current.position.y) * 0.8;
-      if (!use2D) {
-        meshRef.current.position.z += (targetZ - meshRef.current.position.z) * 0.8;
-      }
-      
-      setCurrentPosition([meshRef.current.position.x, meshRef.current.position.y, use2D ? 0 : meshRef.current.position.z]);
-    }
-  };
-
   const handlePointerEnter = () => {
     if (hasDropped && !isBouncing && !isDraggingAnyBall) {
       setIsHovered(true);
-      document.body.style.cursor = isDragging ? 'grabbing' : 'grab';
+      document.body.style.cursor = 'grab';
       if (meshRef.current) {
         meshRef.current.scale.setScalar(1.05);
       }
@@ -364,10 +335,10 @@ function DraggableBall({
 
   const handlePointerLeave = () => {
     setIsHovered(false);
-    if (!isDragging) {
+    if (!isDraggingAnyBall) {
       document.body.style.cursor = 'default';
     }
-    if (meshRef.current && !isDragging) {
+    if (meshRef.current && draggedBallId !== id) {
       meshRef.current.scale.setScalar(1);
     }
   };
@@ -375,18 +346,29 @@ function DraggableBall({
   return (
     <mesh
       ref={meshRef}
-      position={[currentPosition[0], currentPosition[1] + (isDropping && !hasDropped ? 5 : 0), currentPosition[2]]}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerMove={handlePointerMove}
+      position={[currentPosition[0], currentPosition[1], currentPosition[2]]}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      scale={isDragging ? [1.2, 1.2, 1.2] : isHovered ? [1.05, 1.05, 1.05] : [1, 1, 1]}
+      scale={
+        isDraggingAnyBall && draggedBallId === id 
+          ? [1.2, 1.2, 1.2] 
+          : isHovered 
+            ? [1.05, 1.05, 1.05] 
+            : [1, 1, 1]
+      }
     >
       <sphereGeometry args={[0.15, 32, 32]} />
       <meshStandardMaterial 
         color={isPlaced ? '#4CAF50' : ballColors[id % ballColors.length]}
-        emissive={isDragging ? '#333333' : isPlaced ? '#004d25' : isHovered ? '#222222' : '#000000'}
+        emissive={
+          isDraggingAnyBall && draggedBallId === id 
+            ? '#333333' 
+            : isPlaced 
+              ? '#004d25' 
+              : isHovered 
+                ? '#222222' 
+                : '#000000'
+        }
         roughness={0.3}
         metalness={0.1}
         transparent={isBouncing}
@@ -402,7 +384,7 @@ function DraggableBall({
         />
       )}
       {/* Hover glow effect */}
-      {isHovered && !isPlaced && !isDragging && (
+      {isHovered && !isPlaced && !isDraggingAnyBall && (
         <pointLight
           color="#ffffff"
           intensity={0.3}
@@ -411,7 +393,7 @@ function DraggableBall({
         />
       )}
       {/* Dragging glow effect */}
-      {isDragging && (
+      {isDraggingAnyBall && draggedBallId === id && (
         <pointLight
           color="#00bfff"
           intensity={0.6}
@@ -430,6 +412,196 @@ function DraggableBall({
       )}
     </mesh>
   );
+}
+
+// Mouse Interaction System (based on HTML game principles)
+function MouseInteractionSystem({ 
+  balls, 
+  onBallDrag, 
+  onBallDragStart, 
+  onBallDragEnd, 
+  isDraggingAnyBall, 
+  setIsDraggingAnyBall, 
+  setDraggedBallId 
+}: {
+  balls: Ball[];
+  onBallDrag: (ballId: number, position: [number, number, number]) => void;
+  onBallDragStart: (ballId: number) => void;
+  onBallDragEnd: (ballId: number) => void;
+  isDraggingAnyBall: boolean;
+  setIsDraggingAnyBall: (dragging: boolean) => void;
+  setDraggedBallId: (id: number | null) => void;
+}) {
+  const { camera, raycaster, scene, size } = useThree();
+  const [dragObj, setDragObj] = useState<THREE.Mesh | null>(null);
+  const [dragOffset] = useState(new THREE.Vector3());
+  const mouseRef = useRef(new THREE.Vector2());
+
+  useEffect(() => {
+    const canvas = document.querySelector('canvas');
+    if (!canvas) return;
+
+    // Mouse event handlers similar to HTML game
+    const handleMouseDown = (event: MouseEvent) => {
+      if (isDraggingAnyBall) return;
+
+      // Calculate normalized device coordinates
+      const rect = canvas.getBoundingClientRect();
+      mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      // Update raycaster
+      raycaster.setFromCamera(mouseRef.current, camera);
+
+      // Find intersected balls
+      const ballMeshes = scene.children.filter(child => 
+        child.userData.ballId !== undefined
+      ) as THREE.Mesh[];
+
+      const intersects = raycaster.intersectObjects(ballMeshes);
+
+      if (intersects.length > 0) {
+        const intersectedBall = intersects[0].object as THREE.Mesh;
+        const ballId = intersectedBall.userData.ballId;
+
+        if (ballId !== undefined && ballId >= 0) {
+          setDragObj(intersectedBall);
+          setIsDraggingAnyBall(true);
+          setDraggedBallId(ballId);
+          onBallDragStart(ballId);
+
+          // Calculate drag offset for precise dragging
+          dragOffset.copy(intersectedBall.position).sub(intersects[0].point);
+
+          // Visual feedback
+          document.body.style.cursor = 'grabbing';
+          intersectedBall.scale.setScalar(1.1);
+
+          // Play pickup sound
+          gameSounds.play('ballPickup', 0.4);
+
+          event.preventDefault();
+        }
+      }
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!dragObj || !isDraggingAnyBall) return;
+
+      // Calculate normalized device coordinates
+      const rect = canvas.getBoundingClientRect();
+      mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      // Update raycaster
+      raycaster.setFromCamera(mouseRef.current, camera);
+
+      // Create invisible plane for dragging at ball's Z position
+      const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -dragObj.position.z);
+      const intersectionPoint = new THREE.Vector3();
+
+      if (raycaster.ray.intersectPlane(dragPlane, intersectionPoint)) {
+        // Apply drag offset for precise control
+        const newPosition = intersectionPoint.add(dragOffset);
+        
+        // Smooth movement (from HTML game)
+        const targetX = newPosition.x;
+        const targetY = Math.max(newPosition.y, 0.15); // Keep above ground
+        const targetZ = newPosition.z;
+
+        dragObj.position.x += (targetX - dragObj.position.x) * 0.8;
+        dragObj.position.y += (targetY - dragObj.position.y) * 0.8;
+        dragObj.position.z += (targetZ - dragObj.position.z) * 0.8;
+      }
+
+      event.preventDefault();
+    };
+
+    const handleMouseUp = () => {
+      if (dragObj && isDraggingAnyBall) {
+        const ballId = dragObj.userData.ballId;
+        
+        // Reset visual state
+        document.body.style.cursor = 'default';
+        dragObj.scale.setScalar(1);
+
+        // Update ball position
+        if (ballId !== undefined) {
+          const pos = dragObj.position;
+          onBallDrag(ballId, [pos.x, pos.y, pos.z]);
+          onBallDragEnd(ballId);
+        }
+
+        setDragObj(null);
+        setIsDraggingAnyBall(false);
+        setDraggedBallId(null);
+      }
+    };
+
+    // Touch event handlers for mobile support
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 1) {
+        const touch = event.touches[0];
+        const mouseEvent = new MouseEvent('mousedown', {
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+        handleMouseDown(mouseEvent);
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length === 1) {
+        const touch = event.touches[0];
+        const mouseEvent = new MouseEvent('mousemove', {
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+        handleMouseMove(mouseEvent);
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchEnd = () => {
+      handleMouseUp();
+    };
+
+    // Add event listeners
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseup', handleMouseUp);
+    canvas.addEventListener('mouseleave', handleMouseUp);
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+    canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+    canvas.addEventListener('touchend', handleTouchEnd);
+    canvas.addEventListener('touchcancel', handleTouchEnd);
+
+    return () => {
+      canvas.removeEventListener('mousedown', handleMouseDown);
+      canvas.removeEventListener('mousemove', handleMouseMove);
+      canvas.removeEventListener('mouseup', handleMouseUp);
+      canvas.removeEventListener('mouseleave', handleMouseUp);
+      canvas.removeEventListener('touchstart', handleTouchStart);
+      canvas.removeEventListener('touchmove', handleTouchMove);
+      canvas.removeEventListener('touchend', handleTouchEnd);
+      canvas.removeEventListener('touchcancel', handleTouchEnd);
+    };
+  }, [
+    camera, 
+    raycaster, 
+    scene, 
+    isDraggingAnyBall, 
+    dragObj, 
+    onBallDrag, 
+    onBallDragStart, 
+    onBallDragEnd,
+    setIsDraggingAnyBall,
+    setDraggedBallId,
+    dragOffset
+  ]);
+
+  return null; // This component doesn't render anything
 }
 
 interface TargetPositionProps {
@@ -631,7 +803,7 @@ function SurgicalCutTraining({ onComplete, use2D }: { onComplete: (success: bool
   );
 }
 
-// Level completion popup component
+// Level completion popup component with surgical precision rankings
 function LevelCompletePopup({ 
   isVisible, 
   level, 
@@ -639,7 +811,8 @@ function LevelCompletePopup({
   timeBonus, 
   onReplay, 
   onNext, 
-  isGameComplete 
+  isGameComplete,
+  precision = 0.5 // Add precision parameter
 }: {
   isVisible: boolean;
   level: number;
@@ -648,42 +821,78 @@ function LevelCompletePopup({
   onReplay: () => void;
   onNext: () => void;
   isGameComplete: boolean;
+  precision?: number;
 }) {
+  console.log('🏆 LevelCompletePopup render:', { isVisible, level, score, precision });
+  
   if (!isVisible) return null;
 
+  // Determine surgical precision rank based on accuracy
+  const getSurgicalRank = (precisionScore: number) => {
+    if (precisionScore < 0.2) return { rank: 'GURU SURGEON', emoji: '🏆', color: 'text-yellow-300' };
+    if (precisionScore < 0.3) return { rank: 'EXPERT SURGEON', emoji: '💎', color: 'text-blue-300' };
+    if (precisionScore < 0.5) return { rank: 'MASTER SURGEON', emoji: '⭐', color: 'text-green-300' };
+    return { rank: 'SKILLED SURGEON', emoji: '🎯', color: 'text-purple-300' };
+  };
+
+  const surgicalRank = getSurgicalRank(precision);
+
   return (
-    <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-30">
-      <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white rounded-xl p-8 text-center shadow-2xl max-w-md mx-4">
-        <h2 className="text-3xl font-bold mb-4">
-          {isGameComplete ? '🏆 SURGICAL MASTERY ACHIEVED!' : '🎯 SURGICAL PRECISION!'}
-        </h2>
+    <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-30 p-4">
+      <div className="bg-gradient-to-br from-blue-600 via-purple-700 to-indigo-800 text-white rounded-xl p-6 md:p-8 text-center shadow-2xl max-w-sm md:max-w-md mx-4 transform animate-pulse">
+        {/* Surgical Precision Achievement Header */}
         <div className="mb-6">
-          <p className="text-lg mb-2">
+          <h1 className="text-2xl md:text-4xl font-bold mb-2 text-yellow-300">
+            � SURGICAL PRECISION ACHIEVED!
+          </h1>
+          <div className={`text-xl md:text-2xl font-bold ${surgicalRank.color} mb-4`}>
+            {surgicalRank.emoji} {surgicalRank.rank} PRECISION
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <p className="text-sm md:text-lg mb-4">
             {isGameComplete 
-              ? `Congratulations! You've completed all surgical training levels!`
-              : `Level ${level + 1} completed with surgical precision!`
+              ? `🏆 Congratulations! You've mastered all surgical training levels with ${surgicalRank.rank.toLowerCase()} precision!`
+              : `Level ${level + 1} completed with exceptional surgical accuracy!`
             }
           </p>
-          <div className="bg-black/20 rounded-lg p-4 mb-4">
-            <p className="text-xl font-bold text-green-300">Score: +{score}</p>
+          
+          {/* Precision Metrics */}
+          <div className="bg-black/30 rounded-lg p-3 md:p-4 mb-4 space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-sm md:text-base">Precision Score:</span>
+              <span className="text-lg md:text-xl font-bold text-green-300">+{score}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm md:text-base">Accuracy:</span>
+              <span className={`text-sm md:text-base font-bold ${surgicalRank.color}`}>
+                {((1 - precision) * 100).toFixed(1)}%
+              </span>
+            </div>
             {timeBonus > 0 && (
-              <p className="text-lg text-yellow-300">Time Bonus: +{timeBonus}s for next level</p>
+              <div className="flex justify-between items-center">
+                <span className="text-sm md:text-base">Time Bonus:</span>
+                <span className="text-sm md:text-base font-bold text-yellow-300">+{timeBonus}s</span>
+              </div>
             )}
           </div>
         </div>
-        <div className="flex gap-4 justify-center">
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onReplay}
-            className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105"
+            className="bg-orange-500 hover:bg-orange-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-lg font-semibold transition-all transform hover:scale-105 text-sm md:text-base"
           >
-            REPLAY LEVEL
+            🔄 RETRY LEVEL
           </button>
           {!isGameComplete && (
             <button
               onClick={onNext}
-              className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105"
+              className="bg-green-500 hover:bg-green-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-lg font-semibold transition-all transform hover:scale-105 text-sm md:text-base"
             >
-              NEXT LEVEL
+              ➡️ PROCEED TO NEXT LEVEL
             </button>
           )}
         </div>
@@ -780,6 +989,7 @@ function SurgicalTrainingPrecision({
   const [selectedTool, setSelectedTool] = useState('scalpel');
   const [timeBonus, setTimeBonus] = useState(0);
   const [showLevelComplete, setShowLevelComplete] = useState(false);
+  const [levelPrecision, setLevelPrecision] = useState(0.5); // Track current level's precision
   const [use2D, setUse2D] = useState(renderMode === '2d');
   const [ballsDropping, setBallsDropping] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
@@ -793,6 +1003,7 @@ function SurgicalTrainingPrecision({
   const [isDraggingAnyBall, setIsDraggingAnyBall] = useState(false);
   const [draggedBallId, setDraggedBallId] = useState<number | null>(null);
   const [showControlsHelp, setShowControlsHelp] = useState(false);
+  const [ballMode, setBallMode] = useState<'interaction' | 'camera'>('interaction'); // Ball mode toggle
   const cameraControlsRef = useRef<any>(null);
   
   // Ball positions
@@ -846,6 +1057,11 @@ function SurgicalTrainingPrecision({
           case 'c':
             // Toggle camera control mode
             setCameraControlMode(prev => prev === 'mouse' ? 'keyboard' : 'mouse');
+            break;
+          case 'b':
+            // Toggle ball mode
+            setBallMode(prev => prev === 'interaction' ? 'camera' : 'interaction');
+            gameSounds.play('ballPickup', 0.4); // Sound feedback for mode switch
             break;
           case 'h':
             // Toggle help
@@ -975,9 +1191,9 @@ function SurgicalTrainingPrecision({
     const newBalls: Ball[] = currentShape.positions.map((targetPos, index) => ({
       id: index,
       position: [
-        (Math.random() - 0.5) * 4,
-        Math.random() * 2 + 3, // Start higher for drop effect
-        use2D ? 0 : (Math.random() - 0.5) * 2
+        (Math.random() - 0.5) * 2, // Smaller spread around center
+        Math.random() * 1 + 3,     // Start at reasonable height
+        use2D ? 0 : (Math.random() - 0.5) * 1 // Minimal Z spread
       ] as [number, number, number],
       targetPosition: [
         targetPos[0] * 1.5, // Scale up positions
@@ -990,7 +1206,7 @@ function SurgicalTrainingPrecision({
     setBalls(newBalls);
     
     // Stop dropping animation after balls settle
-    setTimeout(() => setBallsDropping(false), 3000); // Extended time for bouncing
+    setTimeout(() => setBallsDropping(false), 2000); // Reduced time for better UX
   }, [currentLevel, use2D]);
 
   // Load level with enhanced analytics
@@ -1024,6 +1240,8 @@ function SurgicalTrainingPrecision({
       }, 1000);
       return () => clearTimeout(timer);
     } else if (timeRemaining === 0 && gameStatus === 'playing') {
+      // Play failure sound
+      gameSounds.play('levelFailed', 0.6);
       setGameStatus('failed');
       gameAnalytics.trackEvent('level_failed', {
         level: currentLevel,
@@ -1057,9 +1275,9 @@ function SurgicalTrainingPrecision({
     const newBalls: Ball[] = currentShape.positions.map((targetPos, index) => ({
       id: index,
       position: [
-        (Math.random() - 0.5) * 4,
-        Math.random() * 2 + 3, // Start higher for drop effect
-        use2D ? 0 : (Math.random() - 0.5) * 2
+        (Math.random() - 0.5) * 2, // Smaller spread around center
+        Math.random() * 1 + 3,     // Start at reasonable height  
+        use2D ? 0 : (Math.random() - 0.5) * 1 // Minimal Z spread
       ] as [number, number, number],
       targetPosition: [
         targetPos[0] * 1.5, // Scale up positions
@@ -1072,7 +1290,7 @@ function SurgicalTrainingPrecision({
     setBalls(newBalls);
     
     // Stop dropping animation after balls settle
-    setTimeout(() => setBallsDropping(false), 3000); // Extended time for bouncing
+    setTimeout(() => setBallsDropping(false), 2000); // Reduced time for better UX
   }, [currentLevel, use2D]);
 
   // Enhanced loading screen
@@ -1174,15 +1392,22 @@ function SurgicalTrainingPrecision({
   const startGame = () => {
     const gameStartTime = performance.now();
     
+    console.log('🎮 Starting game...', { renderMode, deviceCapabilities });
+    
     setCurrentLevel(0);
     setScore(0);
     setTimeBonus(0);
     setGameStatus('playing');
     setBallsDropping(true);
+    setShowLevelComplete(false); // Ensure popup is hidden initially
+    
+    // Play game start sound
+    gameSounds.play('gameStart', 0.7);
     
     // Enable realistic ball dropping animation
     setTimeout(() => {
       setBallsDropping(false);
+      console.log('🏀 Balls dropped and ready for interaction');
     }, 2000);
     
     loadLevel();
@@ -1204,7 +1429,7 @@ function SurgicalTrainingPrecision({
     }
   };
 
-  // Calculate surgical precision with magnetic assistance
+  // Calculate surgical precision with magnetic assistance (HTML game style)
   const calculatePrecision = (ballPosition: [number, number, number], targetPosition: [number, number, number]) => {
     const distance = Math.sqrt(
       Math.pow(ballPosition[0] - targetPosition[0], 2) +
@@ -1214,7 +1439,7 @@ function SurgicalTrainingPrecision({
     return distance;
   };
 
-  // Enhanced ball placement with analytics, magnetic snap and smooth feedback
+  // Enhanced ball placement with analytics, magnetic snap and smooth feedback (HTML game principles)
   const handleBallDrag = (ballId: number, newPosition: [number, number, number]) => {
     recordMovement(newPosition);
     
@@ -1229,13 +1454,21 @@ function SurgicalTrainingPrecision({
     setBalls(prevBalls => {
       const updatedBalls = prevBalls.map(ball => {
         if (ball.id === ballId) {
-          const distanceToTarget = calculatePrecision(newPosition, ball.targetPosition);
-          const surgicalPrecisionThreshold = 0.4; // Slightly more forgiving for better UX
-          const magneticThreshold = 0.6; // Magnetic assistance range
+          // Progressive difficulty like HTML game (threshold gets smaller each level)
+          const basePrecisionThreshold = 0.8; // Made more forgiving for better UX
+          const surgicalPrecisionThreshold = Math.max(0.5, basePrecisionThreshold - (currentLevel * 0.05));
+          const magneticThreshold = surgicalPrecisionThreshold + 0.3; // Larger magnetic assistance range
           
+          console.log(`🎯 Ball ${ballId} check:`, { 
+            distanceToTarget: calculatePrecision(newPosition, ball.targetPosition).toFixed(3),
+            surgicalPrecisionThreshold: surgicalPrecisionThreshold.toFixed(3),
+            currentLevel
+          });
+          
+          const distanceToTarget = calculatePrecision(newPosition, ball.targetPosition);
           let finalPosition = newPosition;
           
-          // Magnetic snap assistance for smooth placement
+          // Magnetic snap assistance for smooth placement (HTML game style)
           if (distanceToTarget < magneticThreshold && distanceToTarget > surgicalPrecisionThreshold) {
             const snapStrength = 0.3; // How strong the magnetic pull is
             finalPosition = [
@@ -1248,13 +1481,17 @@ function SurgicalTrainingPrecision({
           const isPlaced = distanceToTarget < surgicalPrecisionThreshold;
           
           if (isPlaced && !ball.isPlaced) {
-            // Note: playClickSound() moved to completion logic - only plays when ALL balls are placed
+            console.log(`🎯 Ball ${ballId} placed! Distance: ${distanceToTarget.toFixed(3)}`);
             
-            // Enhanced surgical precision scoring with UX bonus
+            // Play ball placement sound
+            gameSounds.play('ballPlace', 0.6);
+            
+            // Enhanced surgical precision scoring with UX bonus (HTML game scoring)
             const precisionScore = Math.max(50, 150 - Math.floor(distanceToTarget * 100));
             const tremorPenalty = Math.floor(tremor * 50);
             const uxBonus = distanceToTarget < 0.2 ? 25 : 0; // Bonus for perfect placement
-            const finalScore = Math.max(50, precisionScore - tremorPenalty + uxBonus);
+            const timeBonus = Math.floor(timeRemaining * 2); // Time bonus like HTML game
+            const finalScore = Math.max(50, precisionScore - tremorPenalty + uxBonus + timeBonus);
             
             setScore(prev => prev + finalScore);
             
@@ -1288,11 +1525,35 @@ function SurgicalTrainingPrecision({
         return ball;
       });
       
-      // Check for immediate level completion
+      // Check for immediate level completion (HTML game style)
       const allPlaced = updatedBalls.every(ball => ball.isPlaced);
+      console.log('🔍 Ball placement check:', { 
+        allPlaced, 
+        gameStatus, 
+        ballCount: updatedBalls.length,
+        placedBalls: updatedBalls.filter(b => b.isPlaced).length 
+      });
+      
       if (allPlaced && gameStatus === 'playing' && updatedBalls.length > 0) {
-        // Play completion sound only when ALL balls are correctly placed
-        playClickSound();
+        console.log('🎉 All balls placed! Triggering level completion...');
+        
+        // Calculate average precision for the level
+        const totalPrecision = updatedBalls.reduce((sum, ball) => {
+          const distance = calculatePrecision(ball.position, ball.targetPosition);
+          return sum + distance;
+        }, 0);
+        const averagePrecision = totalPrecision / updatedBalls.length;
+        setLevelPrecision(averagePrecision);
+        
+        console.log('📊 Level precision calculated:', averagePrecision);
+        
+        // Play completion sound when ALL balls are correctly placed
+        gameSounds.play('levelComplete', 0.8);
+        
+        // Calculate time bonus for next level (HTML game feature)
+        const remainingTimeBonus = Math.floor(timeRemaining / 2);
+        setTimeBonus(remainingTimeBonus);
+        
         setTimeout(() => {
           completeLevel();
         }, 500);
@@ -1328,6 +1589,7 @@ function SurgicalTrainingPrecision({
 
   // Complete level with surgical excellence
   const completeLevel = () => {
+    console.log('🎯 Level completion triggered!', { currentLevel, gameStatus });
     setGameStatus('completed');
     
     // Calculate time bonus for next level
@@ -1338,15 +1600,27 @@ function SurgicalTrainingPrecision({
     const levelBonus = 200 + (currentLevel * 50);
     setScore(prev => prev + levelBonus);
     
+    console.log('🏆 Showing level complete popup!', { showLevelComplete: true });
     setShowLevelComplete(true);
+    
+    // Track level completion
+    gameAnalytics.trackEvent('level_completed', {
+      level: currentLevel,
+      score: score + levelBonus,
+      timeBonus: timeBonusEarned,
+      precision: levelPrecision,
+      sessionId
+    });
   };
 
   // Handle surgical cut completion
   const handleSurgicalCutComplete = (success: boolean) => {
     if (success) {
+      gameSounds.play('levelComplete', 0.8);
       setScore(prev => prev + 500); // High score for surgical mastery
       completeLevel();
     } else {
+      gameSounds.play('levelFailed', 0.6);
       setGameStatus('failed');
     }
   };
@@ -1389,13 +1663,13 @@ function SurgicalTrainingPrecision({
   const precisionRating = getPrecisionRating();
 
   return (
-    <div className="w-full h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+    <div className="w-full h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 overflow-hidden">
       {/* Starting Screen */}
       {gameStatus === 'starting' && (
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center z-30">
-          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 text-center shadow-2xl max-w-lg mx-4 border border-white/20">
-            <h1 className="text-4xl font-bold text-white mb-4">🏥 SURGICAL PRECISION TRAINER</h1>
-            <p className="text-white/80 mb-6 leading-relaxed">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center z-30 p-4">
+          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-4 md:p-8 text-center shadow-2xl max-w-xs sm:max-w-lg mx-4 border border-white/20">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4">🏥 SURGICAL PRECISION TRAINER</h1>
+            <p className="text-white/80 mb-6 leading-relaxed text-sm sm:text-base">
               Master eye-hand coordination through progressive surgical training. 
               From basic shapes to complex 3D procedures - develop the precision of a surgeon.
             </p>
@@ -1424,11 +1698,11 @@ function SurgicalTrainingPrecision({
             
             <div className="mb-6">
               <div className="text-sm text-white/60 mb-2">Select Training Mode:</div>
-              <div className="flex justify-center gap-4">
+              <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
                 <button
                   onClick={() => setRenderMode('3d' as const)}
                   disabled={!deviceCapabilities.hasWebGL}
-                  className={`px-4 py-2 rounded-lg transition-all ${
+                  className={`px-3 md:px-4 py-2 rounded-lg transition-all text-sm sm:text-base ${
                     isRenderMode3D() 
                       ? 'bg-blue-600 text-white' 
                       : deviceCapabilities.hasWebGL
@@ -1440,7 +1714,7 @@ function SurgicalTrainingPrecision({
                 </button>
                 <button
                   onClick={() => setRenderMode('2d' as const)}
-                  className={`px-4 py-2 rounded-lg transition-all ${
+                  className={`px-3 md:px-4 py-2 rounded-lg transition-all text-sm sm:text-base ${
                     isRenderMode2D() 
                       ? 'bg-blue-600 text-white' 
                       : 'bg-white/20 text-white/80 hover:bg-white/30'
@@ -1453,7 +1727,7 @@ function SurgicalTrainingPrecision({
             
             <button
               onClick={startGame}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 md:px-8 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg text-sm sm:text-base w-full sm:w-auto"
             >
               BEGIN SURGICAL TRAINING
             </button>
@@ -1463,11 +1737,11 @@ function SurgicalTrainingPrecision({
 
       {/* Multiplayer Status Indicator */}
       {isMultiplayer && gameStatus === 'playing' && (
-        <div className="absolute top-4 right-4 z-20">
-          <div className="bg-green-600/80 backdrop-blur-sm rounded-lg p-3 text-white">
+        <div className="absolute top-2 sm:top-4 right-2 sm:right-4 z-20">
+          <div className="bg-green-600/80 backdrop-blur-sm rounded-lg p-2 sm:p-3 text-white">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium">Multiplayer Active</span>
+              <span className="text-xs sm:text-sm font-medium">Multiplayer Active</span>
             </div>
             {multiplayerProps?.roomId && (
               <div className="text-xs opacity-80">Room: {multiplayerProps.roomId}</div>
@@ -1479,12 +1753,15 @@ function SurgicalTrainingPrecision({
       {/* Game UI Header */}
       {gameStatus === 'playing' && (
         <>
-          <div className="absolute top-4 left-4 right-4 z-10 flex justify-between items-start">
-            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 shadow-lg border border-white/20">
-              <h2 className="text-xl font-bold text-white mb-3">🏥 Surgical Training Level {currentLevel + 1}</h2>
-              <div className="grid grid-cols-2 gap-4 text-sm text-white">
+          <div className="absolute top-2 sm:top-4 left-2 sm:left-4 right-2 sm:right-4 z-10 flex flex-col sm:flex-row justify-between items-start gap-2 sm:gap-4">
+            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-3 sm:p-4 shadow-lg border border-white/20 w-full sm:w-auto">
+              <h2 className="text-base sm:text-xl font-bold text-white mb-2 sm:mb-3">🏥 Surgical Training Level {currentLevel + 1}</h2>
+              <div className="grid grid-cols-2 gap-2 sm:gap-4 text-xs sm:text-sm text-white">
                 <div>
-                  <span className="font-semibold">Procedure:</span> {targetShape.name.replace('_', ' ').toUpperCase()}
+                  <span className="font-semibold">Procedure:</span> 
+                  <div className="sm:inline sm:ml-1 text-xs sm:text-sm">
+                    {targetShape.name.replace('_', ' ').toUpperCase()}
+                  </div>
                 </div>
                 <div>
                   <span className="font-semibold">Score:</span> {score}
@@ -1502,6 +1779,18 @@ function SurgicalTrainingPrecision({
               <div className="mt-2 text-xs text-white/70">
                 {targetShape.surgicalContext}
               </div>
+              
+              {/* Debug button for testing completion */}
+              <button
+                onClick={() => {
+                  console.log('🧪 Testing completion popup...');
+                  setLevelPrecision(0.3);
+                  completeLevel();
+                }}
+                className="mt-2 px-2 py-1 bg-yellow-600 hover:bg-yellow-700 rounded text-xs"
+              >
+                Test Complete
+              </button>
             </div>
             
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 shadow-lg border border-white/20">
@@ -1539,27 +1828,57 @@ function SurgicalTrainingPrecision({
                   </div>
                   <hr className="border-gray-600 my-3" />
                   <div><kbd className="bg-gray-700 px-2 py-1 rounded">R</kbd> Reset View</div>
-                  <div><kbd className="bg-gray-700 px-2 py-1 rounded">C</kbd> Toggle Mode</div>
+                  <div><kbd className="bg-gray-700 px-2 py-1 rounded">C</kbd> Toggle Camera Mode</div>
+                  <div><kbd className="bg-gray-700 px-2 py-1 rounded">B</kbd> Toggle Ball Mode</div>
                   <div><kbd className="bg-gray-700 px-2 py-1 rounded">H</kbd> Hide Help</div>
                 </div>
-                <div className="mt-4 text-xs opacity-75">
-                  💡 Camera switches to keyboard mode automatically when dragging balls
+                <div className="mt-4 text-xs opacity-75 space-y-1">
+                  <div>💡 Ball Mode: Camera disabled, drag balls freely</div>
+                  <div>📷 Camera Mode: Limited ball interaction</div>
+                  <div>🎯 Auto keyboard mode when dragging balls</div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Camera Control Mode Indicator */}
-          <div className="absolute top-20 right-4 z-10">
-            <div className={`bg-white/10 backdrop-blur-lg rounded-xl p-3 text-white border transition-all ${
+          {/* Ball Mode and Camera Control Mode Indicator */}
+          <div className="absolute top-16 sm:top-20 right-2 sm:right-4 z-10 space-y-2 sm:space-y-3">
+            {/* Ball Mode Toggle */}
+            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-2 sm:p-3 text-white border border-white/20">
+              <div className="text-xs opacity-80 mb-1 sm:mb-2">Control Mode:</div>
+              <button
+                onClick={() => setBallMode(prev => prev === 'interaction' ? 'camera' : 'interaction')}
+                className={`w-full px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all transform hover:scale-105 ${
+                  ballMode === 'interaction' 
+                    ? 'bg-purple-500 hover:bg-purple-600 text-white' 
+                    : 'bg-blue-500 hover:bg-blue-600 text-white'
+                }`}
+              >
+                {ballMode === 'interaction' ? '🎯 Ball Mode' : '📷 Camera Mode'}
+              </button>
+              <div className="text-xs opacity-60 mt-1">
+                {ballMode === 'interaction' 
+                  ? 'Camera disabled - Drag balls freely' 
+                  : 'Ball interaction limited - Camera active'
+                }
+              </div>
+            </div>
+
+            {/* Camera Control Status */}
+            <div className={`bg-white/10 backdrop-blur-lg rounded-xl p-2 sm:p-3 text-white border transition-all ${
               isDraggingAnyBall ? 'border-yellow-400/50 bg-yellow-600/20' : 'border-white/20'
             }`}>
-              <div className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-2 text-xs sm:text-sm">
                 <div className={`w-2 h-2 rounded-full ${
-                  cameraControlMode === 'mouse' ? 'bg-blue-400' : 'bg-green-400'
+                  ballMode === 'camera' && cameraControlMode === 'mouse' ? 'bg-blue-400' : 
+                  ballMode === 'camera' && cameraControlMode === 'keyboard' ? 'bg-green-400' :
+                  'bg-gray-400'
                 } ${isDraggingAnyBall ? 'animate-pulse' : ''}`}></div>
                 <span className="font-medium">
-                  {cameraControlMode === 'mouse' ? '🖱️ Mouse Camera' : '⌨️ Keyboard Camera'}
+                  {ballMode === 'camera' 
+                    ? (cameraControlMode === 'mouse' ? '🖱️ Mouse Camera' : '⌨️ Keyboard Camera')
+                    : '🎯 Ball Interaction'
+                  }
                 </span>
               </div>
               {isDraggingAnyBall && (
@@ -1659,6 +1978,7 @@ function SurgicalTrainingPrecision({
         level={currentLevel}
         score={score}
         timeBonus={timeBonus}
+        precision={levelPrecision}
         onReplay={replayLevel}
         onNext={nextLevel}
         isGameComplete={currentLevel >= SURGICAL_LEVELS.length - 1}
@@ -1711,6 +2031,9 @@ function SurgicalTrainingPrecision({
           antialias: !deviceCapabilities.isLowEnd,
           powerPreference: deviceCapabilities.isLowEnd ? 'low-power' : 'high-performance'
         }}
+        onCreated={({ gl }) => {
+          gl.domElement.style.touchAction = 'none'; // Prevent default touch behaviors
+        }}
       >
         <ambientLight intensity={0.6} />
         <directionalLight 
@@ -1725,14 +2048,17 @@ function SurgicalTrainingPrecision({
         {/* Surgical Training Environment */}
         {gameStatus === 'playing' && (
           <>
-            {/* Invisible interaction blocker when dragging balls */}
-            {isDraggingAnyBall && (
-              <mesh position={[0, 0, -10]} scale={[100, 100, 1]}>
-                <planeGeometry />
-                <meshBasicMaterial transparent opacity={0} />
-              </mesh>
-            )}
-            
+            {/* Mouse Interaction System */}
+            <MouseInteractionSystem
+              balls={balls}
+              onBallDrag={handleBallDrag}
+              onBallDragStart={handleBallDragStart}
+              onBallDragEnd={handleBallDragEnd}
+              isDraggingAnyBall={isDraggingAnyBall}
+              setIsDraggingAnyBall={setIsDraggingAnyBall}
+              setDraggedBallId={setDraggedBallId}
+            />
+
             {/* Target Position Indicators */}
             {targetShape.name !== 'surgical_cut' && targetShape.positions.map((pos, index) => (
               <TargetPosition 
@@ -1797,10 +2123,10 @@ function SurgicalTrainingPrecision({
         
         <OrbitControls 
           ref={cameraControlsRef}
-          enabled={cameraControlMode === 'mouse' && !isDraggingAnyBall}
-          enablePan={cameraControlMode === 'mouse' && !isDraggingAnyBall}
-          enableZoom={!isDraggingAnyBall}
-          enableRotate={!use2D && cameraControlMode === 'mouse' && !isDraggingAnyBall}
+          enabled={ballMode === 'camera' && !isDraggingAnyBall} // Camera disabled when in ball mode or dragging
+          enablePan={ballMode === 'camera' && !isDraggingAnyBall}
+          enableZoom={ballMode === 'camera' && !isDraggingAnyBall}
+          enableRotate={!use2D && ballMode === 'camera' && !isDraggingAnyBall}
           maxDistance={15}
           minDistance={use2D ? 8 : 3}
           dampingFactor={0.05}
