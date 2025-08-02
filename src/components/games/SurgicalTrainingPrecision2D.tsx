@@ -278,17 +278,23 @@ function LevelCompletePopup({
           )}
           {isGameComplete && (
             <button 
-              onClick={onExit}
+              onClick={() => {
+                console.log('🏆 Training Complete - Returning to game menu');
+                onExit(); // This will call the exit function to return to game menu
+              }}
               className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-4 py-3 rounded-lg font-semibold transition-colors shadow-lg"
             >
               TRAINING COMPLETE! 🎉
             </button>
           )}
           <button
-            onClick={onExit}
+            onClick={() => {
+              console.log('🏠 Return to game menu from popup');
+              onExit(); // This should return to game menu, not Games-Quizzes page
+            }}
             className="bg-white/20 hover:bg-white/30 px-4 py-3 rounded-lg font-semibold transition-colors border border-white/30"
           >
-            HOME
+            RETURN TO MENU
           </button>
         </div>
       </div>
@@ -448,11 +454,11 @@ function SurgicalTrainingPrecision2D() {
         height: Math.min(screenHeight - 180, 500)
       };
     }
-    // Desktop optimization
+    // Desktop optimization - 50% wider
     else {
       return {
-        width: Math.min(screenWidth - 100, 800),
-        height: Math.min(screenHeight - 200, 600)
+        width: Math.min(screenWidth - 100, 1200), // Increased from 800 to 1200 (50% wider)
+        height: Math.min(screenHeight - 200, 900)  // Increased proportionally from 600 to 900
       };
     }
   }, []);
@@ -487,7 +493,7 @@ function SurgicalTrainingPrecision2D() {
 
   // Enhanced navigation functions
   const handleExitGame = () => {
-    setGameState((prev) => ({ ...prev, showExitDialog: true }));
+    setShowExitDialog(true); // Fixed: use direct state setter
     playClickAudio();
     initAudioContext();
     gameAnalytics.trackEvent('2d_exit_game_requested', {
@@ -509,7 +515,7 @@ function SurgicalTrainingPrecision2D() {
   };
 
   const handleHomeButton = () => {
-    setGameState((prev) => ({ ...prev, showHomeDialog: true }));
+    setShowHomeDialog(true); // Fixed: use direct state setter
     playClickAudio();
     initAudioContext();
     gameAnalytics.trackEvent('2d_home_button_requested', {
@@ -526,17 +532,26 @@ function SurgicalTrainingPrecision2D() {
       score,
       sessionId
     });
-    navigate('/Games-Quizzes');
+    // Return to game menu instead of navigating away
+    setShowHomeDialog(false);
+    setGameStatus('starting');
+    setCurrentLevel(0);
+    setScore(0);
+    setLevelScore(0);
+    setTimeBonus(0);
+    setIsGameComplete(false);
+    setShowLevelComplete(false);
+    setBalls([]);
   };
 
   const cancelExitGame = () => {
-    setGameState((prev) => ({ ...prev, showExitDialog: false }));
+    setShowExitDialog(false); // Fixed: use direct state setter
     playClickAudio();
     gameAnalytics.trackEvent('2d_exit_game_cancelled', { sessionId });
   };
 
   const cancelHomeNavigation = () => {
-    setGameState((prev) => ({ ...prev, showHomeDialog: false }));
+    setShowHomeDialog(false); // Fixed: use direct state setter
     playClickAudio();
     gameAnalytics.trackEvent('2d_home_navigation_cancelled', { sessionId });
   };
@@ -707,19 +722,26 @@ function SurgicalTrainingPrecision2D() {
     // Scale positions based on canvas size with progressive sizing based on difficulty
     const scaleX = canvasWidth / 800; // Original canvas width
     const scaleY = canvasHeight / 600; // Original canvas height
-    const minScale = Math.min(scaleX, scaleY) * 0.05; // Further reduced scaling for maximum spacing with larger elements
+    const minScale = Math.min(scaleX, scaleY) * 0.15; // Increased by 200% (0.05 * 3 = 0.15) for much wider spacing
     
     const newBalls: Ball2D[] = currentShape.positions.map((targetPos, index) => {
-      // Balls start above the canvas and drop in like 3D mode
-      const dropStartX = centerX + (index - currentShape.positions.length / 2) * 80; // Increased horizontal spread for larger balls
+      // Calculate target position first
+      const targetX = centerX + targetPos[0] * minScale;
+      const targetY = centerY + targetPos[1] * minScale;
+      
+      // Balls start above their target positions and drop in
+      const dropStartX = targetX + (Math.random() - 0.5) * 100; // Random offset around target area
       const dropStartY = -50 - (index * 20); // Staggered vertical start positions
+      
+      // Ensure drop position is within canvas bounds
+      const clampedDropX = Math.max(50, Math.min(canvasWidth - 50, dropStartX));
       
       return {
         id: index,
-        x: dropStartX,
+        x: clampedDropX,
         y: dropStartY,
-        targetX: centerX + targetPos[0] * minScale,
-        targetY: centerY + targetPos[1] * minScale,
+        targetX: targetX,
+        targetY: targetY,
         isPlaced: false,
         isLockedIn: false, // NEW: Start unlocked
         isDragging: false,
@@ -1026,7 +1048,7 @@ function SurgicalTrainingPrecision2D() {
       // Scale factors for responsive targets with progressive difficulty-based sizing
       const scaleX = canvasWidth / 800;
       const scaleY = canvasHeight / 600;
-      const minScale = Math.min(scaleX, scaleY) * 0.05; // Reduced for maximum spacing with larger elements
+      const minScale = Math.min(scaleX, scaleY) * 0.15; // Increased by 200% for much wider spacing between rings
       
       // Progressive ring sizing based on difficulty (40% larger base, then reduced for higher difficulty)
       const difficultyMultipliers = {
@@ -1329,7 +1351,7 @@ function SurgicalTrainingPrecision2D() {
           // Calculate scale factor for target positions
           const scaleX = canvasWidth / 800;
           const scaleY = canvasHeight / 600;
-          const minScale = Math.min(scaleX, scaleY) * 0.05;
+          const minScale = Math.min(scaleX, scaleY) * 0.15; // Updated to match the new spacing
           
           // Check all target positions to find the closest one
           targetShape.positions.forEach((targetPos, targetIndex) => {
@@ -1463,21 +1485,68 @@ function SurgicalTrainingPrecision2D() {
   const nextLevel = () => {
     if (currentLevel < SURGICAL_2D_LEVELS.length - 1) {
       playClickAudio();
-      console.log(`🚀 Advancing to level ${currentLevel + 2}`);
+      const nextLevelIndex = currentLevel + 1;
+      console.log(`🚀 Advancing to level ${nextLevelIndex + 1}`);
       
       // Add delay to ensure popup is seen before transitioning
       setTimeout(() => {
         setShowLevelComplete(false); // Hide popup after delay
-        setCurrentLevel(prev => prev + 1);
+        setCurrentLevel(nextLevelIndex);
         setLevelScore(0); // Reset level score for new level
         setGameStatus('playing'); // Ensure game status is set to playing
-        loadLevel();
+        
+        // Load the specific next level instead of using the old currentLevel
+        const nextShape = SURGICAL_2D_LEVELS[nextLevelIndex];
+        const baseTime = nextShape.time;
+        const totalTime = Math.max(baseTime, baseTime + timeBonus);
+        
+        console.log(`🏁 Loading level ${nextLevelIndex + 1}: ${nextShape.name}`);
+        
+        setTimeRemaining(totalTime);
+        setTargetShape(nextShape);
+        setTimeBonus(0);
+        
+        // Initialize balls for the next level
+        setTimeout(() => {
+          console.log('🎾 Initializing balls for level:', nextLevelIndex + 1);
+          // Re-create the initializeBalls logic with the correct level
+          const scaleX = canvasWidth / 800;
+          const scaleY = canvasHeight / 600;
+          const minScale = Math.min(scaleX, scaleY) * 0.15;
+          
+          const newBalls: Ball2D[] = nextShape.positions.map((targetPos, index) => {
+            const targetX = centerX + targetPos[0] * minScale;
+            const targetY = centerY + targetPos[1] * minScale;
+            
+            const dropStartX = targetX + (Math.random() - 0.5) * 100;
+            const dropStartY = -50 - (index * 20);
+            const clampedDropX = Math.max(50, Math.min(canvasWidth - 50, dropStartX));
+            
+            return {
+              id: index,
+              x: clampedDropX,
+              y: dropStartY,
+              targetX: targetX,
+              targetY: targetY,
+              isPlaced: false,
+              isLockedIn: false,
+              isDragging: false,
+              dropVelocity: 1 + Math.random() * 2,
+              bounceCount: 1,
+              isDropping: true
+            };
+          });
+          
+          setBalls(newBalls);
+          setPhysicsEnabled(true);
+        }, 300);
       }, 100);
     } else {
       console.log('🏆 Game completed - all levels finished!');
       setGameStatus('completed');
       setIsGameComplete(true);
       playGameOverSound();
+      // Don't navigate away - stay in game and show completion popup
     }
   };
 
@@ -1655,6 +1724,34 @@ function SurgicalTrainingPrecision2D() {
         onCancel={cancelExitGame}
       />
 
+      {/* Home Navigation Confirmation Dialog */}
+      {showHomeDialog && (
+        <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-40">
+          <div className="bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-xl p-8 text-center shadow-2xl max-w-md mx-4 border border-blue-400/50">
+            <h2 className="text-2xl font-bold mb-4">🏠 Return to Game Menu?</h2>
+            <p className="text-white/90 mb-6 leading-relaxed">
+              Are you sure you want to return to the game menu? 
+              <br />
+              <span className="text-yellow-300 font-medium">Your current progress will be lost.</span>
+            </p>
+            <div className="flex gap-4 justify-center">
+              <button
+                onClick={cancelHomeNavigation}
+                className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105"
+              >
+                CONTINUE TRAINING
+              </button>
+              <button
+                onClick={confirmHomeNavigation}
+                className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105"
+              >
+                RETURN TO MENU
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Level Complete Popup */}
       <LevelCompletePopup
         isVisible={showLevelComplete}
@@ -1663,7 +1760,17 @@ function SurgicalTrainingPrecision2D() {
         timeBonus={timeBonus}
         onReplay={replayLevel}
         onNext={nextLevel}
-        onExit={confirmExitGame}
+        onExit={() => {
+          console.log('🏠 Returning to game menu from level complete popup');
+          setShowLevelComplete(false);
+          setGameStatus('starting'); // Return to starting screen instead of navigating away
+          setCurrentLevel(0);
+          setScore(0);
+          setLevelScore(0);
+          setTimeBonus(0);
+          setIsGameComplete(false);
+          setBalls([]);
+        }}
         isGameComplete={isGameComplete}
         levelScore={levelScore}
       />
@@ -1687,10 +1794,19 @@ function SurgicalTrainingPrecision2D() {
             </div>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
-                onClick={handleHomeButton}
+                onClick={() => {
+                  console.log('🏠 Returning to game menu from failed screen');
+                  setGameStatus('starting');
+                  setCurrentLevel(0);
+                  setScore(0);
+                  setLevelScore(0);
+                  setTimeBonus(0);
+                  setIsGameComplete(false);
+                  setBalls([]);
+                }}
                 className="bg-blue-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 text-sm sm:text-base"
               >
-                🏠 Return Home
+                🏠 Return to Menu
               </button>
               <button
                 onClick={replayLevel}
