@@ -1,5 +1,4 @@
-// @ts-nocheck - Temporary disable for React 19/Types 18 mismatch
-import React, { useState, useEffect, useRef, useCallback, Suspense, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Text } from '@react-three/drei';
 import * as THREE from 'three';
@@ -16,27 +15,8 @@ import { multiplayerManager } from '../../utils/MultiplayerManager';
 import { curriculumGenerator } from '../../utils/CurriculumGenerator';
 import { gameSounds } from '../../utils/GameSounds';
 
-// Lazy load 2D version for performance with error handling
-const SurgicalTrainingPrecision2D = React.lazy(() => 
-  import('./SurgicalTrainingPrecision2D').catch(error => {
-    console.error('Failed to load 2D game component:', error);
-    gameAnalytics.trackError(error, 'Component Loading');
-    // Return a fallback component
-    return Promise.resolve({
-      default: () => (
-        <div className="w-full h-screen bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
-          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center text-white">
-            <h2 className="text-2xl font-bold mb-4">⚠️ Loading Error</h2>
-            <p className="mb-4">Failed to load 2D game mode. Please refresh the page.</p>
-            <button onClick={() => window.location.reload()} className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg">
-              Refresh
-            </button>
-          </div>
-        </div>
-      )
-    });
-  })
-);
+// Direct import for 2D version to avoid React.lazy compatibility issues
+import SurgicalTrainingPrecision2D from './SurgicalTrainingPrecision2D';
 
 // Enhanced device capability detection with caching and error handling
 const detectDeviceCapabilities = () => {
@@ -75,58 +55,58 @@ const checkWebGLSupport = () => {
 };
 
 // Game Error Boundary Component
-class GameErrorBoundary extends React.Component<
-  { children: React.ReactNode; onError?: (error: Error) => void },
-  { hasError: boolean; error?: Error }
-> {
-  constructor(props: any) {
-    super(props);
-    this.state = { hasError: false };
-  }
+function GameErrorBoundary({ 
+  children, 
+  onError 
+}: { 
+  children: JSX.Element | JSX.Element[]; 
+  onError?: (error: Error) => void;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const [error, setError] = useState<Error | undefined>(undefined);
 
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      setHasError(true);
+      setError(new Error(event.message));
+      onError?.(new Error(event.message));
+    };
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('Game Error Boundary:', error, errorInfo);
-    gameAnalytics.trackError(error, 'Game Error Boundary');
-    this.props.onError?.(error);
-  }
+    window.addEventListener('error', handleError);
+    return () => window.removeEventListener('error', handleError);
+  }, [onError]);
 
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="w-full h-screen bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
-          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center text-white max-w-md">
-            <h2 className="text-2xl font-bold mb-4">⚠️ Game Error</h2>
-            <p className="mb-4">
-              An unexpected error occurred: {this.state.error?.message}
-            </p>
-            <p className="mb-6 text-sm opacity-80">
-              The game will restart automatically to ensure the best experience.
-            </p>
-            <div className="flex gap-4 justify-center">
-              <button 
-                onClick={() => this.setState({ hasError: false })} 
-                className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-colors"
-              >
-                Try Again
-              </button>
-              <button 
-                onClick={() => window.location.reload()} 
-                className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold transition-colors"
-              >
-                Restart Game
-              </button>
-            </div>
+  if (hasError) {
+    return (
+      <div className="w-full h-screen bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
+        <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center text-white max-w-md">
+          <h2 className="text-2xl font-bold mb-4">⚠️ Game Error</h2>
+          <p className="mb-4">
+            An unexpected error occurred: {error?.message}
+          </p>
+          <p className="mb-6 text-sm opacity-80">
+            The game will restart automatically to ensure the best experience.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <button 
+              onClick={() => setHasError(false)} 
+              className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              Try Again
+            </button>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              Restart Game
+            </button>
           </div>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </div>
+    );
   }
+
+  return <>{children}</>;
 }
 
 interface ShapeConfig {
@@ -716,13 +696,13 @@ function SurgicalCutTraining({ onComplete, use2D }: { onComplete: (success: bool
   const [startTime, setStartTime] = useState<number>(0);
   const [tremor, setTremor] = useState(0);
 
-  const handlePointerDown = (event: any) => {
+  const handlePointerDown = (event: { point: { x: number; y: number; z: number } }) => {
     setIsDrawing(true);
     setStartTime(Date.now());
     setCutPoints([new THREE.Vector3(event.point.x, event.point.y, use2D ? 0 : event.point.z)]);
   };
 
-  const handlePointerMove = (event: any) => {
+  const handlePointerMove = (event: { point: { x: number; y: number; z: number } }) => {
     if (isDrawing) {
       const newPoint = new THREE.Vector3(event.point.x, event.point.y, use2D ? 0 : event.point.z);
       setCutPoints(prev => {
@@ -948,7 +928,7 @@ function SurgicalTrainingPrecision({
 }: { 
   forceMode?: '2d' | '3d',
   isMultiplayer?: boolean,
-  multiplayerProps?: any 
+  multiplayerProps?: Record<string, unknown>
 }) {
   const { precision, tremor, recordMovement } = useSurgicalMetrics();
   const { playClickSound } = useSound();
@@ -995,7 +975,11 @@ function SurgicalTrainingPrecision({
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showHomeDialog, setShowHomeDialog] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
-  const [performanceMetrics, setPerformanceMetrics] = useState<any>(null);
+  const [performanceMetrics, setPerformanceMetrics] = useState<{
+    fps: number;
+    memoryUsage: number;
+    renderTime: number;
+  } | null>(null);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   
   // Camera and interaction control state
@@ -1004,7 +988,11 @@ function SurgicalTrainingPrecision({
   const [draggedBallId, setDraggedBallId] = useState<number | null>(null);
   const [showControlsHelp, setShowControlsHelp] = useState(false);
   const [ballMode, setBallMode] = useState<'interaction' | 'camera'>('interaction'); // Ball mode toggle
-  const cameraControlsRef = useRef<any>(null);
+  const cameraControlsRef = useRef<{
+    object: { position: { x: number; y: number; z: number } };
+    update: () => void;
+    reset: () => void;
+  } | null>(null);
   
   // Ball positions
   const [balls, setBalls] = useState<Ball[]>([]);
@@ -1088,7 +1076,11 @@ function SurgicalTrainingPrecision({
     performanceMonitor.startMonitoring();
     
     const unsubscribe = performanceMonitor.subscribe((metrics) => {
-      setPerformanceMetrics(metrics);
+      setPerformanceMetrics({
+        fps: metrics.fps || 0,
+        memoryUsage: metrics.memoryUsage || 0,
+        renderTime: 0 // Default value since renderTime might not be available
+      });
       
       // Auto-optimize if performance is poor
       if (metrics.fps < 30 && renderMode === '3d') {
@@ -1123,7 +1115,7 @@ function SurgicalTrainingPrecision({
         renderMode
       });
     };
-  }, [renderMode, deviceCapabilities]);
+  }, [renderMode, deviceCapabilities, sessionId]);
 
   // Game initialization with progress tracking
   useEffect(() => {
@@ -1163,7 +1155,7 @@ function SurgicalTrainingPrecision({
     };
 
     initializeGame();
-  }, []);
+  }, [currentLevel, renderMode]);
 
   // Helper function for render mode checks with memoization
   const isRenderMode2D = useCallback(() => renderMode === '2d', [renderMode]);
@@ -1318,13 +1310,7 @@ function SurgicalTrainingPrecision({
   if (isRenderMode2D()) {
     return (
       <GameErrorBoundary>
-        <Suspense fallback={
-          <div className="w-full h-screen bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center">
-            <div className="text-white text-xl">Loading 2D Surgical Trainer...</div>
-          </div>
-        }>
-          <SurgicalTrainingPrecision2D />
-        </Suspense>
+        <SurgicalTrainingPrecision2D />
       </GameErrorBoundary>
     );
   }
@@ -1744,7 +1730,7 @@ function SurgicalTrainingPrecision({
               <span className="text-xs sm:text-sm font-medium">Multiplayer Active</span>
             </div>
             {multiplayerProps?.roomId && (
-              <div className="text-xs opacity-80">Room: {multiplayerProps.roomId}</div>
+              <div className="text-xs opacity-80">Room: {String(multiplayerProps.roomId)}</div>
             )}
           </div>
         </div>
@@ -2026,7 +2012,6 @@ function SurgicalTrainingPrecision({
       {/* 3D Canvas */}
       <Canvas 
         camera={{ position: use2D ? [0, 0, 10] : [5, 5, 5], fov: 60 }}
-        style={{ background: 'transparent' }}
         gl={{ 
           antialias: !deviceCapabilities.isLowEnd,
           powerPreference: deviceCapabilities.isLowEnd ? 'low-power' : 'high-performance'

@@ -1,5 +1,3 @@
-// @ts-nocheck - Temporary disable for React 19/Types 18 mismatch
-/// <reference path="../../types/react-fix.d.ts" />
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSound } from '../../contexts/SoundContext';
 import { useSurgicalMetrics } from './SurgicalMetrics';
@@ -17,28 +15,46 @@ interface Shape2DConfig {
   difficulty: 'basic' | 'intermediate' | 'advanced' | 'expert';
 }
 
-// Optimized 2D Surgical Training Levels with 430% enhanced spacing (doubled from 215% for larger elements)
+// Optimized 2D Surgical Training Levels with enhanced spacing (reordered per user specification)
 const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
-  // Basic Training (Levels 1-3) - Fundamental Skills with maximum spacing for larger balls and rings
-  { name: 'triangle', positions: [[0, -896], [776, 448], [-776, 448]], balls: 3, time: 15, hint: 'Form an equilateral triangle', surgicalContext: 'Essential for trocar placement fundamentals', difficulty: 'basic' },
-  { name: 'square', positions: [[-788, -788], [788, -788], [788, 788], [-788, 788]], balls: 4, time: 15, hint: 'Form a perfect square', surgicalContext: 'Optimal suturing pattern spacing', difficulty: 'basic' },
-  { name: 'diamond', positions: [[0, -1004], [1004, 0], [0, 1004], [-1004, 0]], balls: 4, time: 12, hint: 'Form a diamond shape', surgicalContext: 'Microsurgical anastomosis techniques', difficulty: 'basic' },
+  // Level 1 - Triangle
+  { name: 'triangle', positions: [[0, -896], [776, 448], [-776, 448]], balls: 3, time: 10, hint: 'Form an equilateral triangle', surgicalContext: 'Essential for trocar placement fundamentals', difficulty: 'basic' },
   
-  // Intermediate Training (Levels 4-6) - Skill Building with reduced spacing for medium difficulty
-  { name: 'pentagon', positions: [[0, -900], [851, -277], [527, 718], [-527, 718], [-851, -277]], balls: 5, time: 12, hint: 'Form a regular pentagon', surgicalContext: 'OR team positioning coordination', difficulty: 'intermediate' },
-  { name: 'hexagon', positions: [[0, -900], [779, -450], [779, 450], [0, 900], [-779, 450], [-779, -450]], balls: 6, time: 12, hint: 'Form a regular hexagon', surgicalContext: 'Tissue engineering scaffold principles', difficulty: 'intermediate' },
-  { name: 'octagon', positions: [[0, -832], [588, -588], [832, 0], [588, 588], [0, 832], [-588, 588], [-832, 0], [-588, -588]], balls: 8, time: 10, hint: 'Form a regular octagon', surgicalContext: 'Advanced spatial coordination mastery', difficulty: 'intermediate' },
+  // Level 2 - Square  
+  { name: 'square', positions: [[-788, -788], [788, -788], [788, 788], [-788, 788]], balls: 4, time: 10, hint: 'Form a perfect square', surgicalContext: 'Optimal suturing pattern spacing', difficulty: 'basic' },
   
-  // Advanced Training (Levels 7-8) - Complex Patterns with medium spacing
-  { name: 'star', positions: [[0, -774], [235, -235], [735, -235], [369, 98], [453, 587], [0, 333], [-453, 587], [-369, 98], [-735, -235], [-235, -235]], balls: 10, time: 10, hint: 'Form a 5-pointed star', surgicalContext: 'Complex fracture fixation patterns', difficulty: 'advanced' },
-  { name: 'spiral', positions: [[0, 0], [257, 134], [392, 392], [134, 588], [-333, 453], [-512, 134], [-333, -257]], balls: 7, time: 8, hint: 'Form an expanding spiral', surgicalContext: 'Fluid motion control development', difficulty: 'advanced' },
+  // Level 3 - Diamond
+  { name: 'diamond', positions: [[0, -1004], [1004, 0], [0, 1004], [-1004, 0]], balls: 4, time: 10, hint: 'Form a diamond shape', surgicalContext: 'Microsurgical anastomosis techniques', difficulty: 'basic' },
   
-  // Expert Training (Levels 9-13) - Master Level Skills with tighter spacing for maximum challenge
-  { name: 'nonagon', positions: [[0, -693], [420, -500], [693, -211], [693, 211], [420, 500], [0, 693], [-420, 500], [-693, 211], [-693, -211]], balls: 9, time: 8, hint: 'Form a regular nonagon', surgicalContext: 'Enhanced spatial coordination mastery', difficulty: 'expert' },
-  { name: 'pyramid', positions: [[-350, 350], [350, 350], [350, -350], [-350, -350], [0, -693]], balls: 5, time: 8, hint: 'Form a pyramid with apex', surgicalContext: '3D spatial decision-making hierarchy', difficulty: 'expert' },
-  { name: 'cube', positions: [[-405, -405], [405, -405], [405, 405], [-405, 405], [-230, -577], [577, -230], [230, 577], [-577, 230]], balls: 8, time: 7, hint: 'Form a cube projection', surgicalContext: 'Robotic surgery spatial reasoning', difficulty: 'expert' },
-  { name: 'parallelogram', positions: [[-457, -230], [457, -230], [693, 230], [-230, 230]], balls: 4, time: 6, hint: 'Form a parallelogram', surgicalContext: 'Advanced geometric precision training', difficulty: 'expert' },
-  { name: 'cross', positions: [[0, 0], [0, -577], [0, 577], [-577, 0], [577, 0]], balls: 5, time: 5, hint: 'Form a precision cross', surgicalContext: 'Master-level scalpel precision - ultimate goal!', difficulty: 'expert' }
+  // Level 4 - Parallelogram (50% wider spacing for mobile)
+  { name: 'parallelogram', positions: [[-686, -345], [686, -345], [1040, 345], [-345, 345]], balls: 4, time: 10, hint: 'Form a parallelogram', surgicalContext: 'Advanced geometric precision training', difficulty: 'basic' },
+  
+  // Level 5 - Pyramid (50% wider spacing for mobile)
+  { name: 'pyramid', positions: [[-525, 525], [525, 525], [525, -525], [-525, -525], [0, -1040]], balls: 5, time: 10, hint: 'Form a pyramid with apex', surgicalContext: '3D spatial decision-making hierarchy', difficulty: 'intermediate' },
+  
+  // Level 6 - Cross (50% wider spacing for mobile)
+  { name: 'cross', positions: [[0, 0], [0, -866], [0, 866], [-866, 0], [866, 0]], balls: 5, time: 10, hint: 'Form a precision cross', surgicalContext: 'Medical cross precision training', difficulty: 'intermediate' },
+  
+  // Level 7 - Pentagon (50% wider spacing for mobile)
+  { name: 'pentagon', positions: [[0, -1350], [1277, -416], [791, 1077], [-791, 1077], [-1277, -416]], balls: 5, time: 10, hint: 'Form a regular pentagon', surgicalContext: 'OR team positioning coordination', difficulty: 'intermediate' },
+  
+  // Level 8 - Hexagon (50% wider spacing for mobile)
+  { name: 'hexagon', positions: [[0, -1350], [1169, -675], [1169, 675], [0, 1350], [-1169, 675], [-1169, -675]], balls: 6, time: 10, hint: 'Form a regular hexagon', surgicalContext: 'Tissue engineering scaffold principles', difficulty: 'intermediate' },
+  
+  // Level 9 - Spiral (50% wider spacing for mobile)
+  { name: 'spiral', positions: [[0, 0], [386, 201], [588, 588], [201, 882], [-500, 680], [-768, 201], [-500, -386]], balls: 7, time: 10, hint: 'Form an expanding spiral', surgicalContext: 'Fluid motion control development', difficulty: 'advanced' },
+  
+  // Level 10 - Cube (50% wider spacing for mobile)
+  { name: 'cube', positions: [[-608, -608], [608, -608], [608, 608], [-608, 608], [-345, -866], [866, -345], [345, 866], [-866, 345]], balls: 8, time: 10, hint: 'Form a cube projection', surgicalContext: 'Robotic surgery spatial reasoning', difficulty: 'advanced' },
+  
+  // Level 11 - Octagon (50% wider spacing for mobile)
+  { name: 'octagon', positions: [[0, -1248], [882, -882], [1248, 0], [882, 882], [0, 1248], [-882, 882], [-1248, 0], [-882, -882]], balls: 8, time: 10, hint: 'Form a regular octagon', surgicalContext: 'Advanced spatial coordination mastery', difficulty: 'advanced' },
+  
+  // Level 12 - Nonagon (50% wider spacing for mobile)
+  { name: 'nonagon', positions: [[0, -1040], [630, -750], [1040, -317], [1040, 317], [630, 750], [0, 1040], [-630, 750], [-1040, 317], [-1040, -317]], balls: 9, time: 10, hint: 'Form a regular nonagon', surgicalContext: 'Enhanced spatial coordination mastery', difficulty: 'expert' },
+  
+  // Level 13 - Star (50% wider spacing for mobile)
+  { name: 'star', positions: [[0, -1161], [353, -353], [1103, -353], [554, 147], [680, 881], [0, 500], [-680, 881], [-554, 147], [-1103, -353], [-353, -353]], balls: 10, time: 10, hint: 'Form a 5-pointed star', surgicalContext: 'Complex fracture fixation patterns - ultimate goal!', difficulty: 'expert' }
 ];interface Ball2D {
   id: number;
   x: number;
@@ -54,58 +70,58 @@ const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
 }
 
 // Enhanced Error Boundary Component with better error handling
-class GameErrorBoundary extends React.Component<
-  { children: React.ReactNode; onError?: (error: Error) => void },
-  { hasError: boolean; error?: Error }
-> {
-  constructor(props: { children: React.ReactNode; onError?: (error: Error) => void }) {
-    super(props);
-    this.state = { hasError: false };
-  }
+function GameErrorBoundary({ 
+  children, 
+  onError 
+}: { 
+  children: JSX.Element | JSX.Element[]; 
+  onError?: (error: Error) => void;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const [error, setError] = useState<Error | undefined>(undefined);
 
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      setHasError(true);
+      setError(new Error(event.message));
+      onError?.(new Error(event.message));
+    };
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('2D Game Error Boundary:', error, errorInfo);
-    gameAnalytics.trackError(error, '2D Game Error Boundary');
-    this.props.onError?.(error);
-  }
+    window.addEventListener('error', handleError);
+    return () => window.removeEventListener('error', handleError);
+  }, [onError]);
 
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="w-full h-screen bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
-          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center text-white max-w-md">
-            <h2 className="text-2xl font-bold mb-4">⚠️ 2D Game Error</h2>
-            <p className="mb-4">
-              An error occurred in 2D mode: {this.state.error?.message}
-            </p>
-            <p className="mb-6 text-sm opacity-80">
-              Try switching to 3D mode or refresh the game.
-            </p>
-            <div className="flex gap-4 justify-center">
-              <button 
-                onClick={() => this.setState({ hasError: false })} 
-                className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-colors"
-              >
-                Try Again
-              </button>
-              <button 
-                onClick={() => window.location.reload()} 
-                className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold transition-colors"
-              >
-                Reload Game
-              </button>
-            </div>
+  if (hasError) {
+    return (
+      <div className="w-full h-screen bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center">
+        <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center text-white max-w-md">
+          <h2 className="text-2xl font-bold mb-4">⚠️ 2D Game Error</h2>
+          <p className="mb-4">
+            An error occurred in 2D mode: {error?.message}
+          </p>
+          <p className="mb-6 text-sm opacity-80">
+            Try switching to 3D mode or refresh the game.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <button 
+              onClick={() => setHasError(false)} 
+              className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              Try Again
+            </button>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold transition-colors"
+            >
+              Reload Game
+            </button>
           </div>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </div>
+    );
   }
+
+  return <>{children}</>;
 }
 
 // Exit Game Confirmation Dialog
@@ -251,10 +267,14 @@ function LevelCompletePopup({
           </div>
           {timeBonus > 0 && (
             <div className="flex justify-between items-center bg-white/10 rounded-lg p-3">
-              <span className="font-semibold">Time Bonus:</span>
-              <span>+{timeBonus}s</span>
+              <span className="font-semibold">Performance Bonus:</span>
+              <span>+{timeBonus}s ⭐</span>
             </div>
           )}
+          <div className="bg-yellow-400/20 rounded-lg p-3 border border-yellow-400/30">
+            <p className="text-xs font-semibold mb-1 text-yellow-300">Next Level Bonus:</p>
+            <p className="text-sm text-yellow-100">Time carried forward for next level! 🎯</p>
+          </div>
           <div className="bg-white/10 rounded-lg p-3">
             <p className="text-xs font-semibold mb-1">Surgical Application:</p>
             <p className="text-sm opacity-90">{currentLevelInfo.surgicalContext}</p>
@@ -279,8 +299,14 @@ function LevelCompletePopup({
           {isGameComplete && (
             <button 
               onClick={() => {
-                console.log('🏆 Training Complete - Returning to game menu');
-                onExit(); // This will call the exit function to return to game menu
+                console.log('🏆 Training Complete - Returning to surgical training menu');
+                console.log('🔍 onExit function for completion:', onExit);
+                try {
+                  onExit(); // This will call the exit function to return to surgical training menu
+                  console.log('✅ onExit function called successfully for completion');
+                } catch (error) {
+                  console.error('❌ Error calling onExit for completion:', error);
+                }
               }}
               className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-4 py-3 rounded-lg font-semibold transition-colors shadow-lg"
             >
@@ -289,8 +315,14 @@ function LevelCompletePopup({
           )}
           <button
             onClick={() => {
-              console.log('🏠 Return to game menu from popup');
-              onExit(); // This should return to game menu, not Games-Quizzes page
+              console.log('🏠 Return to surgical training menu button clicked from popup');
+              console.log('🔍 onExit function:', onExit);
+              try {
+                onExit(); // This will navigate to /surgical-training page
+                console.log('✅ onExit function called successfully');
+              } catch (error) {
+                console.error('❌ Error calling onExit:', error);
+              }
             }}
             className="bg-white/20 hover:bg-white/30 px-4 py-3 rounded-lg font-semibold transition-colors border border-white/30"
           >
@@ -315,7 +347,8 @@ function SurgicalTrainingPrecision2D() {
   const initAudioContext = useCallback(() => {
     if (!audioContext) {
       try {
-        const ctx = new (window.AudioContext || (window as typeof AudioContext))();
+        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AudioContextClass();
         setAudioContext(ctx);
         setAudioEnabled(true);
         console.log("🔊 2D Audio system initialized");
@@ -408,7 +441,7 @@ function SurgicalTrainingPrecision2D() {
     playAudioTone(220, 0.1, 2000); // Low ambient tone
   }, [audioEnabled, playAudioTone]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | undefined>(undefined);
   const lastFrameTime = useRef<number>(0);
   const gridCanvasRef = useRef<HTMLCanvasElement>(null);
   
@@ -418,6 +451,7 @@ function SurgicalTrainingPrecision2D() {
   const [timeRemaining, setTimeRemaining] = useState(15);
   const [gameStatus, setGameStatus] = useState<'starting' | 'playing' | 'completed' | 'failed'>('starting');
   const [timeBonus, setTimeBonus] = useState(0);
+  const [displayTimeBonus, setDisplayTimeBonus] = useState(0); // ✅ NEW: For popup display only
   const [showLevelComplete, setShowLevelComplete] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showHomeDialog, setShowHomeDialog] = useState(false);
@@ -511,7 +545,7 @@ function SurgicalTrainingPrecision2D() {
       score,
       sessionId
     });
-    navigate('/Games-Quizzes');
+    navigate('/games-quizzes');
   };
 
   const handleHomeButton = () => {
@@ -532,16 +566,19 @@ function SurgicalTrainingPrecision2D() {
       score,
       sessionId
     });
-    // Return to game menu instead of navigating away
-    setShowHomeDialog(false);
+    // Reset game to starting screen (RETURN TO MENU inside 2D Surgical Training game)
     setGameStatus('starting');
     setCurrentLevel(0);
     setScore(0);
     setLevelScore(0);
     setTimeBonus(0);
+    setDisplayTimeBonus(0); // ✅ Reset display bonus too
     setIsGameComplete(false);
     setShowLevelComplete(false);
+    setShowHomeDialog(false);
     setBalls([]);
+    setPhysicsEnabled(false);
+    console.log('🏠 Returned to 2D Surgical Training game starting screen');
   };
 
   const cancelExitGame = () => {
@@ -724,10 +761,14 @@ function SurgicalTrainingPrecision2D() {
     const scaleY = canvasHeight / 600; // Original canvas height
     const minScale = Math.min(scaleX, scaleY) * 0.15; // Increased by 200% (0.05 * 3 = 0.15) for much wider spacing
     
+    // MOBILE POSITIONING FIX: Move targets lower by 40% for mobile devices
+    const isMobile = window.innerWidth <= 768;
+    const mobileVerticalOffset = isMobile ? canvasHeight * 0.2 : 0; // Move down 20% of canvas height for mobile
+    
     const newBalls: Ball2D[] = currentShape.positions.map((targetPos, index) => {
-      // Calculate target position first
+      // Calculate target position first with mobile adjustment
       const targetX = centerX + targetPos[0] * minScale;
-      const targetY = centerY + targetPos[1] * minScale;
+      const targetY = centerY + targetPos[1] * minScale + mobileVerticalOffset;
       
       // Balls start above their target positions and drop in
       const dropStartX = targetX + (Math.random() - 0.5) * 100; // Random offset around target area
@@ -762,11 +803,16 @@ function SurgicalTrainingPrecision2D() {
     const totalTime = Math.max(baseTime, baseTime + timeBonus);
     
     console.log(`🏁 Loading level ${currentLevel + 1}: ${currentShape.name}`);
+    console.log(`⏰ Time calculation: Base ${baseTime}s + Bonus ${timeBonus}s = Total ${totalTime}s`);
+    
+    // LEVEL SKIP FIX: Clear balls immediately to prevent stale completion checks
+    setBalls([]);
+    setPhysicsEnabled(false);
     
     setTimeRemaining(totalTime);
     setGameStatus('playing');
-    // Remove setShowLevelComplete(false) to prevent hiding popup immediately
-    setTimeBonus(0);
+    // ✅ FIXED: Don't reset timeBonus - preserve it for next level carryover
+    // setTimeBonus(0); // REMOVED - this was preventing time bonus carryover
     
     // Add a small delay before starting the drop-in animation
     setTimeout(() => {
@@ -845,8 +891,13 @@ function SurgicalTrainingPrecision2D() {
         // For initial drop animation, balls should settle near their target positions
         const targetAreaY = ball.targetY + 50; // Allow some offset from exact target
         
-        // Collision with bottom or target area
-        const collisionY = Math.min(canvasHeight - radius - 10, targetAreaY);
+        // MOBILE PHYSICS FIX: Lower bounce floor by 40% for mobile devices to match ring positioning
+        const isMobile = window.innerWidth <= 768;
+        const mobileFloorAdjustment = isMobile ? canvasHeight * 0.2 : 0; // Match the 20% offset used for rings
+        const adjustedCanvasHeight = canvasHeight - mobileFloorAdjustment;
+        
+        // Collision with bottom or target area (using adjusted floor for mobile)
+        const collisionY = Math.min(adjustedCanvasHeight - radius - 10, targetAreaY);
         
         if (newY >= collisionY) {
           newY = collisionY;
@@ -920,9 +971,9 @@ function SurgicalTrainingPrecision2D() {
       currentLevel
     });
 
-    // CRITICAL FIX: Allow completion check for 'playing' status regardless of time
-    // This handles last-second completions where time hits 0 but all balls are placed
-    if (gameStatus === 'playing' && balls.length > 0) {
+    // LEVEL SKIP FIX: Prevent completion check during level transitions
+    // Only run completion check if we have the correct number of balls for current level
+    if (gameStatus === 'playing' && balls.length > 0 && balls.length === targetShape.balls) {
       const allLockedIn = balls.every(b => b.isLockedIn);
       const lockedCount = balls.filter(b => b.isLockedIn).length;
       const totalRequired = targetShape.balls;
@@ -949,13 +1000,20 @@ function SurgicalTrainingPrecision2D() {
         const lastSecondBonus = timeRemaining === 0 ? 50 : 0; // Bonus for last-second completion
         const lockInBonus = 25; // Extra bonus for successful lock-in mechanism
         
+        // ✅ FIXED: Carry forward remaining time to next level + any bonus time earned
+        const timeCarryover = timeRemainingSecs; // Carry forward the actual remaining time
+        const popupBonusDisplay = timeBonusEarned + lastSecondBonus + lockInBonus; // For display only
+        
         // Set completion state immediately
         console.log('🚀 SETTING COMPLETION STATES...');
+        console.log(`⏰ Time carryover for next level: ${timeCarryover}s (remaining time)`);
+        console.log(`🏆 Popup bonus display: ${popupBonusDisplay}s (includes performance bonuses)`);
         setShowLevelComplete(true);
         setGameStatus('completed'); // Override any 'failed' status
         
-        // Update scores with surgical performance bonuses
-        setTimeBonus(timeBonusEarned + lastSecondBonus + lockInBonus);
+        // ✅ FIXED: Separate time bonus (for next level) from display bonus (for popup)
+        setTimeBonus(timeCarryover); // Actual time to carry to next level
+        setDisplayTimeBonus(popupBonusDisplay); // Performance bonus for popup display
         setLevelScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus);
         setScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus);
         
@@ -1009,9 +1067,12 @@ function SurgicalTrainingPrecision2D() {
       }
     } else {
       console.log('❌ COMPLETION CHECK SKIPPED:', {
-        reason: gameStatus !== 'playing' ? 'Game not playing' : 'No balls present',
+        reason: gameStatus !== 'playing' ? 'Game not playing' : 
+                balls.length === 0 ? 'No balls present' :
+                balls.length !== targetShape.balls ? `Ball count mismatch: ${balls.length} !== ${targetShape.balls}` : 'Unknown',
         gameStatus,
         ballsLength: balls.length,
+        targetBalls: targetShape.balls,
         timeRemaining
       });
     }
@@ -1050,6 +1111,10 @@ function SurgicalTrainingPrecision2D() {
       const scaleY = canvasHeight / 600;
       const minScale = Math.min(scaleX, scaleY) * 0.15; // Increased by 200% for much wider spacing between rings
       
+      // MOBILE POSITIONING FIX: Move targets lower by 40% for mobile devices
+      const isMobile = window.innerWidth <= 768;
+      const mobileVerticalOffset = isMobile ? canvasHeight * 0.2 : 0; // Move down 20% of canvas height for mobile
+      
       // Progressive ring sizing based on difficulty (40% larger base, then reduced for higher difficulty)
       const difficultyMultipliers = {
         basic: 1.4,      // 40% larger for basic training
@@ -1066,7 +1131,7 @@ function SurgicalTrainingPrecision2D() {
       // Draw target positions with responsive scaling and better spacing
       targetShape.positions.forEach((pos, index) => {
         const targetX = centerX + pos[0] * minScale;
-        const targetY = centerY + pos[1] * minScale;
+        const targetY = centerY + pos[1] * minScale + mobileVerticalOffset; // Apply mobile offset
         
         // Check if any locked ball is close to this target (proximity-based occupation check)
         const isOccupied = balls.some(ball => 
@@ -1257,7 +1322,9 @@ function SurgicalTrainingPrecision2D() {
     const clientX = 'touches' in event ? event.touches[0]?.clientX : event.clientX;
     const clientY = 'touches' in event ? event.touches[0]?.clientY : event.clientY;
     
-    // Account for canvas scaling in responsive mode
+    if (!clientX || !clientY) return { x: 0, y: 0 };
+    
+    // Account for canvas scaling in responsive mode - simplified calculation for better performance
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
     
@@ -1270,12 +1337,12 @@ function SurgicalTrainingPrecision2D() {
   const handlePointerDown = (event: React.MouseEvent | React.TouchEvent) => {
     if (gameStatus !== 'playing') return;
     
-    // Use stopPropagation instead of preventDefault for touch events
-    if ('touches' in event) {
-      event.stopPropagation();
-    } else {
-      event.preventDefault();
-    }
+    // Initialize audio context on first interaction
+    initAudioContext();
+    
+    // Prevent all default behaviors and stop propagation for maximum responsiveness
+    event.preventDefault();
+    event.stopPropagation();
     
     const pos = getEventPos(event);
     
@@ -1284,14 +1351,23 @@ function SurgicalTrainingPrecision2D() {
     const scaleY = canvasHeight / 600;
     const minScale = Math.min(scaleX, scaleY);
     const ballRadius = Math.max(6, 11 * minScale); // 40% larger balls
-    const hitRadius = ballRadius + 16; // Larger hit area for bigger balls and better UX
+    
+    // ENHANCED MOBILE RESPONSIVENESS: Even larger hit area for mobile devices
+    const isMobile = 'touches' in event || window.innerWidth <= 768;
+    const baseHitRadius = ballRadius + (isMobile ? 30 : 16); // Even larger hit area for mobile
+    const hitRadius = isMobile ? Math.max(baseHitRadius, 40) : baseHitRadius; // Minimum 40px for mobile
+    
+    console.log(`🔍 Touch detection - Mobile: ${isMobile}, Hit radius: ${hitRadius}, Ball radius: ${ballRadius}`);
     
     // Find clicked ball (check from top to bottom for better UX)
     for (let i = balls.length - 1; i >= 0; i--) {
       const ball = balls[i];
       const distance = Math.sqrt((pos.x - ball.x) ** 2 + (pos.y - ball.y) ** 2);
       
+      console.log(`🎯 Ball ${i} check - Distance: ${distance.toFixed(1)}, Hit radius: ${hitRadius.toFixed(1)}, Locked: ${ball.isLockedIn}`);
+      
       if (distance < hitRadius && !ball.isLockedIn) { // Locked-in balls cannot be dragged
+        console.log(`✅ Ball ${i} selected for dragging`);
         setDraggedBall(i);
         setDragOffset({
           x: pos.x - ball.x,
@@ -1306,6 +1382,9 @@ function SurgicalTrainingPrecision2D() {
             bounceCount: 0 
           } : b
         ));
+        
+        // Play audio feedback for successful grab
+        playClickAudio();
         break;
       }
     }
@@ -1314,24 +1393,35 @@ function SurgicalTrainingPrecision2D() {
   const handlePointerMove = (event: React.MouseEvent | React.TouchEvent) => {
     if (draggedBall === null || gameStatus !== 'playing') return;
     
-    // Use stopPropagation for touch events to avoid passive listener issues
-    if ('touches' in event) {
-      event.stopPropagation();
-    } else {
-      event.preventDefault();
-    }
+    // Prevent all default behaviors for maximum responsiveness
+    event.preventDefault();
+    event.stopPropagation();
     
     const pos = getEventPos(event);
     recordMovement([pos.x, pos.y, 0]);
     
-    setBalls(prev => prev.map((ball, index) => 
-      index === draggedBall ? { 
-        ...ball, 
-        x: pos.x - dragOffset.x, 
-        y: pos.y - dragOffset.y,
-        isDropping: false 
-      } : ball
-    ));
+    // ENHANCED MOBILE RESPONSIVENESS: Instant positioning for mobile, no smoothing delays
+    const isMobile = 'touches' in event || window.innerWidth <= 768;
+    
+    setBalls(prev => prev.map((ball, index) => {
+      if (index === draggedBall) {
+        const newX = pos.x - dragOffset.x;
+        const newY = pos.y - dragOffset.y;
+        
+        // For mobile: completely direct positioning with no interpolation or smoothing
+        // For desktop: minimal smoothing for stability
+        const finalX = isMobile ? newX : ball.x + (newX - ball.x) * 0.95;
+        const finalY = isMobile ? newY : ball.y + (newY - ball.y) * 0.95;
+        
+        return {
+          ...ball,
+          x: finalX,
+          y: finalY,
+          isDropping: false
+        };
+      }
+      return ball;
+    }));
   };
 
   const handlePointerUp = () => {
@@ -1342,8 +1432,13 @@ function SurgicalTrainingPrecision2D() {
     setBalls(prev => {
       const updatedBalls = prev.map((ball, index) => {
         if (index === draggedBall) {
-          // NEW APPROACH: Find the nearest available target for this ball
-          const lockInThreshold = 35;
+          // IMPROVED MOBILE LOCK-IN: More forgiving threshold for mobile devices
+          const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window;
+          const baseLockInThreshold = 35;
+          const lockInThreshold = isMobile ? Math.max(baseLockInThreshold, 45) : baseLockInThreshold;
+          
+          console.log(`🎯 Lock-in check - Mobile: ${isMobile}, Threshold: ${lockInThreshold}`);
+          
           let nearestTarget = null;
           let nearestDistance = Infinity;
           let nearestTargetIndex = -1;
@@ -1353,10 +1448,14 @@ function SurgicalTrainingPrecision2D() {
           const scaleY = canvasHeight / 600;
           const minScale = Math.min(scaleX, scaleY) * 0.15; // Updated to match the new spacing
           
+          // MOBILE POSITIONING FIX: Apply same mobile vertical offset for lock-in detection
+          const isMobileLockIn = window.innerWidth <= 768;
+          const mobileVerticalOffsetLockIn = isMobileLockIn ? canvasHeight * 0.2 : 0;
+          
           // Check all target positions to find the closest one
           targetShape.positions.forEach((targetPos, targetIndex) => {
             const targetX = centerX + targetPos[0] * minScale;
-            const targetY = centerY + targetPos[1] * minScale;
+            const targetY = centerY + targetPos[1] * minScale + mobileVerticalOffsetLockIn; // Apply mobile offset
             
             const distance = Math.sqrt(
               (ball.x - targetX) ** 2 + (ball.y - targetY) ** 2
@@ -1451,8 +1550,8 @@ function SurgicalTrainingPrecision2D() {
       });
       
       // DIRECT COMPLETION CHECK - Using lock-in mechanism
-      const lockedCount = updatedBalls.filter(b => b.isLockedIn).length;
-      console.log(`� Locked balls: ${lockedCount}/${targetShape.balls}`);
+      // REMOVED: Duplicate completion check that was causing level skipping
+      console.log(`� Locked balls: ${balls.filter(b => b.isLockedIn).length}/${targetShape.balls}`);
       
       return updatedBalls;
     });
@@ -1467,6 +1566,15 @@ function SurgicalTrainingPrecision2D() {
     setDragOffset({ x: 0, y: 0 });
   };
 
+  // Typed event handlers for proper TypeScript compliance
+  const handleMouseDown = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    handlePointerDown(event);
+  };
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    handlePointerMove(event);
+  };
+
   const startGame = () => {
     playClickAudio();
     initAudioContext();
@@ -1475,6 +1583,7 @@ function SurgicalTrainingPrecision2D() {
     setCurrentLevel(0);
     setScore(0);
     setTimeBonus(0);
+    setDisplayTimeBonus(0); // ✅ Reset display bonus for new game
     setLevelScore(0);
     setIsGameComplete(false);
     setShowLevelComplete(false); // Ensure completion popup is hidden
@@ -1486,60 +1595,21 @@ function SurgicalTrainingPrecision2D() {
     if (currentLevel < SURGICAL_2D_LEVELS.length - 1) {
       playClickAudio();
       const nextLevelIndex = currentLevel + 1;
-      console.log(`🚀 Advancing to level ${nextLevelIndex + 1}`);
+      console.log(`🚀 Advancing from level ${currentLevel + 1} to level ${nextLevelIndex + 1}`);
       
-      // Add delay to ensure popup is seen before transitioning
+      // LEVEL SKIP FIX: Clear balls immediately to prevent completion check from seeing old balls
+      setBalls([]);
+      setPhysicsEnabled(false);
+      
+      // Hide popup and update level immediately
+      setShowLevelComplete(false);
+      setCurrentLevel(nextLevelIndex);
+      setLevelScore(0); // Reset level score for new level
+      
+      // Small delay to ensure state updates are processed
       setTimeout(() => {
-        setShowLevelComplete(false); // Hide popup after delay
-        setCurrentLevel(nextLevelIndex);
-        setLevelScore(0); // Reset level score for new level
-        setGameStatus('playing'); // Ensure game status is set to playing
-        
-        // Load the specific next level instead of using the old currentLevel
-        const nextShape = SURGICAL_2D_LEVELS[nextLevelIndex];
-        const baseTime = nextShape.time;
-        const totalTime = Math.max(baseTime, baseTime + timeBonus);
-        
-        console.log(`🏁 Loading level ${nextLevelIndex + 1}: ${nextShape.name}`);
-        
-        setTimeRemaining(totalTime);
-        setTargetShape(nextShape);
-        setTimeBonus(0);
-        
-        // Initialize balls for the next level
-        setTimeout(() => {
-          console.log('🎾 Initializing balls for level:', nextLevelIndex + 1);
-          // Re-create the initializeBalls logic with the correct level
-          const scaleX = canvasWidth / 800;
-          const scaleY = canvasHeight / 600;
-          const minScale = Math.min(scaleX, scaleY) * 0.15;
-          
-          const newBalls: Ball2D[] = nextShape.positions.map((targetPos, index) => {
-            const targetX = centerX + targetPos[0] * minScale;
-            const targetY = centerY + targetPos[1] * minScale;
-            
-            const dropStartX = targetX + (Math.random() - 0.5) * 100;
-            const dropStartY = -50 - (index * 20);
-            const clampedDropX = Math.max(50, Math.min(canvasWidth - 50, dropStartX));
-            
-            return {
-              id: index,
-              x: clampedDropX,
-              y: dropStartY,
-              targetX: targetX,
-              targetY: targetY,
-              isPlaced: false,
-              isLockedIn: false,
-              isDragging: false,
-              dropVelocity: 1 + Math.random() * 2,
-              bounceCount: 1,
-              isDropping: true
-            };
-          });
-          
-          setBalls(newBalls);
-          setPhysicsEnabled(true);
-        }, 300);
+        console.log(`🏁 Loading level ${nextLevelIndex + 1}: ${SURGICAL_2D_LEVELS[nextLevelIndex].name}`);
+        loadLevel();
       }, 100);
     } else {
       console.log('🏆 Game completed - all levels finished!');
@@ -1554,10 +1624,16 @@ function SurgicalTrainingPrecision2D() {
     playClickAudio();
     console.log(`🔄 Replaying level ${currentLevel + 1}`);
     
+    // LEVEL SKIP FIX: Clear balls immediately to prevent completion check from seeing old balls
+    setBalls([]);
+    setPhysicsEnabled(false);
+    
     // Add delay to ensure popup is seen before transitioning
     setTimeout(() => {
       setShowLevelComplete(false); // Hide popup after delay
-      setTimeBonus(0);
+      // ✅ FIXED: Don't reset timeBonus for replay - keep carryover time
+      // setTimeBonus(0); // REMOVED - preserve time bonus for replay
+      setDisplayTimeBonus(0); // Reset display bonus for replay
       setLevelScore(0); // Reset level score for replay
       loadLevel();
     }, 100);
@@ -1621,16 +1697,21 @@ function SurgicalTrainingPrecision2D() {
           width={canvasWidth}
           height={canvasHeight}
           className="border-2 border-white/20 rounded-lg shadow-2xl cursor-pointer w-full h-auto max-w-full"
-          onMouseDown={handlePointerDown}
-          onMouseMove={handlePointerMove}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
           onMouseUp={handlePointerUp}
-          onTouchStart={handlePointerDown}
-          onTouchMove={handlePointerMove}
-          onTouchEnd={handlePointerUp}
+          onPointerDown={handleMouseDown}
+          onPointerMove={handleMouseMove}
+          onPointerUp={handlePointerUp}
           style={{ 
-            touchAction: 'manipulation', // Use manipulation instead of none for better compatibility
+            touchAction: 'none', // Completely disable browser touch handling for maximum responsiveness
             maxWidth: '100%',
-            height: 'auto'
+            height: 'auto',
+            cursor: draggedBall !== null ? 'grabbing' : 'grab',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            WebkitTouchCallout: 'none',
+            WebkitTapHighlightColor: 'transparent'
           }}
         />
         
@@ -1661,24 +1742,6 @@ function SurgicalTrainingPrecision2D() {
                 <div>Level: {levelScore}</div>
                 <div>Time: <span className={timeRemaining <= 5 ? 'text-red-400' : 'text-green-400'}>{timeRemaining}s</span></div>
                 <div className="text-xs">{getDifficultyBadge(targetShape.difficulty)}</div>
-                
-                {/* DEBUG: Test Lock-In Button */}
-                <button
-                  onClick={() => {
-                    console.log('🧪 TESTING LOCK-IN - Setting all balls as locked in');
-                    setBalls(prev => prev.map(ball => ({ 
-                      ...ball, 
-                      isPlaced: true,
-                      isLockedIn: true,
-                      x: ball.targetX,
-                      y: ball.targetY
-                    })));
-                  }}
-                  className="mt-2 px-2 py-1 bg-yellow-500 text-black text-xs rounded hover:bg-yellow-400 transition-colors"
-                  title="Test Lock-In Completion (Debug)"
-                >
-                  🔒 TEST LOCK-IN
-                </button>
               </div>
             </div>
             
@@ -1728,9 +1791,9 @@ function SurgicalTrainingPrecision2D() {
       {showHomeDialog && (
         <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-40">
           <div className="bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-xl p-8 text-center shadow-2xl max-w-md mx-4 border border-blue-400/50">
-            <h2 className="text-2xl font-bold mb-4">🏠 Return to Game Menu?</h2>
+            <h2 className="text-2xl font-bold mb-4">🏠 Return to Game Start Menu?</h2>
             <p className="text-white/90 mb-6 leading-relaxed">
-              Are you sure you want to return to the game menu? 
+              Are you sure you want to return to the 2D Surgical Training start screen? 
               <br />
               <span className="text-yellow-300 font-medium">Your current progress will be lost.</span>
             </p>
@@ -1757,19 +1820,12 @@ function SurgicalTrainingPrecision2D() {
         isVisible={showLevelComplete}
         level={currentLevel}
         score={score}
-        timeBonus={timeBonus}
+        timeBonus={displayTimeBonus}
         onReplay={replayLevel}
         onNext={nextLevel}
         onExit={() => {
-          console.log('🏠 Returning to game menu from level complete popup');
-          setShowLevelComplete(false);
-          setGameStatus('starting'); // Return to starting screen instead of navigating away
-          setCurrentLevel(0);
-          setScore(0);
-          setLevelScore(0);
-          setTimeBonus(0);
-          setIsGameComplete(false);
-          setBalls([]);
+          console.log('🏠 Returning to games and quizzes menu from level complete popup');
+          navigate('/games-quizzes');
         }}
         isGameComplete={isGameComplete}
         levelScore={levelScore}
@@ -1795,12 +1851,13 @@ function SurgicalTrainingPrecision2D() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 onClick={() => {
-                  console.log('🏠 Returning to game menu from failed screen');
+                  console.log('🏠 Returning to surgical training mode selection menu from failed screen');
                   setGameStatus('starting');
                   setCurrentLevel(0);
                   setScore(0);
                   setLevelScore(0);
                   setTimeBonus(0);
+                  setDisplayTimeBonus(0); // ✅ Reset display bonus too
                   setIsGameComplete(false);
                   setBalls([]);
                 }}
