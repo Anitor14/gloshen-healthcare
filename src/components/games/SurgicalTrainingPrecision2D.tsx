@@ -13,48 +13,111 @@ interface Shape2DConfig {
   hint: string;
   surgicalContext: string;
   difficulty: 'basic' | 'intermediate' | 'advanced' | 'expert';
+  phase: number;
+  levelType: 'static' | 'oscillating' | 'cutting';
+  oscillation?: {
+    type: 'horizontal' | 'vertical' | 'circular' | 'wave' | 'figure8' | 'chaotic' | 'mixed';
+    amplitude: number;
+    frequency: number;
+    count: number;
+  };
+  cutting?: {
+    type: 'line' | 'circle' | 'x_pattern' | 'suture_pattern';
+    direction?: 'horizontal' | 'vertical';
+    length?: number;
+    radius?: number;
+    tremor_tolerance: number;
+  };
 }
 
-// Optimized 2D Surgical Training Levels with enhanced spacing (reordered per user specification)
+// Enhanced 2D Surgical Training Levels with 3 Phases
 const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
+  // ============ PHASE 1: STATIC POSITIONING (Levels 1-13) ============
   // Level 1 - Triangle
-  { name: 'triangle', positions: [[0, -896], [776, 448], [-776, 448]], balls: 3, time: 10, hint: 'Form an equilateral triangle', surgicalContext: 'Essential for trocar placement fundamentals', difficulty: 'basic' },
+  { name: 'triangle', positions: [[0, -896], [776, 448], [-776, 448]], balls: 3, time: 5, hint: 'Form an equilateral triangle', surgicalContext: 'Essential for trocar placement fundamentals', difficulty: 'basic', phase: 1, levelType: 'static' },
   
   // Level 2 - Square  
-  { name: 'square', positions: [[-788, -788], [788, -788], [788, 788], [-788, 788]], balls: 4, time: 10, hint: 'Form a perfect square', surgicalContext: 'Optimal suturing pattern spacing', difficulty: 'basic' },
+  { name: 'square', positions: [[-788, -788], [788, -788], [788, 788], [-788, 788]], balls: 4, time: 5, hint: 'Form a perfect square', surgicalContext: 'Optimal suturing pattern spacing', difficulty: 'basic', phase: 1, levelType: 'static' },
   
   // Level 3 - Diamond
-  { name: 'diamond', positions: [[0, -1004], [1004, 0], [0, 1004], [-1004, 0]], balls: 4, time: 10, hint: 'Form a diamond shape', surgicalContext: 'Microsurgical anastomosis techniques', difficulty: 'basic' },
+  { name: 'diamond', positions: [[0, -1004], [1004, 0], [0, 1004], [-1004, 0]], balls: 4, time: 5, hint: 'Form a diamond shape', surgicalContext: 'Microsurgical anastomosis techniques', difficulty: 'basic', phase: 1, levelType: 'static' },
   
   // Level 4 - Parallelogram (50% wider spacing for mobile)
-  { name: 'parallelogram', positions: [[-686, -345], [686, -345], [1040, 345], [-345, 345]], balls: 4, time: 10, hint: 'Form a parallelogram', surgicalContext: 'Advanced geometric precision training', difficulty: 'basic' },
+  { name: 'parallelogram', positions: [[-686, -345], [686, -345], [1040, 345], [-345, 345]], balls: 4, time: 5, hint: 'Form a parallelogram', surgicalContext: 'Advanced geometric precision training', difficulty: 'basic', phase: 1, levelType: 'static' },
   
   // Level 5 - Pyramid (50% wider spacing for mobile)
-  { name: 'pyramid', positions: [[-525, 525], [525, 525], [525, -525], [-525, -525], [0, -1040]], balls: 5, time: 10, hint: 'Form a pyramid with apex', surgicalContext: '3D spatial decision-making hierarchy', difficulty: 'intermediate' },
+  { name: 'pyramid', positions: [[-525, 525], [525, 525], [525, -525], [-525, -525], [0, -1040]], balls: 5, time: 5, hint: 'Form a pyramid with apex', surgicalContext: '3D spatial decision-making hierarchy', difficulty: 'intermediate', phase: 1, levelType: 'static' },
   
   // Level 6 - Cross (50% wider spacing for mobile)
-  { name: 'cross', positions: [[0, 0], [0, -866], [0, 866], [-866, 0], [866, 0]], balls: 5, time: 10, hint: 'Form a precision cross', surgicalContext: 'Medical cross precision training', difficulty: 'intermediate' },
+  { name: 'cross', positions: [[0, 0], [0, -866], [0, 866], [-866, 0], [866, 0]], balls: 5, time: 5, hint: 'Form a precision cross', surgicalContext: 'Medical cross precision training', difficulty: 'intermediate', phase: 1, levelType: 'static' },
   
   // Level 7 - Pentagon (50% wider spacing for mobile)
-  { name: 'pentagon', positions: [[0, -1350], [1277, -416], [791, 1077], [-791, 1077], [-1277, -416]], balls: 5, time: 10, hint: 'Form a regular pentagon', surgicalContext: 'OR team positioning coordination', difficulty: 'intermediate' },
+  { name: 'pentagon', positions: [[0, -1350], [1277, -416], [791, 1077], [-791, 1077], [-1277, -416]], balls: 5, time: 5, hint: 'Form a regular pentagon', surgicalContext: 'OR team positioning coordination', difficulty: 'intermediate', phase: 1, levelType: 'static' },
   
   // Level 8 - Hexagon (50% wider spacing for mobile)
-  { name: 'hexagon', positions: [[0, -1350], [1169, -675], [1169, 675], [0, 1350], [-1169, 675], [-1169, -675]], balls: 6, time: 10, hint: 'Form a regular hexagon', surgicalContext: 'Tissue engineering scaffold principles', difficulty: 'intermediate' },
+  { name: 'hexagon', positions: [[0, -1350], [1169, -675], [1169, 675], [0, 1350], [-1169, 675], [-1169, -675]], balls: 6, time: 5, hint: 'Form a regular hexagon', surgicalContext: 'Tissue engineering scaffold principles', difficulty: 'intermediate', phase: 1, levelType: 'static' },
   
-  // Level 9 - Spiral (50% wider spacing for mobile)
-  { name: 'spiral', positions: [[0, 0], [386, 201], [588, 588], [201, 882], [-500, 680], [-768, 201], [-500, -386]], balls: 7, time: 10, hint: 'Form an expanding spiral', surgicalContext: 'Fluid motion control development', difficulty: 'advanced' },
+  // Level 9 - Spiral (ENHANCED: Additional spacing to prevent ring overlap - 25% wider spacing)
+  { name: 'spiral', positions: [[0, 0], [724, 378], [1103, 1103], [378, 1654], [-938, 1275], [-1440, 378], [-938, -724]], balls: 7, time: 5, hint: 'Form an expanding spiral', surgicalContext: 'Fluid motion control development', difficulty: 'advanced', phase: 1, levelType: 'static' },
   
-  // Level 10 - Cube (50% wider spacing for mobile)
-  { name: 'cube', positions: [[-608, -608], [608, -608], [608, 608], [-608, 608], [-345, -866], [866, -345], [345, 866], [-866, 345]], balls: 8, time: 10, hint: 'Form a cube projection', surgicalContext: 'Robotic surgery spatial reasoning', difficulty: 'advanced' },
+  // Level 10 - Cube (ENHANCED: Additional spacing to prevent ring overlap - 25% more spacing from previous enhancement)
+  { name: 'cube', positions: [[-1330, -1330], [1330, -1330], [1330, 1330], [-1330, 1330], [-755, -1894], [1894, -755], [755, 1894], [-1894, 755]], balls: 8, time: 5, hint: 'Form a cube projection', surgicalContext: 'Robotic surgery spatial reasoning', difficulty: 'advanced', phase: 1, levelType: 'static' },
   
   // Level 11 - Octagon (50% wider spacing for mobile)
-  { name: 'octagon', positions: [[0, -1248], [882, -882], [1248, 0], [882, 882], [0, 1248], [-882, 882], [-1248, 0], [-882, -882]], balls: 8, time: 10, hint: 'Form a regular octagon', surgicalContext: 'Advanced spatial coordination mastery', difficulty: 'advanced' },
+  { name: 'octagon', positions: [[0, -1248], [882, -882], [1248, 0], [882, 882], [0, 1248], [-882, 882], [-1248, 0], [-882, -882]], balls: 8, time: 5, hint: 'Form a regular octagon', surgicalContext: 'Advanced spatial coordination mastery', difficulty: 'advanced', phase: 1, levelType: 'static' },
   
-  // Level 12 - Nonagon (50% wider spacing for mobile)
-  { name: 'nonagon', positions: [[0, -1040], [630, -750], [1040, -317], [1040, 317], [630, 750], [0, 1040], [-630, 750], [-1040, 317], [-1040, -317]], balls: 9, time: 10, hint: 'Form a regular nonagon', surgicalContext: 'Enhanced spatial coordination mastery', difficulty: 'expert' },
+  // Level 12 - Nonagon (ENHANCED: 50% wider spacing for mobile ring separation)
+  { name: 'nonagon', positions: [[0, -1560], [945, -1125], [1560, -476], [1560, 476], [945, 1125], [0, 1560], [-945, 1125], [-1560, 476], [-1560, -476]], balls: 9, time: 5, hint: 'Form a regular nonagon', surgicalContext: 'Enhanced spatial coordination mastery', difficulty: 'expert', phase: 1, levelType: 'static' },
   
-  // Level 13 - Star (50% wider spacing for mobile)
-  { name: 'star', positions: [[0, -1161], [353, -353], [1103, -353], [554, 147], [680, 881], [0, 500], [-680, 881], [-554, 147], [-1103, -353], [-353, -353]], balls: 10, time: 10, hint: 'Form a 5-pointed star', surgicalContext: 'Complex fracture fixation patterns - ultimate goal!', difficulty: 'expert' }
+  // Level 13 - Star (ENHANCED: 50% wider spacing for mobile ring separation)
+  { name: 'star', positions: [[0, -1742], [530, -530], [1655, -530], [831, 221], [1020, 1322], [0, 750], [-1020, 1322], [-831, 221], [-1655, -530], [-530, -530]], balls: 10, time: 5, hint: 'Form a 5-pointed star', surgicalContext: 'Complex fracture fixation patterns - ultimate goal!', difficulty: 'expert', phase: 1, levelType: 'static' },
+
+  // ============ PHASE 2: OSCILLATING RINGS (Levels 14-23) ============
+  // Level 14 - Single Horizontal Pendulum
+  { name: 'pendulum_single', positions: [[0, 0]], balls: 1, time: 10, hint: 'Hit the swinging target with precision timing', surgicalContext: 'Dynamic tissue targeting during movement', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 300, frequency: 2.0, count: 1 } },
+  
+  // Level 15 - Double Horizontal Pendulums
+  { name: 'pendulum_double', positions: [[-400, 0], [400, 0]], balls: 2, time: 10, hint: 'Hit both swinging targets simultaneously', surgicalContext: 'Bilateral surgical procedures under dynamic conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 250, frequency: 1.8, count: 2 } },
+  
+  // Level 16 - Triple Horizontal Pendulums
+  { name: 'pendulum_triple', positions: [[-500, 0], [0, 0], [500, 0]], balls: 3, time: 10, hint: 'Master triple pendulum coordination', surgicalContext: 'Multi-port laparoscopic precision under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 200, frequency: 1.5, count: 3 } },
+  
+  // Level 17 - Single Vertical Oscillator
+  { name: 'vertical_single', positions: [[0, 0]], balls: 1, time: 10, hint: 'Track the vertically moving target', surgicalContext: 'Respiratory motion compensation techniques', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 250, frequency: 1.2, count: 1 } },
+  
+  // Level 18 - Double Vertical Oscillators
+  { name: 'vertical_double', positions: [[-300, 0], [300, 0]], balls: 2, time: 10, hint: 'Hit both vertically oscillating targets', surgicalContext: 'Synchronized motion tracking for dual-target procedures', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 220, frequency: 1.0, count: 2 } },
+
+  // Level 19 - Complex Horizontal Wave
+  { name: 'wave_horizontal', positions: [[-400, 0], [0, 0], [400, 0]], balls: 3, time: 10, hint: 'Follow the wave pattern motion', surgicalContext: 'Advanced cardiac surgery motion prediction', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'wave', amplitude: 180, frequency: 1.3, count: 3 } },
+  
+  // Level 20 - Circular Orbit
+  { name: 'orbit_circular', positions: [[0, 0]], balls: 1, time: 10, hint: 'Intercept the circular orbital target', surgicalContext: 'Rotational instrument tracking mastery', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'circular', amplitude: 200, frequency: 1.0, count: 1 } },
+  
+  // Level 21 - Figure-8 Pattern
+  { name: 'figure_eight', positions: [[0, 0]], balls: 1, time: 10, hint: 'Master the figure-8 tracking pattern', surgicalContext: 'Complex suturing pattern under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'figure8', amplitude: 150, frequency: 0.8, count: 1 } },
+  
+  // Level 22 - Chaotic Multi-Pendulum
+  { name: 'chaos_pendulum', positions: [[-300, -200], [300, 200], [0, 0]], balls: 3, time: 10, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'chaotic', amplitude: 160, frequency: 2.2, count: 3 } },
+  
+  // Level 23 - Master Oscillation
+  { name: 'master_oscillation', positions: [[-400, -300], [400, -300], [-200, 300], [200, 300]], balls: 4, time: 10, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 140, frequency: 1.6, count: 4 } },
+
+  // ============ PHASE 3: SCALPEL CUTTING (Levels 24-28) ============
+  // Level 24 - Vertical Cut
+  { name: 'cut_vertical', positions: [[0, -400], [0, 400]], balls: 0, time: 5, hint: 'Cut a perfect vertical line with steady hand', surgicalContext: 'Basic incision technique mastery', difficulty: 'expert', phase: 3, levelType: 'cutting', cutting: { type: 'line', direction: 'vertical', length: 800, tremor_tolerance: 10 } },
+  
+  // Level 25 - Horizontal Cut  
+  { name: 'cut_horizontal', positions: [[-400, 0], [400, 0]], balls: 0, time: 5, hint: 'Cut a perfect horizontal line with precision', surgicalContext: 'Lateral incision control techniques', difficulty: 'expert', phase: 3, levelType: 'cutting', cutting: { type: 'line', direction: 'horizontal', length: 800, tremor_tolerance: 10 } },
+  
+  // Level 26 - X-Pattern Cut
+  { name: 'cut_x_pattern', positions: [[-300, -300], [300, 300], [300, -300], [-300, 300]], balls: 0, time: 8, hint: 'Create precise X pattern with two diagonal cuts', surgicalContext: 'Complex surgical access pattern creation', difficulty: 'expert', phase: 3, levelType: 'cutting', cutting: { type: 'x_pattern', tremor_tolerance: 8 } },
+  
+  // Level 27 - Circle Cut
+  { name: 'cut_circle', positions: [[0, 0]], balls: 0, time: 10, hint: 'Cut a perfect circle with smooth motion', surgicalContext: 'Circular tissue excision mastery', difficulty: 'expert', phase: 3, levelType: 'cutting', cutting: { type: 'circle', radius: 200, tremor_tolerance: 12 } },
+  
+  // Level 28 - Suture Pattern
+  { name: 'cut_suture', positions: [[-200, -100], [0, 100], [200, -100]], balls: 0, time: 12, hint: 'Execute complex suture preparation cuts', surgicalContext: 'Advanced wound closure preparation', difficulty: 'expert', phase: 3, levelType: 'cutting', cutting: { type: 'suture_pattern', tremor_tolerance: 6 } }
 ];interface Ball2D {
   id: number;
   x: number;
@@ -241,57 +304,57 @@ function LevelCompletePopup({
   const currentLevelInfo = SURGICAL_2D_LEVELS[level] || SURGICAL_2D_LEVELS[SURGICAL_2D_LEVELS.length - 1];
 
   return (
-    <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className={`bg-gradient-to-br ${trainingPhase.color} text-white rounded-xl p-8 text-center shadow-2xl max-w-md mx-4 border border-white/20`}>
-        <div className="mb-6">
-          <h2 className="text-3xl font-bold mb-2">{achievement.emoji} {achievement.title}</h2>
-          <p className="text-sm opacity-90 mb-2">{achievement.description}</p>
-          <div className="bg-white/20 rounded-lg p-3 mb-4">
+    <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-50 p-2 sm:p-4">
+      <div className={`bg-gradient-to-br ${trainingPhase.color} text-white rounded-xl p-4 sm:p-8 text-center shadow-2xl max-w-sm sm:max-w-md mx-2 sm:mx-4 border border-white/20 max-h-[90vh] overflow-y-auto`}>
+        <div className="mb-4 sm:mb-6">
+          <h2 className="text-xl sm:text-3xl font-bold mb-1 sm:mb-2">{achievement.emoji} {achievement.title}</h2>
+          <p className="text-xs sm:text-sm opacity-90 mb-1 sm:mb-2">{achievement.description}</p>
+          <div className="bg-white/20 rounded-lg p-2 sm:p-3 mb-2 sm:mb-4">
             <p className="text-xs font-semibold opacity-80">{trainingPhase.phase}</p>
-            <p className="text-sm">{trainingPhase.description}</p>
+            <p className="text-xs sm:text-sm">{trainingPhase.description}</p>
           </div>
         </div>
         
-        <div className="space-y-3 mb-6 text-left">
-          <div className="flex justify-between items-center bg-white/10 rounded-lg p-3">
-            <span className="font-semibold">Level {level + 1}:</span>
-            <span className="capitalize">{currentLevelInfo.name}</span>
+        <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6 text-left">
+          <div className="flex justify-between items-center bg-white/10 rounded-lg p-2 sm:p-3">
+            <span className="font-semibold text-xs sm:text-sm">Level {level + 1}:</span>
+            <span className="capitalize text-xs sm:text-sm">{currentLevelInfo.name}</span>
           </div>
-          <div className="flex justify-between items-center bg-white/10 rounded-lg p-3">
-            <span className="font-semibold">Level Score:</span>
-            <span className="text-xl font-bold">{levelScore}</span>
+          <div className="flex justify-between items-center bg-white/10 rounded-lg p-2 sm:p-3">
+            <span className="font-semibold text-xs sm:text-sm">Level Score:</span>
+            <span className="text-lg sm:text-xl font-bold">{levelScore}</span>
           </div>
-          <div className="flex justify-between items-center bg-white/10 rounded-lg p-3">
-            <span className="font-semibold">Total Score:</span>
-            <span className="text-xl font-bold">{score}</span>
+          <div className="flex justify-between items-center bg-white/10 rounded-lg p-2 sm:p-3">
+            <span className="font-semibold text-xs sm:text-sm">Total Score:</span>
+            <span className="text-lg sm:text-xl font-bold">{score}</span>
           </div>
           {timeBonus > 0 && (
-            <div className="flex justify-between items-center bg-white/10 rounded-lg p-3">
-              <span className="font-semibold">Performance Bonus:</span>
-              <span>+{timeBonus}s ⭐</span>
+            <div className="flex justify-between items-center bg-white/10 rounded-lg p-2 sm:p-3">
+              <span className="font-semibold text-xs sm:text-sm">Performance Bonus:</span>
+              <span className="text-xs sm:text-sm">+{timeBonus}s ⭐</span>
             </div>
           )}
-          <div className="bg-yellow-400/20 rounded-lg p-3 border border-yellow-400/30">
+          <div className="bg-yellow-400/20 rounded-lg p-2 sm:p-3 border border-yellow-400/30">
             <p className="text-xs font-semibold mb-1 text-yellow-300">Next Level Bonus:</p>
-            <p className="text-sm text-yellow-100">Time carried forward for next level! 🎯</p>
+            <p className="text-xs sm:text-sm text-yellow-100">Time carried forward for next level! 🎯</p>
           </div>
-          <div className="bg-white/10 rounded-lg p-3">
+          <div className="bg-white/10 rounded-lg p-2 sm:p-3">
             <p className="text-xs font-semibold mb-1">Surgical Application:</p>
-            <p className="text-sm opacity-90">{currentLevelInfo.surgicalContext}</p>
+            <p className="text-xs sm:text-sm opacity-90">{currentLevelInfo.surgicalContext}</p>
           </div>
         </div>
 
-        <div className="flex gap-3 justify-center flex-wrap">
+        <div className="flex gap-2 sm:gap-3 justify-center flex-wrap">
           <button
             onClick={onReplay}
-            className="bg-white/20 hover:bg-white/30 px-4 py-3 rounded-lg font-semibold transition-colors border border-white/30"
+            className="bg-white/20 hover:bg-white/30 px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-semibold transition-colors border border-white/30 text-xs sm:text-sm"
           >
             REPLAY
           </button>
           {!isGameComplete && (
             <button
               onClick={onNext}
-              className="bg-white hover:bg-white/90 text-gray-900 px-4 py-3 rounded-lg font-semibold transition-colors shadow-lg"
+              className="bg-green-500 hover:bg-green-600 text-white px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-semibold transition-colors shadow-lg text-xs sm:text-sm border border-green-400"
             >
               PROCEED TO NEXT LEVEL
             </button>
@@ -308,7 +371,7 @@ function LevelCompletePopup({
                   console.error('❌ Error calling onExit for completion:', error);
                 }
               }}
-              className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-4 py-3 rounded-lg font-semibold transition-colors shadow-lg"
+              className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-semibold transition-colors shadow-lg text-xs sm:text-sm"
             >
               TRAINING COMPLETE! 🎉
             </button>
@@ -324,7 +387,7 @@ function LevelCompletePopup({
                 console.error('❌ Error calling onExit:', error);
               }
             }}
-            className="bg-white/20 hover:bg-white/30 px-4 py-3 rounded-lg font-semibold transition-colors border border-white/30"
+            className="bg-white/20 hover:bg-white/30 px-3 sm:px-4 py-2 sm:py-3 rounded-lg font-semibold transition-colors border border-white/30 text-xs sm:text-sm"
           >
             RETURN TO MENU
           </button>
@@ -448,7 +511,7 @@ function SurgicalTrainingPrecision2D() {
   // UNIFIED Game State - single source of truth
   const [currentLevel, setCurrentLevel] = useState(0);
   const [score, setScore] = useState(0);
-  const [timeRemaining, setTimeRemaining] = useState(15);
+  const [timeRemaining, setTimeRemaining] = useState(5); // ✅ UPDATED: Start with 5 seconds instead of 15
   const [gameStatus, setGameStatus] = useState<'starting' | 'playing' | 'completed' | 'failed'>('starting');
   const [timeBonus, setTimeBonus] = useState(0);
   const [displayTimeBonus, setDisplayTimeBonus] = useState(0); // ✅ NEW: For popup display only
@@ -458,13 +521,38 @@ function SurgicalTrainingPrecision2D() {
   const [balls, setBalls] = useState<Ball2D[]>([]);
   const [draggedBall, setDraggedBall] = useState<number | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadProgress, setLoadProgress] = useState(0);
   const [sessionId] = useState(() => `2d_session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const [levelScore, setLevelScore] = useState(0);
   const [isGameComplete, setIsGameComplete] = useState(false);
   const [physicsEnabled, setPhysicsEnabled] = useState(false);
   const [targetShape, setTargetShape] = useState(SURGICAL_2D_LEVELS[0]);
+  
+  // NEW: Phase completion tracking with localStorage persistence
+  const [phase1Completed, setPhase1Completed] = useState(() => {
+    try {
+      return localStorage.getItem('surgical2d_phase1_completed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [phase2Completed, setPhase2Completed] = useState(() => {
+    try {
+      return localStorage.getItem('surgical2d_phase2_completed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [selectedPhase, setSelectedPhase] = useState(1);
+  
+  // NEW: Oscillation and Animation State for Phase 2
+  const [oscillationStartTime, setOscillationStartTime] = useState(0);
+  const [currentOscillatingPositions, setCurrentOscillatingPositions] = useState<{x: number, y: number}[]>([]);
+  
+  // NEW: Cutting State for Phase 3
+  const [cuttingPath, setCuttingPath] = useState<{x: number, y: number}[]>([]);
+  const [isCutting, setIsCutting] = useState(false);
+  const [cuttingStarted, setCuttingStarted] = useState(false);
+  const [cuttingComplete, setCuttingComplete] = useState(false);
 
   // Responsive canvas dimensions that adapt to screen size
   const [screenDimensions, setScreenDimensions] = useState({ width: 800, height: 600 });
@@ -525,6 +613,157 @@ function SurgicalTrainingPrecision2D() {
     '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'
   ], []);
 
+  // NEW: Oscillation calculation for Phase 2 levels
+  const calculateOscillatingPositions = useCallback((currentShape: Shape2DConfig, time: number): {x: number, y: number}[] => {
+    if (currentShape.levelType !== 'oscillating' || !currentShape.oscillation) {
+      return currentShape.positions.map(pos => ({ x: pos[0], y: pos[1] }));
+    }
+
+    const { type, amplitude, frequency, count } = currentShape.oscillation;
+    const elapsedTime = (time - oscillationStartTime) / 1000; // Convert to seconds
+    
+    return currentShape.positions.map((basePos, index) => {
+      const [baseX, baseY] = basePos;
+      let offsetX = 0;
+      let offsetY = 0;
+      
+      switch (type) {
+        case 'horizontal': {
+          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + (index * Math.PI / count));
+          break;
+        }
+          
+        case 'vertical': {
+          offsetY = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + (index * Math.PI / count));
+          break;
+        }
+          
+        case 'circular': {
+          const angle = elapsedTime * frequency * Math.PI * 2;
+          offsetX = amplitude * Math.cos(angle + (index * Math.PI * 2 / count));
+          offsetY = amplitude * Math.sin(angle + (index * Math.PI * 2 / count));
+          break;
+        }
+          
+        case 'wave': {
+          const wavePhase = index * Math.PI / 2;
+          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + wavePhase);
+          offsetY = amplitude * 0.3 * Math.cos(elapsedTime * frequency * Math.PI * 4 + wavePhase);
+          break;
+        }
+          
+        case 'figure8': {
+          const t = elapsedTime * frequency * Math.PI;
+          offsetX = amplitude * Math.sin(t);
+          offsetY = amplitude * Math.sin(t) * Math.cos(t);
+          break;
+        }
+          
+        case 'chaotic': {
+          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2.3 + index) * Math.cos(elapsedTime * frequency * Math.PI * 1.7);
+          offsetY = amplitude * Math.cos(elapsedTime * frequency * Math.PI * 1.9 + index) * Math.sin(elapsedTime * frequency * Math.PI * 2.1);
+          break;
+        }
+          
+        case 'mixed': {
+          // Combine horizontal and vertical oscillations with different frequencies
+          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + (index * Math.PI / count));
+          offsetY = amplitude * 0.6 * Math.cos(elapsedTime * frequency * Math.PI * 1.5 + (index * Math.PI / count));
+          break;
+        }
+      }
+      
+      return { x: baseX + offsetX, y: baseY + offsetY };
+    });
+  }, [oscillationStartTime]);
+
+  // NEW: Cutting validation for Phase 3 levels
+  const validateCuttingPath = useCallback((currentShape: Shape2DConfig, path: {x: number, y: number}[]): { isValid: boolean, completion: number, tremor: number } => {
+    if (currentShape.levelType !== 'cutting' || !currentShape.cutting || path.length < 2) {
+      return { isValid: false, completion: 0, tremor: 0 };
+    }
+
+    const { type, tremor_tolerance } = currentShape.cutting;
+    let tremor = 0;
+    let completion = 0;
+    let isValid = false;
+
+    // Calculate tremor by measuring deviation from ideal path
+    for (let i = 1; i < path.length - 1; i++) {
+      const prev = path[i - 1];
+      const curr = path[i];
+      const next = path[i + 1];
+      
+      // Calculate angle deviation (tremor indicator)
+      const angle1 = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+      const angle2 = Math.atan2(next.y - curr.y, next.x - curr.x);
+      const angleDiff = Math.abs(angle1 - angle2);
+      tremor += Math.min(angleDiff, Math.PI * 2 - angleDiff);
+    }
+    
+    tremor = tremor / Math.max(1, path.length - 2);
+
+    switch (type) {
+      case 'line': {
+        const direction = currentShape.cutting!.direction!;
+        const startPoint = path[0];
+        const endPoint = path[path.length - 1];
+        
+        if (direction === 'vertical') {
+          const expectedLength = currentShape.cutting!.length || 800;
+          const actualLength = Math.abs(endPoint.y - startPoint.y);
+          completion = Math.min(1, actualLength / expectedLength);
+          
+          // Check if line is reasonably straight vertically
+          const horizontalDeviation = Math.abs(endPoint.x - startPoint.x);
+          isValid = completion > 0.8 && horizontalDeviation < tremor_tolerance * 5 && tremor < tremor_tolerance;
+        } else if (direction === 'horizontal') {
+          const expectedLength = currentShape.cutting!.length || 800;
+          const actualLength = Math.abs(endPoint.x - startPoint.x);
+          completion = Math.min(1, actualLength / expectedLength);
+          
+          // Check if line is reasonably straight horizontally
+          const verticalDeviation = Math.abs(endPoint.y - startPoint.y);
+          isValid = completion > 0.8 && verticalDeviation < tremor_tolerance * 5 && tremor < tremor_tolerance;
+        }
+        break;
+      }
+        
+      case 'circle': {
+        const radius = currentShape.cutting!.radius || 200;
+        const center = [0, 0]; // Assume center at origin
+        
+        // Calculate how close path points are to perfect circle
+        let circleDeviation = 0;
+        path.forEach(point => {
+          const distance = Math.sqrt((point.x - center[0]) ** 2 + (point.y - center[1]) ** 2);
+          circleDeviation += Math.abs(distance - radius);
+        });
+        circleDeviation /= path.length;
+        
+        completion = Math.min(1, path.length / 50); // Assume 50 points for full circle
+        isValid = completion > 0.7 && circleDeviation < tremor_tolerance * 3 && tremor < tremor_tolerance;
+        break;
+      }
+        
+      case 'x_pattern': {
+        // Check for two crossing diagonal lines
+        completion = Math.min(1, path.length / 60); // Assume 60 points for full X
+        isValid = completion > 0.7 && tremor < tremor_tolerance;
+        break;
+      }
+        
+      case 'suture_pattern': {
+        // Check for zigzag pattern
+        completion = Math.min(1, path.length / 40); // Assume 40 points for full pattern
+        isValid = completion > 0.7 && tremor < tremor_tolerance;
+        break;
+      }
+    }
+
+    return { isValid, completion, tremor };
+  }, []);
+
   // Enhanced navigation functions
   const handleExitGame = () => {
     setShowExitDialog(true); // Fixed: use direct state setter
@@ -578,6 +817,7 @@ function SurgicalTrainingPrecision2D() {
     setShowHomeDialog(false);
     setBalls([]);
     setPhysicsEnabled(false);
+    setSelectedPhase(1); // Reset to Phase 1 selection
     console.log('🏠 Returned to 2D Surgical Training game starting screen');
   };
 
@@ -752,9 +992,27 @@ function SurgicalTrainingPrecision2D() {
   }, [centerX, centerY, ballColors]);
 
   // Initialize balls for current level with drop-in animation like 3D mode
-  const initializeBalls = useCallback(() => {
-    const currentShape = SURGICAL_2D_LEVELS[currentLevel];
+  const initializeBalls = useCallback((levelIndex?: number) => {
+    const levelToLoad = levelIndex !== undefined ? levelIndex : currentLevel;
+    const currentShape = SURGICAL_2D_LEVELS[levelToLoad];
     setTargetShape(currentShape);
+    
+    // Phase 3 (Cutting) levels don't have balls
+    if (currentShape.levelType === 'cutting') {
+      setBalls([]);
+      setPhysicsEnabled(false);
+      setCuttingPath([]);
+      setIsCutting(false);
+      setCuttingStarted(false);
+      setCuttingComplete(false);
+      return;
+    }
+    
+    // Phase 2 (Oscillating) levels need to start oscillation timer
+    if (currentShape.levelType === 'oscillating') {
+      setOscillationStartTime(Date.now());
+      setCurrentOscillatingPositions(currentShape.positions.map(pos => ({ x: pos[0], y: pos[1] })));
+    }
     
     // Scale positions based on canvas size with progressive sizing based on difficulty
     const scaleX = canvasWidth / 800; // Original canvas width
@@ -797,12 +1055,13 @@ function SurgicalTrainingPrecision2D() {
   }, [currentLevel, centerX, centerY, canvasWidth, canvasHeight]);
 
   // Load level with ball drop-in delay like 3D mode
-  const loadLevel = useCallback(() => {
-    const currentShape = SURGICAL_2D_LEVELS[currentLevel];
+  const loadLevel = useCallback((levelIndex?: number) => {
+    const levelToLoad = levelIndex !== undefined ? levelIndex : currentLevel;
+    const currentShape = SURGICAL_2D_LEVELS[levelToLoad];
     const baseTime = currentShape.time;
     const totalTime = Math.max(baseTime, baseTime + timeBonus);
     
-    console.log(`🏁 Loading level ${currentLevel + 1}: ${currentShape.name}`);
+    console.log(`🏁 Loading level ${levelToLoad + 1}: ${currentShape.name}`);
     console.log(`⏰ Time calculation: Base ${baseTime}s + Bonus ${timeBonus}s = Total ${totalTime}s`);
     
     // LEVEL SKIP FIX: Clear balls immediately to prevent stale completion checks
@@ -816,10 +1075,24 @@ function SurgicalTrainingPrecision2D() {
     
     // Add a small delay before starting the drop-in animation
     setTimeout(() => {
-      console.log('🎾 Initializing balls for level:', currentLevel + 1);
-      initializeBalls();
+      console.log('🎾 Initializing balls for level:', levelToLoad + 1);
+      initializeBalls(levelToLoad);
     }, 300);
   }, [currentLevel, timeBonus, initializeBalls]);
+
+  // NEW: Oscillation animation effect for Phase 2
+  useEffect(() => {
+    if (targetShape.levelType !== 'oscillating' || gameStatus !== 'playing') return;
+
+    const animateOscillation = () => {
+      const currentTime = Date.now();
+      const newPositions = calculateOscillatingPositions(targetShape, currentTime);
+      setCurrentOscillatingPositions(newPositions);
+    };
+
+    const oscillationInterval = setInterval(animateOscillation, 16); // ~60fps
+    return () => clearInterval(oscillationInterval);
+  }, [targetShape, gameStatus, calculateOscillatingPositions]);
 
   // Timer effect with audio feedback - Check completion before failing
   useEffect(() => {
@@ -902,7 +1175,7 @@ function SurgicalTrainingPrecision2D() {
         if (newY >= collisionY) {
           newY = collisionY;
           if (newBounceCount > 0) {
-            newVelocity = -newVelocity * 0.6; // Bounce with energy loss
+            newVelocity = -newVelocity * 0.54; // Reduced from 0.6 to 0.54 (10% reduction in bounce height)
             newBounceCount--;
             // Only play wrong sound for misplaced balls, not initial drops
             if (newBounceCount === 0 && ball.y > ball.targetY + 100) {
@@ -968,8 +1241,65 @@ function SurgicalTrainingPrecision2D() {
       targetBalls: targetShape.balls,
       showLevelComplete,
       timeRemaining,
-      currentLevel
+      currentLevel,
+      levelType: targetShape.levelType,
+      phase: targetShape.phase
     });
+
+    // Phase 3 (Cutting) completion check
+    if (gameStatus === 'playing' && targetShape.levelType === 'cutting' && cuttingComplete) {
+      const validation = validateCuttingPath(targetShape, cuttingPath);
+      
+      if (validation.isValid && !showLevelComplete) {
+        console.log('🎉 CUTTING LEVEL COMPLETED! Perfect scalpel precision achieved!');
+        
+        // Calculate cutting performance metrics
+        const timeRemainingSecs = Math.max(0, timeRemaining);
+        const timeBonusEarned = Math.floor(timeRemainingSecs / 2);
+        const levelBonus = 300 + (currentLevel * 50); // Higher bonus for cutting levels
+        const precisionBonus = Math.floor((1 - validation.tremor) * 100);
+        const completionBonus = Math.floor(validation.completion * 50);
+        
+        // Set completion state immediately
+        setShowLevelComplete(true);
+        setGameStatus('completed');
+        setTimeBonus(timeRemainingSecs); // Carry forward remaining time
+        setDisplayTimeBonus(timeBonusEarned);
+        setLevelScore(prev => prev + levelBonus + precisionBonus + completionBonus);
+        setScore(prev => prev + levelBonus + precisionBonus + completionBonus);
+        
+        playSuccessSound();
+        setTimeout(() => playLevelUpSound(), 300);
+        
+        if (currentLevel >= SURGICAL_2D_LEVELS.length - 1) {
+          setIsGameComplete(true);
+          setPhase2Completed(true); // Phase 3 complete
+          try {
+            localStorage.setItem('surgical2d_phase2_completed', 'true');
+          } catch (e) {
+            console.log('Failed to save final phase completion');
+          }
+          setTimeout(() => playGameOverSound(), 600);
+        } else {
+          // Check for phase completions in cutting levels too
+          const nextLevel = currentLevel + 1;
+          const currentPhase = targetShape.phase;
+          const nextShape = SURGICAL_2D_LEVELS[nextLevel];
+          
+          if (nextShape && nextShape.phase !== currentPhase && currentPhase === 2) {
+            console.log('🎉 Phase 2 Complete! Unlocking Phase 3...');
+            setPhase2Completed(true);
+            try {
+              localStorage.setItem('surgical2d_phase2_completed', 'true');
+            } catch (e) {
+              console.log('Failed to save phase 2 completion');
+            }
+          }
+        }
+        
+        return;
+      }
+    }
 
     // LEVEL SKIP FIX: Prevent completion check during level transitions
     // Only run completion check if we have the correct number of balls for current level
@@ -1000,9 +1330,12 @@ function SurgicalTrainingPrecision2D() {
         const lastSecondBonus = timeRemaining === 0 ? 50 : 0; // Bonus for last-second completion
         const lockInBonus = 25; // Extra bonus for successful lock-in mechanism
         
+        // Phase 2 oscillation bonus - extra points for moving targets
+        const oscillationBonus = targetShape.levelType === 'oscillating' ? 150 : 0;
+        
         // ✅ FIXED: Carry forward remaining time to next level + any bonus time earned
         const timeCarryover = timeRemainingSecs; // Carry forward the actual remaining time
-        const popupBonusDisplay = timeBonusEarned + lastSecondBonus + lockInBonus; // For display only
+        const popupBonusDisplay = timeBonusEarned + lastSecondBonus + lockInBonus + oscillationBonus; // For display only
         
         // Set completion state immediately
         console.log('🚀 SETTING COMPLETION STATES...');
@@ -1014,41 +1347,67 @@ function SurgicalTrainingPrecision2D() {
         // ✅ FIXED: Separate time bonus (for next level) from display bonus (for popup)
         setTimeBonus(timeCarryover); // Actual time to carry to next level
         setDisplayTimeBonus(popupBonusDisplay); // Performance bonus for popup display
-        setLevelScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus);
-        setScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus);
+        setLevelScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus + oscillationBonus);
+        setScore(prev => prev + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus + oscillationBonus);
         
-        // Initialize audio context and play success sounds like HTML version
-        initAudioContext();
-        
-        // Play multiple success sounds for better feedback
-        setTimeout(() => {
-          console.log('🔊 Playing success sound...');
-          playSuccessSound();
-        }, 100);
-        setTimeout(() => {
-          console.log('🔊 Playing level up sound...');
-          playLevelUpSound();
-        }, 300);
-        
-        // Check if game is complete
+        // Check if game is complete or phase is complete
         if (currentLevel >= SURGICAL_2D_LEVELS.length - 1) {
           console.log('🏆 GAME COMPLETE! Setting final completion state...');
           setIsGameComplete(true);
+          setPhase2Completed(true); // Phase 3 complete means all phases done
+          try {
+            localStorage.setItem('surgical2d_phase2_completed', 'true');
+          } catch (e) {
+            console.log('Failed to save final phase completion');
+          }
           setTimeout(() => {
             console.log('🔊 Playing game over sound...');
             playGameOverSound();
           }, 600);
+        } else {
+          const nextLevel = currentLevel + 1;
+          const currentPhase = targetShape.phase;
+          const nextShape = SURGICAL_2D_LEVELS[nextLevel];
+          
+          // If we're moving from one phase to another, mark the current phase as complete
+          if (nextShape && nextShape.phase !== currentPhase) {
+            if (currentPhase === 1) {
+              console.log('🎉 Phase 1 Complete! Unlocking Phase 2...');
+              setPhase1Completed(true);
+              try {
+                localStorage.setItem('surgical2d_phase1_completed', 'true');
+              } catch (e) {
+                console.log('Failed to save phase 1 completion');
+              }
+            } else if (currentPhase === 2) {
+              console.log('🎉 Phase 2 Complete! Unlocking Phase 3...');
+              setPhase2Completed(true);
+              try {
+                localStorage.setItem('surgical2d_phase2_completed', 'true');
+              } catch (e) {
+                console.log('Failed to save phase 2 completion');
+              }
+            }
+          }
+          
+          setTimeout(() => {
+            console.log('🔊 Playing level up sound...');
+            playLevelUpSound();
+          }, 300);
         }
         
         // Track completion analytics
         gameAnalytics.trackEvent('2d_level_completed_lockin', {
           level: currentLevel,
-          score: levelScore + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus,
+          phase: targetShape.phase,
+          levelType: targetShape.levelType,
+          score: levelScore + levelBonus + perfectPlacementBonus + lastSecondBonus + lockInBonus + oscillationBonus,
           timeRemaining: timeRemainingSecs,
-          timeBonusEarned: timeBonusEarned + lastSecondBonus + lockInBonus,
+          timeBonusEarned: timeBonusEarned + lastSecondBonus + lockInBonus + oscillationBonus,
           perfectPlacementBonus,
           lastSecondBonus,
           lockInBonus,
+          oscillationBonus,
           totalBalls: totalRequired,
           sessionId
         });
@@ -1076,16 +1435,7 @@ function SurgicalTrainingPrecision2D() {
         timeRemaining
       });
     }
-  }, [balls, gameStatus, targetShape.balls, showLevelComplete, timeRemaining, currentLevel, playLevelUpSound, playGameOverSound, playSuccessSound, initAudioContext, levelScore, sessionId]);
-
-  // Level initialization effect - simplified
-  useEffect(() => {
-    if (gameStatus === 'playing') {
-      const currentShape = SURGICAL_2D_LEVELS[currentLevel];
-      setTargetShape(currentShape);
-      setTimeRemaining(currentShape.time);
-    }
-  }, [currentLevel, gameStatus]);
+  }, [balls, gameStatus, targetShape, showLevelComplete, timeRemaining, currentLevel, playLevelUpSound, playGameOverSound, playSuccessSound, initAudioContext, levelScore, sessionId, cuttingComplete, cuttingPath, validateCuttingPath]);
 
   // Clean draw function (no state updates) - only for rendering
   const draw = useCallback(() => {
@@ -1128,8 +1478,139 @@ function SurgicalTrainingPrecision2D() {
       const targetRadius = Math.max(10, baseDiameter * minScale * difficultyMultiplier);
       const centerDotRadius = Math.max(4, 7 * minScale * difficultyMultiplier); // Proportionally larger center dot
       
-      // Draw target positions with responsive scaling and better spacing
-      targetShape.positions.forEach((pos, index) => {
+      // Draw target positions with Phase 2 oscillation support
+      if (targetShape.levelType === 'oscillating' && currentOscillatingPositions.length > 0) {
+        // Phase 2: Draw oscillating targets
+        currentOscillatingPositions.forEach((pos, index) => {
+          const targetX = pos.x;
+          const targetY = pos.y;
+          
+          // Check if any locked ball is close to this target
+          const isOccupied = balls.some(ball => 
+            ball.isLockedIn && 
+            Math.sqrt((ball.x - targetX) ** 2 + (ball.y - targetY) ** 2) < 40
+          );
+          
+          // Oscillating target visual effects
+          const color = isOccupied ? '#4CAF50' : '#FF6B6B'; // Red for moving targets
+          
+          // Motion trail effect
+          ctx.beginPath();
+          ctx.arc(targetX, targetY, targetRadius * 1.3, 0, 2 * Math.PI);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(1, 2 * minScale);
+          ctx.globalAlpha = 0.3;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          
+          // Main oscillating ring
+          ctx.beginPath();
+          ctx.arc(targetX, targetY, targetRadius, 0, 2 * Math.PI);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(2, 3 * minScale);
+          ctx.stroke();
+          
+          // Moving center dot
+          ctx.beginPath();
+          ctx.arc(targetX, targetY, centerDotRadius, 0, 2 * Math.PI);
+          ctx.fillStyle = color;
+          ctx.fill();
+          
+          // Oscillation indicator
+          if (!isOccupied) {
+            ctx.strokeStyle = '#FFD700';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 0.6;
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, targetRadius * 0.5, 0, 2 * Math.PI);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          
+          // Lock indicator for occupied targets
+          if (isOccupied) {
+            ctx.strokeStyle = '#FFD700';
+            ctx.lineWidth = 3;
+            ctx.globalAlpha = 0.8;
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, targetRadius * 1.2, 0, 2 * Math.PI);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            
+            ctx.fillStyle = '#FFD700';
+            ctx.font = `${Math.max(12, 16 * minScale)}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.fillText('🔒', targetX, targetY + 4);
+          }
+        });
+      } else if (targetShape.levelType === 'cutting') {
+        // Phase 3: Draw cutting interface
+        if (targetShape.cutting) {
+          const cutting = targetShape.cutting;
+          
+          // Draw cutting guide
+          ctx.strokeStyle = '#FFD700';
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.6;
+          ctx.setLineDash([10, 5]);
+          
+          ctx.beginPath();
+          if (cutting.type === 'line') {
+            if (cutting.direction === 'vertical') {
+              ctx.moveTo(centerX, centerY - cutting.length / 2);
+              ctx.lineTo(centerX, centerY + cutting.length / 2);
+            } else if (cutting.direction === 'horizontal') {
+              ctx.moveTo(centerX - cutting.length / 2, centerY);
+              ctx.lineTo(centerX + cutting.length / 2, centerY);
+            }
+          } else if (cutting.type === 'x_pattern') {
+            // Draw X pattern
+            const halfLength = cutting.length / 2;
+            ctx.moveTo(centerX - halfLength, centerY - halfLength);
+            ctx.lineTo(centerX + halfLength, centerY + halfLength);
+            ctx.moveTo(centerX + halfLength, centerY - halfLength);
+            ctx.lineTo(centerX - halfLength, centerY + halfLength);
+          } else if (cutting.type === 'circle') {
+            ctx.arc(centerX, centerY, cutting.radius || 50, 0, 2 * Math.PI);
+          } else if (cutting.type === 'suture_pattern') {
+            // Draw suture pattern
+            const points = 6;
+            for (let i = 0; i < points; i++) {
+              const y = centerY - cutting.length / 2 + (i * cutting.length) / (points - 1);
+              const offset = (i % 2) * 20 - 10;
+              if (i === 0) {
+                ctx.moveTo(centerX + offset, y);
+              } else {
+                ctx.lineTo(centerX + offset, y);
+              }
+            }
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+          
+          // Draw cutting path
+          if (cuttingPath.length > 1) {
+            ctx.strokeStyle = isCutting ? '#4CAF50' : '#FFD700';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cuttingPath[0].x, cuttingPath[0].y);
+            for (let i = 1; i < cuttingPath.length; i++) {
+              ctx.lineTo(cuttingPath[i].x, cuttingPath[i].y);
+            }
+            ctx.stroke();
+          }
+          
+          // Draw cutting instructions
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `${Math.max(16, 20 * minScale)}px Arial`;
+          ctx.textAlign = 'center';
+          const instructions = `Cut ${cutting.type.replace('_', ' ')} ${cutting.direction || ''} with scalpel`.trim();
+          ctx.fillText(instructions, centerX, centerY - 150);
+        }
+      } else {
+        // Phase 1: Draw static targets
+        targetShape.positions.forEach((pos, index) => {
         const targetX = centerX + pos[0] * minScale;
         const targetY = centerY + pos[1] * minScale + mobileVerticalOffset; // Apply mobile offset
         
@@ -1216,6 +1697,7 @@ function SurgicalTrainingPrecision2D() {
           ctx.fillText(`${index + 1}`, targetX, targetY - targetRadius - 10);
         }
       });
+      }
 
       // Draw balls with responsive scaling and physics (40% larger than before)
       const ballRadius = Math.max(6, 11 * minScale); // Increased from 8 to 11 (37.5% larger)
@@ -1296,7 +1778,7 @@ function SurgicalTrainingPrecision2D() {
         }
       });
     }
-  }, [balls, targetShape, gameStatus, centerX, centerY, canvasWidth, canvasHeight, ballColors]);
+  }, [balls, targetShape, gameStatus, centerX, centerY, canvasWidth, canvasHeight, ballColors, currentOscillatingPositions, cuttingPath, isCutting]);
 
   // Animation loop (only for rendering) - no state updates
   useEffect(() => {
@@ -1346,6 +1828,14 @@ function SurgicalTrainingPrecision2D() {
     
     const pos = getEventPos(event);
     
+    // Phase 3: Handle cutting interactions
+    if (targetShape.levelType === 'cutting') {
+      setCuttingPath([pos]);
+      setIsCutting(true);
+      setCuttingStarted(true);
+      return;
+    }
+    
     // Calculate responsive ball radius for hit detection (40% larger)
     const scaleX = canvasWidth / 800;
     const scaleY = canvasHeight / 600;
@@ -1391,13 +1881,22 @@ function SurgicalTrainingPrecision2D() {
   };
 
   const handlePointerMove = (event: React.MouseEvent | React.TouchEvent) => {
-    if (draggedBall === null || gameStatus !== 'playing') return;
+    if (gameStatus !== 'playing') return;
     
     // Prevent all default behaviors for maximum responsiveness
     event.preventDefault();
     event.stopPropagation();
     
     const pos = getEventPos(event);
+    
+    // Phase 3: Handle cutting movement
+    if (targetShape.levelType === 'cutting' && isCutting) {
+      setCuttingPath(prev => [...prev, pos]);
+      return;
+    }
+    
+    if (draggedBall === null) return;
+    
     recordMovement([pos.x, pos.y, 0]);
     
     // ENHANCED MOBILE RESPONSIVENESS: Instant positioning for mobile, no smoothing delays
@@ -1425,6 +1924,28 @@ function SurgicalTrainingPrecision2D() {
   };
 
   const handlePointerUp = () => {
+    // Phase 3: Handle cutting completion
+    if (targetShape.levelType === 'cutting' && isCutting) {
+      setIsCutting(false);
+      
+      // Validate cutting path
+      const validation = validateCuttingPath(targetShape, cuttingPath);
+      
+      if (validation.isValid) {
+        setCuttingComplete(true);
+        console.log('🎉 Cutting completed successfully!');
+        playSuccessSound();
+      } else {
+        console.log('❌ Cutting validation failed:', validation);
+        // Allow retry - don't reset path immediately
+        setTimeout(() => {
+          setCuttingPath([]);
+          setCuttingStarted(false);
+        }, 1000);
+      }
+      return;
+    }
+    
     if (draggedBall === null) return;
     
     let shouldEnablePhysics = false;
@@ -1580,7 +2101,16 @@ function SurgicalTrainingPrecision2D() {
     initAudioContext();
     playBackgroundAmbient();
     console.log('🎮 Starting new game session');
-    setCurrentLevel(0);
+    
+    // Determine starting level based on selected phase
+    let startingLevel = 0;
+    if (selectedPhase === 2 && phase1Completed) {
+      startingLevel = SURGICAL_2D_LEVELS.findIndex(level => level.phase === 2);
+    } else if (selectedPhase === 3 && phase2Completed) {
+      startingLevel = SURGICAL_2D_LEVELS.findIndex(level => level.phase === 3);
+    }
+    
+    setCurrentLevel(startingLevel);
     setScore(0);
     setTimeBonus(0);
     setDisplayTimeBonus(0); // ✅ Reset display bonus for new game
@@ -1588,7 +2118,14 @@ function SurgicalTrainingPrecision2D() {
     setIsGameComplete(false);
     setShowLevelComplete(false); // Ensure completion popup is hidden
     setGameStatus('playing');
-    loadLevel();
+    loadLevel(startingLevel); // ✅ FIXED: Explicitly load starting level
+  };
+
+  const startPhase = (phaseNumber: number) => {
+    if (phaseNumber === 1 || (phaseNumber === 2 && phase1Completed) || (phaseNumber === 3 && phase2Completed)) {
+      setSelectedPhase(phaseNumber);
+      startGame();
+    }
   };
 
   const nextLevel = () => {
@@ -1606,10 +2143,10 @@ function SurgicalTrainingPrecision2D() {
       setCurrentLevel(nextLevelIndex);
       setLevelScore(0); // Reset level score for new level
       
-      // Small delay to ensure state updates are processed
+      // Add delay to ensure state updates are processed, then manually load level
       setTimeout(() => {
         console.log(`🏁 Loading level ${nextLevelIndex + 1}: ${SURGICAL_2D_LEVELS[nextLevelIndex].name}`);
-        loadLevel();
+        loadLevel(nextLevelIndex); // ✅ FIXED: Pass the correct level index to avoid race condition
       }, 100);
     } else {
       console.log('🏆 Game completed - all levels finished!');
@@ -1635,7 +2172,8 @@ function SurgicalTrainingPrecision2D() {
       // setTimeBonus(0); // REMOVED - preserve time bonus for replay
       setDisplayTimeBonus(0); // Reset display bonus for replay
       setLevelScore(0); // Reset level score for replay
-      loadLevel();
+      // Manually reload the level
+      loadLevel(currentLevel); // ✅ FIXED: Explicitly pass current level to avoid race condition
     }, 100);
   };
 
@@ -1647,31 +2185,105 @@ function SurgicalTrainingPrecision2D() {
       advanced: '🟠 Advanced',
       expert: '🔴 Expert'
     };
-    return badges[difficulty as keyof typeof badges] || '🟢 Basic';
+    return badges[difficulty as keyof typeof badges] || difficulty;
   };
-
-  // Get surgical precision rating
-  const getPrecisionRating = () => {
-    if (precision < 0.1) return { rating: 'Master Surgeon', color: 'text-green-600' };
-    if (precision < 0.3) return { rating: 'Expert Level', color: 'text-blue-600' };
-    if (precision < 0.5) return { rating: 'Competent', color: 'text-yellow-600' };
-    return { rating: 'Needs Practice', color: 'text-red-600' };
-  };
-
-  const precisionRating = getPrecisionRating();
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center p-2 sm:p-4">
-      {/* Starting Screen */}
+    <div className="relative w-full h-screen bg-gradient-to-br from-slate-900 to-blue-900">
       {gameStatus === 'starting' && (
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center z-30 p-4">
-          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-4 sm:p-8 text-center shadow-2xl max-w-xs sm:max-w-lg mx-4 border border-white/20">
+        <div className="absolute inset-0 flex items-center justify-center z-30 p-4">
+          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-4 sm:p-8 text-center shadow-2xl max-w-xs sm:max-w-2xl mx-4 border border-white/20">
             <h1 className="text-2xl sm:text-4xl font-bold text-white mb-4">🏥 2D SURGICAL TRAINER</h1>
             <p className="text-white/80 mb-6 leading-relaxed text-sm sm:text-base">
-              Master surgical precision through progressive 2D training exercises. 
-              Complete all {SURGICAL_2D_LEVELS.length} levels to achieve surgical mastery status!
+              Master surgical precision through progressive 3-phase training system. 
+              Complete {SURGICAL_2D_LEVELS.length} levels across all phases to achieve surgical mastery!
             </p>
-            <div className="mb-6 text-left bg-white/5 rounded-lg p-3 sm:p-4">
+            
+            {/* Phase Selection Interface */}
+            <div className="mb-6 space-y-4">
+              <h3 className="text-white font-semibold mb-4 text-lg sm:text-xl">🎯 Training Phases:</h3>
+              
+              {/* Phase 1 - Static Positioning */}
+              <div className={`bg-white/5 rounded-lg p-3 sm:p-4 border-2 transition-all cursor-pointer ${
+                selectedPhase === 1 ? 'border-green-400 bg-green-400/10' : 'border-white/20 hover:border-green-400/50'
+              }`}
+              onClick={() => setSelectedPhase(1)}>
+                <div className="flex items-center justify-between">
+                  <div className="text-left">
+                    <h4 className="text-white font-semibold text-sm sm:text-base flex items-center gap-2">
+                      🟢 Phase 1: Static Positioning
+                      {selectedPhase === 1 && <span className="text-green-400">●</span>}
+                    </h4>
+                    <p className="text-white/70 text-xs sm:text-sm">Levels 1-13: Master basic surgical precision with static targets</p>
+                    <div className="text-xs text-white/60 mt-1">Triangle → Square → Pentagon → Hexagon → Heptagon → Octagon → Nonagon → Decagon → Hendecagon → Dodecagon → Spiral → Cube → Star</div>
+                  </div>
+                  <div className="text-green-400 text-xl">✓</div>
+                </div>
+              </div>
+
+              {/* Phase 2 - Oscillating Targets */}
+              <div className={`bg-white/5 rounded-lg p-3 sm:p-4 border-2 transition-all ${
+                phase1Completed 
+                  ? `cursor-pointer ${selectedPhase === 2 ? 'border-orange-400 bg-orange-400/10' : 'border-white/20 hover:border-orange-400/50'}`
+                  : 'opacity-50 cursor-not-allowed border-gray-500'
+              }`}
+              onClick={() => phase1Completed && setSelectedPhase(2)}>
+                <div className="flex items-center justify-between">
+                  <div className="text-left">
+                    <h4 className="text-white font-semibold text-sm sm:text-base flex items-center gap-2">
+                      🟠 Phase 2: Oscillating Targets
+                      {selectedPhase === 2 && <span className="text-orange-400">●</span>}
+                      {!phase1Completed && <span className="text-gray-400 text-sm">🔒</span>}
+                    </h4>
+                    <p className="text-white/70 text-xs sm:text-sm">Levels 14-23: Advanced precision with moving targets</p>
+                    <div className="text-xs text-white/60 mt-1">Horizontal Pendulum → Vertical Motion → Circular Orbits → Wave Patterns → Figure-8 → Chaotic Motion</div>
+                  </div>
+                  <div className={`text-xl ${phase1Completed ? 'text-orange-400' : 'text-gray-500'}`}>
+                    {phase1Completed ? (phase2Completed ? '✓' : '○') : '🔒'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Phase 3 - Scalpel Cutting */}
+              <div className={`bg-white/5 rounded-lg p-3 sm:p-4 border-2 transition-all ${
+                phase2Completed 
+                  ? `cursor-pointer ${selectedPhase === 3 ? 'border-red-400 bg-red-400/10' : 'border-white/20 hover:border-red-400/50'}`
+                  : 'opacity-50 cursor-not-allowed border-gray-500'
+              }`}
+              onClick={() => phase2Completed && setSelectedPhase(3)}>
+                <div className="flex items-center justify-between">
+                  <div className="text-left">
+                    <h4 className="text-white font-semibold text-sm sm:text-base flex items-center gap-2">
+                      🔴 Phase 3: Scalpel Cutting
+                      {selectedPhase === 3 && <span className="text-red-400">●</span>}
+                      {!phase2Completed && <span className="text-gray-400 text-sm">🔒</span>}
+                    </h4>
+                    <p className="text-white/70 text-xs sm:text-sm">Levels 24-28: Master surgical cutting techniques</p>
+                    <div className="text-xs text-white/60 mt-1">Vertical Lines → Horizontal Lines → X-Patterns → Circles → Suture Patterns</div>
+                  </div>
+                  <div className={`text-xl ${phase2Completed ? 'text-red-400' : 'text-gray-500'}`}>
+                    {phase2Completed ? '○' : '🔒'}
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <button
+              onClick={startGame}
+              disabled={selectedPhase === 2 && !phase1Completed || selectedPhase === 3 && !phase2Completed}
+              className={`px-6 sm:px-8 py-3 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg text-sm sm:text-base ${
+                selectedPhase === 2 && !phase1Completed || selectedPhase === 3 && !phase2Completed
+                  ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700'
+              }`}
+            >
+              {selectedPhase === 1 ? 'BEGIN PHASE 1' : 
+               selectedPhase === 2 ? (phase1Completed ? 'BEGIN PHASE 2' : 'COMPLETE PHASE 1 FIRST') :
+               selectedPhase === 3 ? (phase2Completed ? 'BEGIN PHASE 3' : 'COMPLETE PHASE 2 FIRST') : 'BEGIN TRAINING'}
+            </button>
+            
+            {/* Training Progression Information */}
+            <div className="mt-4">
               <h3 className="text-white font-semibold mb-2 text-sm sm:text-base">🎯 Training Progression:</h3>
               <div className="text-xs sm:text-sm text-white/70 space-y-1">
                 <div>🟢 Basic (1-3): Fundamental Skills</div>
@@ -1680,105 +2292,116 @@ function SurgicalTrainingPrecision2D() {
                 <div>🔴 Expert (9-13): Master Level Skills</div>
               </div>
             </div>
-            <button
-              onClick={startGame}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg text-sm sm:text-base"
-            >
-              BEGIN SURGICAL TRAINING
-            </button>
           </div>
         </div>
       )}
 
       {/* Game Canvas - Responsive Container */}
-      <div className="relative w-full max-w-4xl mx-auto">
-        <canvas
-          ref={canvasRef}
-          width={canvasWidth}
-          height={canvasHeight}
-          className="border-2 border-white/20 rounded-lg shadow-2xl cursor-pointer w-full h-auto max-w-full"
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handlePointerUp}
-          onPointerDown={handleMouseDown}
-          onPointerMove={handleMouseMove}
-          onPointerUp={handlePointerUp}
-          style={{ 
-            touchAction: 'none', // Completely disable browser touch handling for maximum responsiveness
-            maxWidth: '100%',
-            height: 'auto',
-            cursor: draggedBall !== null ? 'grabbing' : 'grab',
-            userSelect: 'none',
-            WebkitUserSelect: 'none',
-            WebkitTouchCallout: 'none',
-            WebkitTapHighlightColor: 'transparent'
-          }}
-        />
+      {gameStatus !== 'starting' && (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <canvas
+            ref={canvasRef}
+            width={canvasWidth}
+            height={canvasHeight}
+            className="border-2 border-white/20 rounded-lg shadow-2xl cursor-pointer"
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handlePointerUp}
+            onPointerDown={handleMouseDown}
+            onPointerMove={handleMouseMove}
+            onPointerUp={handlePointerUp}
+            style={{ 
+              touchAction: 'none',
+              cursor: draggedBall !== null ? 'grabbing' : 'grab',
+              userSelect: 'none',
+              WebkitUserSelect: 'none',
+              WebkitTouchCallout: 'none',
+              WebkitTapHighlightColor: 'transparent'
+            }}
+          />
+        </div>
+      )}
         
-        {/* Game UI Overlay - Responsive */}
-        {gameStatus === 'playing' && (
-          <>
-            {/* Navigation Buttons - Mobile Optimized */}
-            <div className="absolute top-2 sm:top-4 left-1/2 transform -translate-x-1/2 z-10 flex gap-2 sm:gap-3">
-              <button
-                onClick={handleHomeButton}
-                className="bg-blue-600/80 hover:bg-blue-700/80 backdrop-blur-sm text-white px-2 sm:px-4 py-1 sm:py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-blue-400/50 text-xs sm:text-sm"
-              >
-                🏠 HOME
-              </button>
-              <button
-                onClick={handleExitGame}
-                className="bg-red-600/80 hover:bg-red-700/80 backdrop-blur-sm text-white px-2 sm:px-4 py-1 sm:py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-red-400/50 text-xs sm:text-sm"
-              >
-                🚪 EXIT
-              </button>
-            </div>
+      {/* Game UI Overlay - Responsive */}
+      {gameStatus === 'playing' && (
+        <>
+          {/* Navigation Buttons - Mobile Optimized */}
+          <div className="absolute top-2 sm:top-4 left-1/2 transform -translate-x-1/2 z-10 flex gap-2 sm:gap-3">
+            <button
+              onClick={handleHomeButton}
+              className="bg-blue-600/80 hover:bg-blue-700/80 backdrop-blur-sm text-white px-2 sm:px-4 py-1 sm:py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-blue-400/50 text-xs sm:text-sm"
+            >
+              🏠 HOME
+            </button>
+            <button
+              onClick={handleExitGame}
+              className="bg-red-600/80 hover:bg-red-700/80 backdrop-blur-sm text-white px-2 sm:px-4 py-1 sm:py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-red-400/50 text-xs sm:text-sm"
+            >
+              🚪 EXIT
+            </button>
+          </div>
 
-            {/* Left Panel - Level Info - Responsive */}
-            <div className="absolute top-12 sm:top-20 left-2 sm:left-4 bg-white/10 backdrop-blur-lg rounded-lg p-2 sm:p-4 text-white max-w-[45%] sm:max-w-none">
-              <h2 className="font-bold mb-2 text-xs sm:text-sm">Level {currentLevel + 1}: {targetShape.name.toUpperCase()}</h2>
-              <div className="text-xs sm:text-sm space-y-1">
-                <div>Score: {score}</div>
-                <div>Level: {levelScore}</div>
-                <div>Time: <span className={timeRemaining <= 5 ? 'text-red-400' : 'text-green-400'}>{timeRemaining}s</span></div>
-                <div className="text-xs">{getDifficultyBadge(targetShape.difficulty)}</div>
+          {/* Left Panel - Level Info - Responsive */}
+          <div className="absolute top-12 sm:top-20 left-2 sm:left-4 bg-white/10 backdrop-blur-lg rounded-lg p-2 sm:p-4 text-white max-w-[45%] sm:max-w-none">
+            <h2 className="font-bold mb-2 text-xs sm:text-sm">
+              Phase {targetShape.phase} - Level {currentLevel + 1}: {targetShape.name.toUpperCase()}
+            </h2>
+            <div className="text-xs sm:text-sm space-y-1">
+              <div className="flex items-center gap-1">
+                <span className={`w-2 h-2 rounded-full ${
+                  targetShape.phase === 1 ? 'bg-green-400' : 
+                  targetShape.phase === 2 ? 'bg-orange-400' : 'bg-red-400'
+                }`}></span>
+                <span className="text-xs">{
+                  targetShape.phase === 1 ? 'Static Positioning' : 
+                  targetShape.phase === 2 ? 'Oscillating Targets' : 'Scalpel Cutting'
+                }</span>
               </div>
+              <div>Score: {score}</div>
+              <div>Level: {levelScore}</div>
+              <div>Time: <span className={timeRemaining <= 5 ? 'text-red-400' : 'text-green-400'}>{timeRemaining}s</span></div>
+              <div className="text-xs">{getDifficultyBadge(targetShape.difficulty)}</div>
             </div>
-            
-            {/* Right Panel - Performance - Responsive */}
-            <div className="absolute top-12 sm:top-20 right-2 sm:right-4 bg-white/10 backdrop-blur-lg rounded-lg p-2 sm:p-4 text-white max-w-[45%] sm:max-w-none">
-              <h3 className="font-bold mb-2 text-xs sm:text-sm">📊 Performance</h3>
-              <div className="text-xs sm:text-sm space-y-1">
-                <div>
-                  <span className="font-medium">Precision:</span> 
-                  <span className={`ml-1 ${precisionRating.color}`}>
-                    {precision.toFixed(2)}
-                  </span>
-                </div>
-                <div>
-                  <span className="font-medium">Tremor:</span> 
-                  <span className={`ml-1 ${tremor < 0.1 ? 'text-green-400' : tremor < 0.3 ? 'text-yellow-400' : 'text-red-400'}`}>
-                    {tremor.toFixed(2)}
-                  </span>
-                </div>
-                <div className="text-xs text-white/70 mt-2 hidden sm:block">
-                  {targetShape.surgicalContext}
-                </div>
+            <div className="text-white/70 text-xs sm:text-sm">
+              Progress: Phase {phase2Completed ? '3' : phase1Completed ? '2' : '1'}/3 Unlocked
+            </div>
+            <div className="flex justify-center gap-2 mt-2">
+              <div className="w-3 h-3 rounded-full bg-green-400"></div>
+              <div className={`w-3 h-3 rounded-full ${phase1Completed ? 'bg-orange-400' : 'bg-gray-500'}`}></div>
+              <div className={`w-3 h-3 rounded-full ${phase2Completed ? 'bg-red-400' : 'bg-gray-500'}`}></div>
+            </div>
+          </div>
+          
+          {/* Right Panel - Performance - Responsive */}
+          <div className="absolute top-12 sm:top-20 right-2 sm:right-4 bg-white/10 backdrop-blur-lg rounded-lg p-2 sm:p-4 text-white max-w-[45%] sm:max-w-none">
+            <h3 className="font-bold mb-2 text-xs sm:text-sm">📊 Performance</h3>
+            <div className="text-xs sm:text-sm space-y-1">
+              <div>
+                <span className="font-medium">Precision:</span> 
+                <span className={`ml-1 ${precision > 0.8 ? 'text-green-400' : precision > 0.6 ? 'text-yellow-400' : 'text-red-400'}`}>
+                  {precision.toFixed(2)}
+                </span>
               </div>
-            </div>
-            
-            {/* Bottom Hint - Mobile Optimized */}
-            <div className="absolute bottom-2 sm:bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 rounded-lg px-3 sm:px-6 py-2 sm:py-3 max-w-[90%] sm:max-w-none">
-              <p className="text-white text-center font-medium text-xs sm:text-sm">
-                🎯 {targetShape.hint}
-              </p>
-              <p className="text-white/70 text-center text-xs mt-1 sm:hidden">
+              <div>
+                <span className="font-medium">Tremor:</span> 
+                <span className={`ml-1 ${tremor < 0.1 ? 'text-green-400' : tremor < 0.3 ? 'text-yellow-400' : 'text-red-400'}`}>
+                  {tremor.toFixed(2)}
+                </span>
+              </div>
+              <div className="text-xs text-white/70 mt-2 hidden sm:block">
                 {targetShape.surgicalContext}
-              </p>
+              </div>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+          
+          {/* Bottom Hint - Mobile Optimized - Hidden on mobile to prevent obstruction */}
+          <div className="absolute bottom-2 sm:bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 rounded-lg px-3 sm:px-6 py-2 sm:py-3 max-w-[90%] sm:max-w-none hidden sm:block">
+            <p className="text-white text-center font-medium text-xs sm:text-sm">
+              🎯 {targetShape.hint}
+            </p>
+          </div>
+        </>
+      )}
 
       {/* Exit Game Confirmation Dialog */}
       <ExitGameDialog
