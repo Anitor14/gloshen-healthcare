@@ -74,34 +74,34 @@ const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
 
   // ============ PHASE 2: OSCILLATING RINGS (Levels 14-23) ============
   // Level 14 - Single Horizontal Pendulum
-  { name: 'pendulum_single', positions: [[0, 0]], balls: 1, time: 10, hint: 'Hit the swinging target with precision timing', surgicalContext: 'Dynamic tissue targeting during movement', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 300, frequency: 2.0, count: 1 } },
+  { name: 'pendulum_single', positions: [[0, 0]], balls: 1, time: 15, hint: 'Hit the swinging target with precision timing', surgicalContext: 'Dynamic tissue targeting during movement', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 120, frequency: 0.8, count: 1 } },
   
   // Level 15 - Double Horizontal Pendulums
-  { name: 'pendulum_double', positions: [[-400, 0], [400, 0]], balls: 2, time: 10, hint: 'Hit both swinging targets simultaneously', surgicalContext: 'Bilateral surgical procedures under dynamic conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 250, frequency: 1.8, count: 2 } },
+  { name: 'pendulum_double', positions: [[-200, 0], [200, 0]], balls: 2, time: 15, hint: 'Hit both swinging targets simultaneously', surgicalContext: 'Bilateral surgical procedures under dynamic conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 100, frequency: 0.7, count: 2 } },
   
   // Level 16 - Triple Horizontal Pendulums
-  { name: 'pendulum_triple', positions: [[-500, 0], [0, 0], [500, 0]], balls: 3, time: 10, hint: 'Master triple pendulum coordination', surgicalContext: 'Multi-port laparoscopic precision under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 200, frequency: 1.5, count: 3 } },
+  { name: 'pendulum_triple', positions: [[-250, 0], [0, 0], [250, 0]], balls: 3, time: 15, hint: 'Master triple pendulum coordination', surgicalContext: 'Multi-port laparoscopic precision under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 80, frequency: 0.6, count: 3 } },
   
   // Level 17 - Single Vertical Oscillator
-  { name: 'vertical_single', positions: [[0, 0]], balls: 1, time: 10, hint: 'Track the vertically moving target', surgicalContext: 'Respiratory motion compensation techniques', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 250, frequency: 1.2, count: 1 } },
+  { name: 'vertical_single', positions: [[0, 0]], balls: 1, time: 15, hint: 'Track the vertically moving target', surgicalContext: 'Respiratory motion compensation techniques', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 100, frequency: 0.5, count: 1 } },
   
   // Level 18 - Double Vertical Oscillators
-  { name: 'vertical_double', positions: [[-300, 0], [300, 0]], balls: 2, time: 10, hint: 'Hit both vertically oscillating targets', surgicalContext: 'Synchronized motion tracking for dual-target procedures', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 220, frequency: 1.0, count: 2 } },
+  { name: 'vertical_double', positions: [[-150, 0], [150, 0]], balls: 2, time: 15, hint: 'Hit both vertically oscillating targets', surgicalContext: 'Synchronized motion tracking for dual-target procedures', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 90, frequency: 0.4, count: 2 } },
 
   // Level 19 - Complex Horizontal Wave
-  { name: 'wave_horizontal', positions: [[-400, 0], [0, 0], [400, 0]], balls: 3, time: 10, hint: 'Follow the wave pattern motion', surgicalContext: 'Advanced cardiac surgery motion prediction', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'wave', amplitude: 180, frequency: 1.3, count: 3 } },
+  { name: 'wave_horizontal', positions: [[-200, 0], [0, 0], [200, 0]], balls: 3, time: 15, hint: 'Follow the wave pattern motion', surgicalContext: 'Advanced cardiac surgery motion prediction', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'wave', amplitude: 70, frequency: 0.5, count: 3 } },
   
   // Level 20 - Circular Orbit
-  { name: 'orbit_circular', positions: [[0, 0]], balls: 1, time: 10, hint: 'Intercept the circular orbital target', surgicalContext: 'Rotational instrument tracking mastery', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'circular', amplitude: 200, frequency: 1.0, count: 1 } },
+  { name: 'orbit_circular', positions: [[0, 0]], balls: 1, time: 15, hint: 'Intercept the circular orbital target', surgicalContext: 'Rotational instrument tracking mastery', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'circular', amplitude: 80, frequency: 0.4, count: 1 } },
   
   // Level 21 - Figure-8 Pattern
-  { name: 'figure_eight', positions: [[0, 0]], balls: 1, time: 10, hint: 'Master the figure-8 tracking pattern', surgicalContext: 'Complex suturing pattern under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'figure8', amplitude: 150, frequency: 0.8, count: 1 } },
+  { name: 'figure_eight', positions: [[0, 0]], balls: 1, time: 15, hint: 'Master the figure-8 tracking pattern', surgicalContext: 'Complex suturing pattern under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'figure8', amplitude: 60, frequency: 0.3, count: 1 } },
   
   // Level 22 - Chaotic Multi-Pendulum
-  { name: 'chaos_pendulum', positions: [[-300, -200], [300, 200], [0, 0]], balls: 3, time: 10, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'chaotic', amplitude: 160, frequency: 2.2, count: 3 } },
+  { name: 'chaos_pendulum', positions: [[-150, -100], [150, 100], [0, 0]], balls: 3, time: 15, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'chaotic', amplitude: 50, frequency: 0.8, count: 3 } },
   
   // Level 23 - Master Oscillation
-  { name: 'master_oscillation', positions: [[-400, -300], [400, -300], [-200, 300], [200, 300]], balls: 4, time: 10, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 140, frequency: 1.6, count: 4 } },
+  { name: 'master_oscillation', positions: [[-200, -150], [200, -150], [-100, 150], [100, 150]], balls: 4, time: 20, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 60, frequency: 0.6, count: 4 } },
 
   // ============ PHASE 3: SCALPEL CUTTING (Levels 24-28) ============
   // Level 24 - Vertical Cut
@@ -507,6 +507,7 @@ function SurgicalTrainingPrecision2D() {
   const animationRef = useRef<number | undefined>(undefined);
   const lastFrameTime = useRef<number>(0);
   const gridCanvasRef = useRef<HTMLCanvasElement>(null);
+  const ballsRef = useRef<Ball2D[]>([]);
   
   // UNIFIED Game State - single source of truth
   const [currentLevel, setCurrentLevel] = useState(0);
@@ -613,6 +614,11 @@ function SurgicalTrainingPrecision2D() {
     '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'
   ], []);
 
+  // Keep ballsRef in sync with balls state for timer access
+  useEffect(() => {
+    ballsRef.current = balls;
+  }, [balls]);
+
   // NEW: Oscillation calculation for Phase 2 levels
   const calculateOscillatingPositions = useCallback((currentShape: Shape2DConfig, time: number): {x: number, y: number}[] => {
     if (currentShape.levelType !== 'oscillating' || !currentShape.oscillation) {
@@ -622,60 +628,83 @@ function SurgicalTrainingPrecision2D() {
     const { type, amplitude, frequency, count } = currentShape.oscillation;
     const elapsedTime = (time - oscillationStartTime) / 1000; // Convert to seconds
     
+    // Apply scaling factors to keep oscillations within game area
+    const scaleX = canvasWidth / 800;
+    const scaleY = canvasHeight / 600;
+    const minScale = Math.min(scaleX, scaleY) * 0.15; // Match the same scale used for static positioning
+    
+    // Reduce amplitude based on screen size and add safety margin
+    const scaledAmplitude = amplitude * minScale * 0.3; // 70% reduction for better containment
+    
+    // Slow down frequency for more manageable gameplay (50% reduction)
+    const adjustedFrequency = frequency * 0.5;
+    
     return currentShape.positions.map((basePos, index) => {
-      const [baseX, baseY] = basePos;
+      // Apply the same scaling to base positions as static targets
+      const scaledBaseX = centerX + basePos[0] * minScale;
+      const scaledBaseY = centerY + basePos[1] * minScale;
+      
       let offsetX = 0;
       let offsetY = 0;
       
       switch (type) {
         case 'horizontal': {
-          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + (index * Math.PI / count));
+          offsetX = scaledAmplitude * Math.sin(elapsedTime * adjustedFrequency * Math.PI * 2 + (index * Math.PI / count));
           break;
         }
           
         case 'vertical': {
-          offsetY = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + (index * Math.PI / count));
+          offsetY = scaledAmplitude * Math.sin(elapsedTime * adjustedFrequency * Math.PI * 2 + (index * Math.PI / count));
           break;
         }
           
         case 'circular': {
-          const angle = elapsedTime * frequency * Math.PI * 2;
-          offsetX = amplitude * Math.cos(angle + (index * Math.PI * 2 / count));
-          offsetY = amplitude * Math.sin(angle + (index * Math.PI * 2 / count));
+          const angle = elapsedTime * adjustedFrequency * Math.PI * 2;
+          offsetX = scaledAmplitude * Math.cos(angle + (index * Math.PI * 2 / count));
+          offsetY = scaledAmplitude * Math.sin(angle + (index * Math.PI * 2 / count));
           break;
         }
           
         case 'wave': {
           const wavePhase = index * Math.PI / 2;
-          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + wavePhase);
-          offsetY = amplitude * 0.3 * Math.cos(elapsedTime * frequency * Math.PI * 4 + wavePhase);
+          offsetX = scaledAmplitude * Math.sin(elapsedTime * adjustedFrequency * Math.PI * 2 + wavePhase);
+          offsetY = scaledAmplitude * 0.3 * Math.cos(elapsedTime * adjustedFrequency * Math.PI * 4 + wavePhase);
           break;
         }
           
         case 'figure8': {
-          const t = elapsedTime * frequency * Math.PI;
-          offsetX = amplitude * Math.sin(t);
-          offsetY = amplitude * Math.sin(t) * Math.cos(t);
+          const t = elapsedTime * adjustedFrequency * Math.PI;
+          offsetX = scaledAmplitude * Math.sin(t);
+          offsetY = scaledAmplitude * Math.sin(t) * Math.cos(t);
           break;
         }
           
         case 'chaotic': {
-          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2.3 + index) * Math.cos(elapsedTime * frequency * Math.PI * 1.7);
-          offsetY = amplitude * Math.cos(elapsedTime * frequency * Math.PI * 1.9 + index) * Math.sin(elapsedTime * frequency * Math.PI * 2.1);
+          offsetX = scaledAmplitude * Math.sin(elapsedTime * adjustedFrequency * Math.PI * 2.3 + index) * Math.cos(elapsedTime * adjustedFrequency * Math.PI * 1.7);
+          offsetY = scaledAmplitude * Math.cos(elapsedTime * adjustedFrequency * Math.PI * 1.9 + index) * Math.sin(elapsedTime * adjustedFrequency * Math.PI * 2.1);
           break;
         }
           
         case 'mixed': {
           // Combine horizontal and vertical oscillations with different frequencies
-          offsetX = amplitude * Math.sin(elapsedTime * frequency * Math.PI * 2 + (index * Math.PI / count));
-          offsetY = amplitude * 0.6 * Math.cos(elapsedTime * frequency * Math.PI * 1.5 + (index * Math.PI / count));
+          offsetX = scaledAmplitude * Math.sin(elapsedTime * adjustedFrequency * Math.PI * 2 + (index * Math.PI / count));
+          offsetY = scaledAmplitude * 0.6 * Math.cos(elapsedTime * adjustedFrequency * Math.PI * 1.5 + (index * Math.PI / count));
           break;
         }
       }
       
-      return { x: baseX + offsetX, y: baseY + offsetY };
+      // Calculate final position
+      const finalX = scaledBaseX + offsetX;
+      const finalY = scaledBaseY + offsetY;
+      
+      // Apply boundary constraints to keep targets within game area (with margin for target size)
+      const margin = 50; // Safety margin from edges
+      const constrainedX = Math.max(margin, Math.min(canvasWidth - margin, finalX));
+      const constrainedY = Math.max(margin, Math.min(canvasHeight - margin, finalY));
+      
+      return { x: constrainedX, y: constrainedY };
     });
-  }, [oscillationStartTime]);
+  }, [oscillationStartTime, canvasWidth, canvasHeight, centerX, centerY]);
 
   // NEW: Cutting validation for Phase 3 levels
   const validateCuttingPath = useCallback((currentShape: Shape2DConfig, path: {x: number, y: number}[]): { isValid: boolean, completion: number, tremor: number } => {
@@ -1107,15 +1136,16 @@ function SurgicalTrainingPrecision2D() {
       return () => clearTimeout(timer);
     } else if (timeRemaining === 0 && gameStatus === 'playing') {
       // CRITICAL FIX: Check if all balls are locked in before marking as failed
-      const allLockedIn = balls.length > 0 && balls.every(b => b.isLockedIn);
-      const lockedCount = balls.filter(b => b.isLockedIn).length;
+      const currentBalls = ballsRef.current;
+      const allLockedIn = currentBalls.length > 0 && currentBalls.every(b => b.isLockedIn);
+      const lockedCount = currentBalls.filter(b => b.isLockedIn).length;
       const totalRequired = targetShape.balls;
       
       console.log('⏰ TIME UP - Checking lock-in completion before failing:', {
         allLockedIn,
         lockedCount,
         totalRequired,
-        ballsLength: balls.length
+        ballsLength: currentBalls.length
       });
       
       if (allLockedIn && lockedCount === totalRequired) {
@@ -1128,7 +1158,7 @@ function SurgicalTrainingPrecision2D() {
         playWrongSound();
       }
     }
-  }, [timeRemaining, gameStatus, playTickSound, playWrongSound, balls, targetShape.balls]);
+  }, [timeRemaining, gameStatus, playTickSound, playWrongSound, targetShape.balls]);
 
   // Physics engine effect - separate from rendering
   useEffect(() => {

@@ -1,4 +1,4 @@
-// @ts-nocheck - Temporary disable for React 19/Types 18 mismatch
+import React, { useState, useEffect } from "react";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
