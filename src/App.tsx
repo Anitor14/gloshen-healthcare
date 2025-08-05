@@ -68,6 +68,7 @@ import MedicalDemo from "./pages/MedicalDemo";
 import ThreeDModelBonesPage from "./pages/ThreeDModelBonesPage";
 import SurgicalTrainingPrecision from "./components/games/SurgicalTrainingPrecision";
 import GamesList from "./pages/GamesList";
+import FertilitySimulatorPage from "./pages/FertilitySimulatorPage";
 import Notifications from "./components/Notifications";
 
 // Helper functions
@@ -286,6 +287,7 @@ const AppContent = () => {
                 <Route path="/games-list" element={<GamesList />} />
                 <Route path="/surgical-training" element={<SurgicalTrainingPrecision />} />
                 <Route path="/surgical-training-precision" element={<SurgicalTrainingPrecision />} />
+                <Route path="/games/fertility-simulator" element={<FertilitySimulatorPage />} />
 
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/feedback" element={<GeneralFeedbackForm />} />

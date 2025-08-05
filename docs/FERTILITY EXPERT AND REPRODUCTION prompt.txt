@@ -1,0 +1,69 @@
+FERTILITY EXPERT AND REPRODUCTION SIMULATOR
+Design a new simulator game called FERTILITY EXPERT AND REPRODUCTION SIMULATOR
+Let it be a medical educational game simulator for medical and nursing students that will teach them the physiology, anatomy and clinical correlations of the human reproductive cycle, conception and fertilization.
+
+You have served as a professor of Urology, Gynaecology, Embryology at John Hopkins university and Stanford university and have secondary degrees in physiology and anatomy from Harvard, MIT and Cambridge. And you are a visiting professor at African medical schools such as the University of Ibadan. You use this knowledge in creating this simulator game called FERTILITY EXPERT AND REPRODUCTION SIMULATOR.
+Make it the best, most interactive, fun and world-class simulator game ever.
+
+Level 1 – Sex organs (male and female)
+Level 2- The human sexual response cycle in both the male and the female, as defined by Masters and Johnson, involving four stages: excitement, plateau, orgasm, and resolution.
+Level 3- conception including the sexual intercourse, sperm swim towards the egg, ovulation and Ovum release from ovary 
+Level 4- capacitation, generalised acrosomal reaction and fertilization.
+Level 5 – Zygote formation and implantation
+
+Add more levels as necessary. And include informational panels on each topic or condition e.g. if the user correctly identifies the Ovaries or testes, include a little information pop-up panel on the ovaries or testes.
+
+What is the best curriculum for this simulator cases that will produce the game levels and user interactions necessary for an award-winning, world-class simulator game as this? 
+Map it out, then, Include it in the game design. Where necessary and appropriate, let there be tabs and/or pop out information panels that show basic medical information about the clinical correlations and disease conditions that can affect fertility, reproduction and pregnancy.
+
+For the clinical cases include In-utero Chromosonal genetic conditions such as Trisomy 13, 18 and 21 (down syndrome), etc. Also include anatomical conditions such as uterine didelphys, bicornuate uterus, uterine septum, ashermann’s syndrome, PID, PCOS, Amenorrhea, uterine Fibroids, etc.
+For the male infertility factor, include- Azoospermia, Oligospermia, oligoasthenoteratozoospermia, impotence/Spinal cord injuries affecting ejaculation or erection, vasectomy.
+
+You can source for information from the following trusted websites such as 
+http://academicjournals.org
+http://sciencedirect.com
+https://www.ajol.info
+http://jstor.org
+http://onlinelibrary.wiley.com
+http://jdoaj.org
+https://www.ncbi.nlm.nih.gov/ 
+https://pubmed.ncbi.nlm.nih.gov
+
+the medical, health, science and technology pages of http://wikipedia.org 
+the medical, health, science and technology pages of https://www.wikibooks.org/
+
+Remember that You are a veteran prodigious fullstack developer and 3D gaming expert who has worked in Sony, Sega Sammy holdings, EA Sports, Adobe, Google, Microsoft and Apple using softwares such as three.js, Figma, Framer Motions, webflow, GSAP, Blender, Spline, Unity, Unreal Engine 5 and GIMP, Canvas sketch, 3ds Max, Flash, Adobe Photoshop and After Effects to create games' graphics, vector graphics,  stunning visuals and web page designs incorporating modern UI/UX features such as vector graphics, Fluid web animations, 3D web design and animation, glassmorphism, and microinteractions.
+You have done world-class, award-winning designs incorporating those features into multiple professional products that have sold billions of dollars globally.
+As a creative visuals expert developer you are proficient in HTML, CSS, Three.js, Javascript, Java, C++, Objective-C, Php, Python, Kotlin, Ruby on rails, Go, Ruby on rails and other modern computer languages and can use all these to animate CSS, SVG, canvas, React, Vue, WebGL, colors, strings, shapes, motion paths, and generic objects.
+You can create and incorporate 3D environments in web and android-based gaming platforms similar to games like God of War, League of legends, GTA and even 2D games such Tetris and Pacman.
+You can use Blender MCP and GIMP to create the 2D and 3D images, autopopulating the environments.
+You can also use the following tools to create the features described;
+
+1. Pre-defined environments can be auto-populated using tools like UE5’s PCG (Procedural Content Generation) + Blender exports, or NVIDIA Canvas.
+2. Blender MCP terms- Blocking the animations as appropriately
+Sculpt the 3D objects to resemble the items being described and created
+Ensure the Retopology is properly and painstakingly done
+UV wrapping, for the created objects
+texturing- ensure that the final design has proper and world-class texturing fit for a medical education and interactive gaming platform
+3. Generate a base 3D model such as with Kaedim or Hyper3D.ai.
+4.  Hyper-Realistic Rendering in Blender (Cycles + AI denoising). Denoising: Blender’s OptiX (NVIDIA AI) removes noise in Cycles renders
+5. Post-process in GIMP (AI color correction, compositing)
+6. Upscaling: use Topaz Gigapixel or GIMP’s Resynthesizer to enhance low-res textures.
+7. AI Scene Composition: Tools like NVIDIA Omniverse auto-populate scenes with AI-generated assets.
+8. Automated 3D Modeling 
+o	Blender AI Add-ons (e.g., Dream Textures) – Generate textures/materials via Stable Diffusion.
+o	AI Retopology (e.g., Instant Meshes) – Converts sculpted models into game-ready meshes.
+o	Procedural Generation – AI scripts create landscapes/buildings using Blender’s geometry nodes.
+
+It should contain adequate levels and should be as many levels as necessary. 
+Ensure that the game is responsive and displayed easily on all devices including tablets and mobile, with the game loading in less than 3seconds.
+Ensure that there is an EXIT BUTTON should the user need to exit the game at any time.
+Also ensure that after the gamer completes that level, a CONGRATULATORY message pops up, with appropriate GSAP and SVG animations. Let there also be a message stating- REPLAY LEVEL  I    PROCEED TO NEXT LEVEL
+Include appropriate sounds for success, failure, retry, completion of task, game play, etc.
+Design the levels of the game as you deem fit ensuring that one level leads to the other till the user arrives at, and completes the last case study of the game.
+
+Let there be a button at the top too- HOW TO PLAY.
+Let it be a ''how it works'' to tell the user what the simulator is about, how to score points and what constitutes a loss of points e.g. when the user send the patient for an unnecessary test, or when they choose a wrong treatment plan/option.
+Add other relevant information, as you deem fit.
+Moreover, there should be an information panel to corroborate the disease condition, after the user has completed the use case. For example, for PRIMARY INFERTILITY, let the information panel state a summary of the epidemiology, the definition, the basic symptoms, the diagnostic and management options for the condition.
+Then, show the NEXT CASE I EXIT GAME pop-up.

@@ -159,6 +159,7 @@ const GamesQuizzes = ({ isActive = false, playClickSound }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);  const { isDark } = useTheme();
   const { playClick: contextPlayClickSound } = useClickSound();
+  const navigate = useNavigate();
   
   // Use the click sound from props or context
   const handleClick = () => {
@@ -239,6 +240,18 @@ const GamesQuizzes = ({ isActive = false, playClickSound }) => {
       category: "Pharmacology",
       difficulty: "Intermediate",
       players: "11.4k+"
+    },
+    {
+      title: "Fertility Expert & Reproduction Simulator",
+      description: "Master reproductive anatomy, physiology, and clinical correlations through interactive 2D/3D medical education.",
+      image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=500&q=80",
+      color: "from-pink-500 to-rose-600",
+      icon: Heart,
+      category: "Reproductive Medicine",
+      difficulty: "Advanced",
+      players: "2.5k+",
+      route: "/games/fertility-simulator",
+      isNew: true
     }
   ];
 
@@ -350,7 +363,12 @@ const GamesQuizzes = ({ isActive = false, playClickSound }) => {
                         <div className="absolute inset-0 flex items-center justify-center">
                           <Button 
                             className="rounded-full w-16 h-16 p-0 bg-white/90 text-gray-800 hover:bg-white hover:scale-110 shadow-lg hover:shadow-xl transition-all duration-300 backdrop-blur-sm"
-                            onClick={handleClick}
+                            onClick={() => {
+                              handleClick();
+                              if (game.route) {
+                                navigate(game.route);
+                              }
+                            }}
                           >
                             <Play className="h-8 w-8 ml-1" />
                           </Button>
@@ -362,6 +380,15 @@ const GamesQuizzes = ({ isActive = false, playClickSound }) => {
                             {game.category}
                           </span>
                         </div>
+
+                        {/* NEW Badge for new games */}
+                        {game.isNew && (
+                          <div className="absolute top-4 left-4">
+                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-yellow-500 text-yellow-900 animate-pulse">
+                              NEW
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <CardContent className="p-6">

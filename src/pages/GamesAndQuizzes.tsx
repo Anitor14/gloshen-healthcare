@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -26,11 +25,12 @@ interface Competition { id: string; title: string; description: string; prize: s
 interface RecommendedGame { id: string; title: string; reason: string; difficulty: string; estimatedTime: string; isNew: boolean; }
 interface UserBadge { name: string; description: string; icon: string; earned: boolean; }
 
+
 interface EnhancedGame {
   id: string;
   title: string;
   description: string;
-  icon: any;
+  icon: JSX.Element;
   color: string;
   difficulty: string;
   students: string;
@@ -40,7 +40,7 @@ interface EnhancedGame {
   isNew: boolean;
   featured: boolean;
   tags: string[];
-  path: string; 
+  path: string;
   courseField: string;
   completionRate: number;
   isLive?: boolean;
@@ -690,13 +690,44 @@ const allGamesAndQuizzes: EnhancedGame[] = [
     buyCoursePrice: "$49.99",
     courseTier: "premium",
     path: "/cardiology-quiz"
+  },
+  {
+    id: "fertility-simulator",
+    title: "Fertility Expert & Reproduction Simulator",
+    description: "Master reproductive anatomy, physiology, and clinical correlations through interactive 2D/3D medical education with comprehensive curriculum covering conception, fertilization, and reproductive disorders",
+    icon: Heart,
+    color: "from-pink-500 to-rose-600",
+    difficulty: "Advanced",
+    students: "2.5k",
+    rating: 4.9,
+    estimatedTime: "45-60 min",
+    category: "Reproductive Medicine",
+    isNew: true,
+    featured: true,
+    tags: ["Reproductive Medicine", "Anatomy", "Physiology", "Clinical Cases", "3D Visualization", "Medical Education"],
+    courseField: "Reproductive Medicine",
+    completionRate: 91,
+    isLive: true,
+    hotStreak: 18,
+    timeToComplete: "50m",
+    ratingSystem: { stars: 5, thumbsUp: 234, thumbsDown: 3, doubleThumbsUp: 89 },
+    buyCoursePrice: "$59.99",
+    courseTier: "premium",
+    path: "/games/fertility-simulator",
+    multiplayerEnabled: true,
+    activeRooms: 4,
+    maxPlayersPerRoom: 6,
+    supportedUserTypes: ['PROFESSIONAL', 'STUDENT', 'CLIENT', 'GUEST']
   }
 ];
 
 const leaderboardData: LeaderboardEntry[] = [ { id: "1", name: "Dr. Sarah Chen", avatar: "👩‍⚕️", score: 15420, level: 42, rank: 1, streak: 15 }, { id: "2", name: "Dr. Marcus Johnson", avatar: "👨‍⚕️", score: 14850, level: 38, rank: 2, streak: 12 }, { id: "3", name: "Dr. Aisha Patel", avatar: "👩‍⚕️", score: 14200, level: 35, rank: 3, streak: 8 } ];
 const socialActivities: SocialActivity[] = [ { id: "1", friendName: "Dr. Alex Kumar", avatar: "👨‍⚕️", game: "ClotQuest", action: "achieved high score", timeAgo: "2m ago", score: 2850 }, { id: "2", friendName: "Dr. Maria Santos", avatar: "👩‍⚕️", game: "Diagnosis Detective", action: "completed level 5", timeAgo: "5m ago" } ];
 const competitions: Competition[] = [ { id: "1", title: "Weekly Diagnosis Challenge", description: "Compete in rapid diagnosis scenarios", prize: "🏆 Premium Course Access", participants: 1247, timeLeft: "2d 14h", type: "weekly" } ];
-const recommendedGames: RecommendedGame[] = [ { id: "immunoquest", title: "ImmunoQuest", reason: "Based on your interest in Hematology", difficulty: "Advanced", estimatedTime: "50 min", isNew: true } ];
+const recommendedGames: RecommendedGame[] = [ 
+  { id: "immunoquest", title: "ImmunoQuest", reason: "Based on your interest in Hematology", difficulty: "Advanced", estimatedTime: "50 min", isNew: true },
+  { id: "fertility-simulator", title: "Fertility Expert & Reproduction Simulator", reason: "Advanced medical education game", difficulty: "Advanced", estimatedTime: "50-60 min", isNew: true }
+];
 const userBadges: UserBadge[] = [ { name: "First Steps", description: "Complete your first game", icon: "🎯", earned: true }, { name: "Diagnosis Master", description: "Perfect score in Diagnosis Detective", icon: "🧠", earned: true }, { name: "Speed Demon", description: "Complete a game in under 10 minutes", icon: "⚡", earned: false } ];
 
 const GamesAndQuizzes = () => {
@@ -824,7 +855,7 @@ const GamesAndQuizzes = () => {
 
   const GameCard = ({ game, index, featured = false }: { game: EnhancedGame; index: number; featured?: boolean }) => {
     // Mock multiplayer room data for display
-    const gameRooms: any[] = [];
+    const gameRooms: object[] = [];
     const activePlayersInRooms = gameRooms.reduce((total, room) => total + room.participants.length, 0);
     
     return (
