@@ -219,7 +219,8 @@ const GamesQuizzes = ({ isActive = false, playClickSound }) => {
       icon: Target,
       category: "Hematology",
       difficulty: "Advanced",
-      players: "9.2k+"
+      players: "9.2k+",
+      route: "/games/clotquest"
     },
     {
       title: "DiagnosisDetective",

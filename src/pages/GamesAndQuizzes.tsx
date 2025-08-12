@@ -110,7 +110,7 @@ const allGamesAndQuizzes: EnhancedGame[] = [
     ratingSystem: { stars: 5, thumbsUp: 892, thumbsDown: 14, doubleThumbsUp: 203 },
     buyCoursePrice: "$39.99",
     courseTier: "premium",
-    path: "/clot-quest",
+    path: "/games/clotquest",
     multiplayerEnabled: true,
     activeRooms: 5,
     maxPlayersPerRoom: 6,

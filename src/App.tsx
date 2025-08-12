@@ -69,6 +69,11 @@ import ThreeDModelBonesPage from "./pages/ThreeDModelBonesPage";
 import SurgicalTrainingPrecision from "./components/games/SurgicalTrainingPrecision";
 import GamesList from "./pages/GamesList";
 import FertilitySimulatorPage from "./pages/FertilitySimulatorPage";
+import ClotQuestPage from "./pages/ClotQuestPage";
+import ClotQuestLevel1Page from "./pages/ClotQuestLevel1Page";
+import ClotQuestLevel2Page from "./pages/ClotQuestLevel2Page";
+import ClotQuestLevel3Page from "./pages/ClotQuestLevel3Page";
+import ClotQuestLevel4Page from "./pages/ClotQuestLevel4Page";
 import Notifications from "./components/Notifications";
 
 // Helper functions
@@ -288,6 +293,11 @@ const AppContent = () => {
                 <Route path="/surgical-training" element={<SurgicalTrainingPrecision />} />
                 <Route path="/surgical-training-precision" element={<SurgicalTrainingPrecision />} />
                 <Route path="/games/fertility-simulator" element={<FertilitySimulatorPage />} />
+                    <Route path="/games/clotquest" element={<ClotQuestPage />} />
+                    <Route path="/level1" element={<ClotQuestLevel1Page />} />
+                    <Route path="/level2" element={<ClotQuestLevel2Page />} />
+                    <Route path="/level3" element={<ClotQuestLevel3Page />} />
+                    <Route path="/level4" element={<ClotQuestLevel4Page />} />
 
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/feedback" element={<GeneralFeedbackForm />} />

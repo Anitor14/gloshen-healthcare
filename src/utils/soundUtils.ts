@@ -17,14 +17,12 @@ export class SoundManager {
   }
 
   private initializeSounds() {
-    // Initialize all available sounds
+    // Initialize all available sounds - only use existing files
     const soundFiles = {
       click: '/click.mp3',
       whoosh: '/whoosh.mp3',
       ambient: '/ambient.mp3',
-      pageTurn: '/page-turn.mp3',
-      chime: '/CHIME -169854__gnotesoundz__wind-chime-crunch.mp3',
-      ambientHiphop: '/Ambient Hiphop 189904__cqbcqb__ambient-beat3.mp3'
+      pageTurn: '/page-turn.mp3'
     };
 
     Object.entries(soundFiles).forEach(([key, path]) => {
