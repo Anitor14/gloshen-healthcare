@@ -1,72 +1,72 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from '../contexts/AuthContext';
 import DashboardLayout, { UserType } from "../components/dashboard/DashboardLayout";
-
-// Page Imports
-import Home from "../pages/Home";
-import AboutUs from "../pages/AboutUs";
-import ContactUs from "../pages/ContactUs";
-import DashboardPage from "../pages/ProfessionalDashboard";
-import SignUp from "../pages/SignUpPage";
-import SignInPage from "../pages/SignInPage";
-import EmployerDashboard from "../pages/EmployerDashboard";
-import LocumPracticeSimulator from "../components/LocumPracticeSimulator";
-import TutorDashboard from "../pages/TutorDashboard";
-import StudentDashboard from "../pages/StudentDashboard";
-import ClientDashboard from "../pages/ClientDashboard";
-import AccountSettings from "../pages/AccountSettings";
-import ProfessionalNotifications from "../pages/ProfessionalNotifications";
-import TutorNotifications from "../pages/TutorNotifications";
-import StudentNotifications from "../pages/StudentNotifications";
-import EmployerNotifications from "../pages/EmployerNotifications";
-import ClientNotifications from "../pages/ClientNotifications";
-import KPITrackingPage from "../pages/KPITrackingPage";
-import GlohsenScore from "../pages/GlohsenScore";
-import EmployerCriteriaPage from "../pages/EmployerCriteriaPage";
-import Blog from "../pages/Blog";
-import CourseEnrollment from "../pages/CourseEnrollment";
-import JobBoard from "../pages/JobBoard";
-import CommunityForum from "../pages/CommunityForum";
-import GamesAndQuizzes from "../pages/GamesAndQuizzes";
-import DiagnosisDetective from "../pages/DiagnosisDetective";
-import GeneralFeedbackForm from "../pages/GeneralFeedbackForm";
-import EmployerPayment from "../pages/EmployerPayment";
-import KPIDashboard from "../pages/KPIDashboard";
-import ProfessionalPurse from "../pages/ProfessionalPurse";
-import TutorPurse from "../pages/TutorPurse";
-import ProfileCompletion from "../pages/ProfileCompletion";
-import AdminDashboard from "../pages/AdminDashboard";
-import Sitemap from "../pages/Sitemap";
-import ActivityHistoryPage from "../pages/ActivityHistoryPage";
-import SignedOutPage from "../pages/SignedOutPage";
-import MLMDashboard from "../components/dashboard/MLMDashboard";
-import MLMTreePage from "../pages/MLMTreePage";
-import ProfessionalsHandbook from '../pages/ProfessionalsHandbook';
-import EmployersHandbook from '../pages/EmployersHandbook';
-import TutorsHandbook from './../pages/TutorsHandbook';
-import StudentsHandbook from '../pages/StudentsHandbook';
-import FAQPage from "../pages/FAQ";
-import PrivacyPolicy from "../pages/PrivacyPolicy";
-import TermsOfService from "../pages/TermsOfService";
-import CookieSettings from "../pages/CookieSettings";
-import RefundPolicy from "../pages/RefundPolicy";
-import Testimonials from "../pages/Testimonials";
-import AccessibilityStatement from "../pages/AccessibilityStatement";
-import Support from "../pages/Support";
-import FractureFury from "../pages/FractureFury";
-import MedicalDemo from "../pages/MedicalDemo";
-import ThreeDModelBonesPage from "../pages/ThreeDModelBonesPage";
-import SurgicalTrainingPrecision from "../components/games/SurgicalTrainingPrecision";
-import GamesList from "../pages/GamesList";
-import FertilitySimulatorPage from "../pages/FertilitySimulatorPage";
-import ClotQuestPage from "../pages/ClotQuestPage";
-import ClotQuestLevel1Page from "../pages/ClotQuestLevel1Page";
-import ClotQuestLevel2Page from "../pages/ClotQuestLevel2Page";
-import ClotQuestLevel3Page from "../pages/ClotQuestLevel3Page";
-import ClotQuestLevel4Page from "../pages/ClotQuestLevel4Page";
-import Notifications from "../components/Notifications";
 import FloatingActionButtons from "../components/FloatingActionButtons";
+
+// Page Imports using React.lazy for code-splitting
+const Home = lazy(() => import("../pages/Home"));
+const AboutUs = lazy(() => import("../pages/AboutUs"));
+const ContactUs = lazy(() => import("../pages/ContactUs"));
+const DashboardPage = lazy(() => import("../pages/ProfessionalDashboard"));
+const SignUp = lazy(() => import("../pages/SignUpPage"));
+const SignInPage = lazy(() => import("../pages/SignInPage"));
+const EmployerDashboard = lazy(() => import("../pages/EmployerDashboard"));
+const LocumPracticeSimulator = lazy(() => import("../components/LocumPracticeSimulator"));
+const TutorDashboard = lazy(() => import("../pages/TutorDashboard"));
+const StudentDashboard = lazy(() => import("../pages/StudentDashboard"));
+const ClientDashboard = lazy(() => import("../pages/ClientDashboard"));
+const AccountSettings = lazy(() => import("../pages/AccountSettings"));
+const ProfessionalNotifications = lazy(() => import("../pages/ProfessionalNotifications"));
+const TutorNotifications = lazy(() => import("../pages/TutorNotifications"));
+const StudentNotifications = lazy(() => import("../pages/StudentNotifications"));
+const EmployerNotifications = lazy(() => import("../pages/EmployerNotifications"));
+const ClientNotifications = lazy(() => import("../pages/ClientNotifications"));
+const KPITrackingPage = lazy(() => import("../pages/KPITrackingPage"));
+const GlohsenScore = lazy(() => import("../pages/GlohsenScore"));
+const EmployerCriteriaPage = lazy(() => import("../pages/EmployerCriteriaPage"));
+const Blog = lazy(() => import("../pages/Blog"));
+const CourseEnrollment = lazy(() => import("../pages/CourseEnrollment"));
+const JobBoard = lazy(() => import("../pages/JobBoard"));
+const CommunityForum = lazy(() => import("../pages/CommunityForum"));
+const GamesAndQuizzes = lazy(() => import("../pages/GamesAndQuizzes"));
+const DiagnosisDetective = lazy(() => import("../pages/DiagnosisDetective"));
+const GeneralFeedbackForm = lazy(() => import("../pages/GeneralFeedbackForm"));
+const EmployerPayment = lazy(() => import("../pages/EmployerPayment"));
+const KPIDashboard = lazy(() => import("../pages/KPIDashboard"));
+const ProfessionalPurse = lazy(() => import("../pages/ProfessionalPurse"));
+const TutorPurse = lazy(() => import("../pages/TutorPurse"));
+const ProfileCompletion = lazy(() => import("../pages/ProfileCompletion"));
+const AdminDashboard = lazy(() => import("../pages/AdminDashboard"));
+const Sitemap = lazy(() => import("../pages/Sitemap"));
+const ActivityHistoryPage = lazy(() => import("../pages/ActivityHistoryPage"));
+const SignedOutPage = lazy(() => import("../pages/SignedOutPage"));
+const MLMDashboard = lazy(() => import("../components/dashboard/MLMDashboard"));
+const MLMTreePage = lazy(() => import("../pages/MLMTreePage"));
+const ProfessionalsHandbook = lazy(() => import('../pages/ProfessionalsHandbook'));
+const EmployersHandbook = lazy(() => import('../pages/EmployersHandbook'));
+const TutorsHandbook = lazy(() => import('../pages/TutorsHandbook'));
+const StudentsHandbook = lazy(() => import('../pages/StudentsHandbook'));
+const FAQPage = lazy(() => import("../pages/FAQ"));
+const PrivacyPolicy = lazy(() => import("../pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("../pages/TermsOfService"));
+const CookieSettings = lazy(() => import("../pages/CookieSettings"));
+const RefundPolicy = lazy(() => import("../pages/RefundPolicy"));
+const Testimonials = lazy(() => import("../pages/Testimonials"));
+const AccessibilityStatement = lazy(() => import("../pages/AccessibilityStatement"));
+const Support = lazy(() => import("../pages/Support"));
+const FractureFury = lazy(() => import("../pages/FractureFury"));
+const MedicalDemo = lazy(() => import("../pages/MedicalDemo"));
+const ThreeDModelBonesPage = lazy(() => import("../pages/ThreeDModelBonesPage"));
+const SurgicalTrainingPrecision = lazy(() => import("../components/games/SurgicalTrainingPrecision"));
+const GamesList = lazy(() => import("../pages/GamesList"));
+const FertilitySimulatorPage = lazy(() => import("../pages/FertilitySimulatorPage"));
+const ClotQuestPage = lazy(() => import("../pages/ClotQuestPage"));
+const ClotQuestLevel1Page = lazy(() => import("../pages/ClotQuestLevel1Page"));
+const ClotQuestLevel2Page = lazy(() => import("../pages/ClotQuestLevel2Page"));
+const ClotQuestLevel3Page = lazy(() => import("../pages/ClotQuestLevel3Page"));
+const ClotQuestLevel4Page = lazy(() => import("../pages/ClotQuestLevel4Page"));
+const Notifications = lazy(() => import("../components/Notifications"));
 
 // Helper functions moved from App.tsx
 const isAuthenticated = (): boolean => localStorage.getItem('isAuthenticated') === 'true';
@@ -142,100 +142,102 @@ const PublicContentLayout = () => {
 const RoutesConfig = () => {
   return (
     <Router>
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/about-us" element={<AboutUs />} />
-        <Route path="/contact-us" element={<ContactUs />} />
-        <Route path="/testimonials" element={<Testimonials />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/signin" element={<SignInPage />} />
-        <Route path="/login" element={<SignInPage />} />
-        <Route path="/sitemap" element={<Sitemap />} />
-        <Route path="/signed-out" element={<SignedOutPage />} />
-        <Route path="/profile-completion" element={<ProfileCompletion />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/account-settings" element={<AccountSettings />} />
-        <Route path="/account-settings/:userType" element={<AccountSettings />} />
+      <Suspense fallback={<div className="w-full h-screen flex justify-center items-center"><div>Loading...</div></div>}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/about-us" element={<AboutUs />} />
+          <Route path="/contact-us" element={<ContactUs />} />
+          <Route path="/testimonials" element={<Testimonials />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/signin" element={<SignInPage />} />
+          <Route path="/login" element={<SignInPage />} />
+          <Route path="/sitemap" element={<Sitemap />} />
+          <Route path="/signed-out" element={<SignedOutPage />} />
+          <Route path="/profile-completion" element={<ProfileCompletion />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/account-settings" element={<AccountSettings />} />
+          <Route path="/account-settings/:userType" element={<AccountSettings />} />
 
-        {/* Public With Optional Sidebar */}
-        <Route element={<PublicContentLayout />}>
-          <Route path="/courses" element={<CourseEnrollment />} />
-          <Route path="/job-board" element={<JobBoard />} />
-          <Route path="/community-forum" element={<CommunityForum />} />
-          <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
-          <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
-          <Route path="/employer/criteria" element={<EmployerCriteriaPage />} />
-          <Route path="/employer-criteria" element={<EmployerCriteriaPage />} />
-          <Route path="/fracture-fury" element={<FractureFury />} />
-          <Route path="/medical-demo" element={<MedicalDemo />} />
-          <Route path="/3d-model-bones" element={<ThreeDModelBonesPage />} />
-          <Route path="/3d-bones" element={<ThreeDModelBonesPage />} />
-          <Route path="/bones-3d" element={<ThreeDModelBonesPage />} />
-          <Route path="/medical-visualization" element={<MedicalDemo />} />
-          <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
-          <Route path="/games" element={<GamesAndQuizzes />} />
-          <Route path="/quizzes" element={<GamesAndQuizzes />} />
-          <Route path="/locum-practice-simulator" element={<LocumPracticeSimulator />} />
-          <Route path="/games-list" element={<GamesList />} />
-          <Route path="/surgical-training" element={<SurgicalTrainingPrecision />} />
-          <Route path="/surgical-training-precision" element={<SurgicalTrainingPrecision />} />
-          <Route path="/games/fertility-simulator" element={<FertilitySimulatorPage />} />
-          <Route path="/games/clotquest" element={<ClotQuestPage />} />
-          <Route path="/level1" element={<ClotQuestLevel1Page />} />
-          <Route path="/level2" element={<ClotQuestLevel2Page />} />
-          <Route path="/level3" element={<ClotQuestLevel3Page />} />
-          <Route path="/level4" element={<ClotQuestLevel4Page />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/feedback" element={<GeneralFeedbackForm />} />
-          <Route path="/ProfessionalsHandbook" element={<ProfessionalsHandbook />} />
-          <Route path="/EmployersHandbook" element={<EmployersHandbook />} />
-          <Route path="/TutorsHandbook" element={<TutorsHandbook />} />
-          <Route path="/StudentsHandbook" element={<StudentsHandbook />} />
-          <Route path="/faq" element={<FAQPage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/terms-of-service" element={<TermsOfService />} />
-          <Route path="/cookie-settings" element={<CookieSettings />} />
-          <Route path="/refund-policy" element={<RefundPolicy />} />
-          <Route path="/accessibility" element={<AccessibilityStatement />} />
-          <Route path="/support" element={<Support />} />
-          <Route path="/general-feedback" element={<GeneralFeedbackForm />} />
-        </Route>
+          {/* Public With Optional Sidebar */}
+          <Route element={<PublicContentLayout />}>
+            <Route path="/courses" element={<CourseEnrollment />} />
+            <Route path="/job-board" element={<JobBoard />} />
+            <Route path="/community-forum" element={<CommunityForum />} />
+            <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
+            <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
+            <Route path="/employer/criteria" element={<EmployerCriteriaPage />} />
+            <Route path="/employer-criteria" element={<EmployerCriteriaPage />} />
+            <Route path="/fracture-fury" element={<FractureFury />} />
+            <Route path="/medical-demo" element={<MedicalDemo />} />
+            <Route path="/3d-model-bones" element={<ThreeDModelBonesPage />} />
+            <Route path="/3d-bones" element={<ThreeDModelBonesPage />} />
+            <Route path="/bones-3d" element={<ThreeDModelBonesPage />} />
+            <Route path="/medical-visualization" element={<MedicalDemo />} />
+            <Route path="/medical-quizzes-games" element={<GamesAndQuizzes />} />
+            <Route path="/games" element={<GamesAndQuizzes />} />
+            <Route path="/quizzes" element={<GamesAndQuizzes />} />
+            <Route path="/locum-practice-simulator" element={<LocumPracticeSimulator />} />
+            <Route path="/games-list" element={<GamesList />} />
+            <Route path="/surgical-training" element={<SurgicalTrainingPrecision />} />
+            <Route path="/surgical-training-precision" element={<SurgicalTrainingPrecision />} />
+            <Route path="/games/fertility-simulator" element={<FertilitySimulatorPage />} />
+            <Route path="/games/clotquest" element={<ClotQuestPage />} />
+            <Route path="/level1" element={<ClotQuestLevel1Page />} />
+            <Route path="/level2" element={<ClotQuestLevel2Page />} />
+            <Route path="/level3" element={<ClotQuestLevel3Page />} />
+            <Route path="/level4" element={<ClotQuestLevel4Page />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/feedback" element={<GeneralFeedbackForm />} />
+            <Route path="/ProfessionalsHandbook" element={<ProfessionalsHandbook />} />
+            <Route path="/EmployersHandbook" element={<EmployersHandbook />} />
+            <Route path="/TutorsHandbook" element={<TutorsHandbook />} />
+            <Route path="/StudentsHandbook" element={<StudentsHandbook />} />
+            <Route path="/faq" element={<FAQPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms-of-service" element={<TermsOfService />} />
+            <Route path="/cookie-settings" element={<CookieSettings />} />
+            <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/accessibility" element={<AccessibilityStatement />} />
+            <Route path="/support" element={<Support />} />
+            <Route path="/general-feedback" element={<GeneralFeedbackForm />} />
+          </Route>
 
-        {/* Authenticated Routes */}
-        <Route element={<AuthenticatedLayout />}>
-          <Route path="/dashboard/professional" element={<DashboardPage />} />
-          <Route path="/dashboard/employer" element={<EmployerDashboard />} />
-          <Route path="/dashboard/tutor" element={<TutorDashboard />} />
-          <Route path="/dashboard/student" element={<StudentDashboard />} />
-          <Route path="/dashboard/client" element={<ClientDashboard />} />
-          <Route path="/tutor-notifications" element={<TutorNotifications />} />
-          <Route path="/student-notifications" element={<StudentNotifications />} />
-          <Route path="/employer-notifications" element={<EmployerNotifications />} />
-          <Route path="/client-notifications" element={<ClientNotifications />} />
-          <Route path="/professional-notifications" element={<ProfessionalNotifications />} />
-          <Route path="/dashboard/:userType/notifications" element={<Notifications />} />
-          <Route path="/dashboard/:userType/inbox" element={<Notifications />} />
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/notifications/:userType" element={<Notifications />} />
-          <Route path="/notifications/professional" element={<ProfessionalNotifications />} />
-          <Route path="/notifications/tutor" element={<TutorNotifications />} />
-          <Route path="/notifications/student" element={<StudentNotifications />} />
-          <Route path="/notifications/employer" element={<EmployerNotifications />} />
-          <Route path="/notifications/client" element={<ClientNotifications />} />
-          <Route path="/score" element={<GlohsenScore />} />
-          <Route path="/score/calculate" element={<GlohsenScore />} />
-          <Route path="/score/details" element={<GlohsenScore />} />
-          <Route path="/kpi-tracking" element={<KPITrackingPage />} />
-          <Route path="/kpi-dashboard" element={<KPIDashboard />} />
-          <Route path="/employer/payment" element={<EmployerPayment />} />
-          <Route path="/purse/professional" element={<ProfessionalPurse />} />
-          <Route path="/purse/tutor" element={<TutorPurse />} />
-          <Route path="/activity" element={<ActivityHistoryPage />} />
-          <Route path="/mlm" element={<MLMDashboard userId="temp-user-id" userType="professional" />} />
-          <Route path="/mlm-tree" element={<MLMTreePage />} />
-        </Route>
-      </Routes>
+          {/* Authenticated Routes */}
+          <Route element={<AuthenticatedLayout />}>
+            <Route path="/dashboard/professional" element={<DashboardPage />} />
+            <Route path="/dashboard/employer" element={<EmployerDashboard />} />
+            <Route path="/dashboard/tutor" element={<TutorDashboard />} />
+            <Route path="/dashboard/student" element={<StudentDashboard />} />
+            <Route path="/dashboard/client" element={<ClientDashboard />} />
+            <Route path="/tutor-notifications" element={<TutorNotifications />} />
+            <Route path="/student-notifications" element={<StudentNotifications />} />
+            <Route path="/employer-notifications" element={<EmployerNotifications />} />
+            <Route path="/client-notifications" element={<ClientNotifications />} />
+            <Route path="/professional-notifications" element={<ProfessionalNotifications />} />
+            <Route path="/dashboard/:userType/notifications" element={<Notifications />} />
+            <Route path="/dashboard/:userType/inbox" element={<Notifications />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/notifications/:userType" element={<Notifications />} />
+            <Route path="/notifications/professional" element={<ProfessionalNotifications />} />
+            <Route path="/notifications/tutor" element={<TutorNotifications />} />
+            <Route path="/notifications/student" element={<StudentNotifications />} />
+            <Route path="/notifications/employer" element={<EmployerNotifications />} />
+            <Route path="/notifications/client" element={<ClientNotifications />} />
+            <Route path="/score" element={<GlohsenScore />} />
+            <Route path="/score/calculate" element={<GlohsenScore />} />
+            <Route path="/score/details" element={<GlohsenScore />} />
+            <Route path="/kpi-tracking" element={<KPITrackingPage />} />
+            <Route path="/kpi-dashboard" element={<KPIDashboard />} />
+            <Route path="/employer/payment" element={<EmployerPayment />} />
+            <Route path="/purse/professional" element={<ProfessionalPurse />} />
+            <Route path="/purse/tutor" element={<TutorPurse />} />
+            <Route path="/activity" element={<ActivityHistoryPage />} />
+            <Route path="/mlm" element={<MLMDashboard userId="temp-user-id" userType="professional" />} />
+            <Route path="/mlm-tree" element={<MLMTreePage />} />
+          </Route>
+        </Routes>
+      </Suspense>
       <FloatingActionButtons />
     </Router>
   );
