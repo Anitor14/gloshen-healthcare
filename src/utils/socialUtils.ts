@@ -27,7 +27,7 @@ export interface Message {
   metadata?: {
     gameId?: string;
     achievementId?: string;
-    inviteData?: any;
+    inviteData?: Record<string, unknown>;
   };
 }
 

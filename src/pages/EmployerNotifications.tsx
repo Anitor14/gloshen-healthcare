@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Bell, BellOff, Briefcase, Building, Users, Plus, Trash2, Clock, MessageSquare, Star, BarChart3, TrendingUp, Award, Target } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ErrorBoundary from "@/components/ErrorBoundary";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const NotificationSetting = ({ title, description, defaultChecked = true }) => {
   const [enabled, setEnabled] = useState(defaultChecked);

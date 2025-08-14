@@ -99,12 +99,12 @@ export function checkAchievements(
   const achievements: string[] = [];
   
   // Perfect score achievement
-  if (gameState.currentScore >= gameState.currentLevel?.maxScore!) {
+  if (gameState.currentLevel && gameState.currentScore >= gameState.currentLevel.maxScore) {
     achievements.push('🏆 Perfect Score! Maximum points achieved!');
   }
   
   // Speed achievement
-  if (gameState.timeRemaining >= (gameState.currentLevel?.timeLimit! * 0.75)) {
+  if (gameState.currentLevel && gameState.timeRemaining >= (gameState.currentLevel.timeLimit * 0.75)) {
     achievements.push('⚡ Speed Demon! Completed with time to spare!');
   }
   

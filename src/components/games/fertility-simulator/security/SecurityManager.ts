@@ -52,7 +52,8 @@ export class InputValidator {
       '=': '&#x3D;'
     };
 
-    return String(input).replace(/[&<>"'`=\/]/g, (s) => entityMap[s]);
+    const regex = new RegExp('[&<>"'`=/]', 'g');
+    return String(input).replace(regex, (s) => entityMap[s]);
   }
 
   // Validate email format
