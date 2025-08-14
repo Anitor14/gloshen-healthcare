@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Download, Save, RefreshCw } from "lucide-react";
 import PreHeader from '@/components/PreHeader';
 import Footer from '@/components/Footer';
-import { EmployerSidebar } from '@/components/Employer sidebar';
-import EmployerCriteriaForm from '@/components/EmployerCriteriaForm';
-import EmployerCriteriaWeights from '@/components/EmployerCriteriaWeights';
+import { EmployerSidebar } from '@/components/user-types/employer/sidebar';
+import EmployerCriteriaForm from '@/components/user-types/employer/EmployerCriteriaForm';
+import EmployerCriteriaWeights from '@/components/user-types/employer/EmployerCriteriaWeights';
 
 const EmployerCriteriaPage: React.FC = () => {
   return (

@@ -7,7 +7,7 @@ import HeaderWithParticles from "../components/HeaderWithParticles";
 import Features from "../components/FeaturesOptimized";
 import HowItWorks from "../components/HowItWorksWheel";
 import Feedback from "../components/Feedback";
-import Employers from "../components/Employers";
+import Employers from "../components/user-types/employer/Employers";
 import TutorsAdvisers from "../components/TutorsAdvisers";
 import GamesAndQuizzes from "../components/GamesQuizzes";
 import SuccessStories from "../components/SuccessStories";
