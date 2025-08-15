@@ -2,7 +2,8 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, LogOut } from 'lucide-react';
+import { Slider } from '@/components/ui/slider';
+import { AlertTriangle, LogOut, Volume2, VolumeX } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 
 interface GameHeaderProps {
@@ -13,6 +14,10 @@ interface GameHeaderProps {
   emergencyMode: boolean;
   patientStatus: number;
   onExitGame: () => void;
+  audioEnabled?: boolean;
+  onToggleAudio?: () => void;
+  masterVolume?: number;
+  onVolumeChange?: (volume: number) => void;
 }
 
 const GameHeader: React.FC<GameHeaderProps> = ({
@@ -22,7 +27,11 @@ const GameHeader: React.FC<GameHeaderProps> = ({
   totalFactorsCount,
   emergencyMode,
   patientStatus,
-  onExitGame
+  onExitGame,
+  audioEnabled = true,
+  onToggleAudio,
+  masterVolume = 0.7,
+  onVolumeChange
 }) => {
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -61,6 +70,37 @@ const GameHeader: React.FC<GameHeaderProps> = ({
             {/* Stats Section */}
             <div className="flex items-center space-x-4 lg:space-x-8">
               <ThemeToggle />
+              
+              {/* Audio Controls */}
+              {onToggleAudio && (
+                <div className="flex items-center space-x-2">
+                  <Button
+                    onClick={onToggleAudio}
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:bg-white/10 p-2"
+                  >
+                    {audioEnabled ? (
+                      <Volume2 className="h-4 w-4" />
+                    ) : (
+                      <VolumeX className="h-4 w-4" />
+                    )}
+                  </Button>
+                  {audioEnabled && onVolumeChange && (
+                    <div className="w-20">
+                      <Slider
+                        value={[masterVolume]}
+                        onValueChange={(value) => onVolumeChange(value[0])}
+                        max={1}
+                        min={0}
+                        step={0.1}
+                        className="w-full"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+              
               <div className="text-center transform hover:scale-110 transition-transform">
                 <div className="text-2xl lg:text-3xl font-bold text-yellow-400 animate-pulse">{score}</div>
                 <div className="text-xs lg:text-sm text-gray-300 dark:text-gray-300 light:text-gray-700">Score</div>

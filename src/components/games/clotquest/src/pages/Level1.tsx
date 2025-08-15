@@ -5,10 +5,15 @@ import { Progress } from '../components/ui/progress';
 import { ArrowLeft, Play, RotateCcw, Target, LogOut, Sparkles, ArrowRight, Lightbulb, Lock } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useToast } from '../hooks/use-toast';
+import { Canvas } from '@react-three/fiber';
 import GameCascadeArea from '../components/GameCascadeArea';
 import GameHeader from '../components/GameHeader';
 import MedicalInfoPopup from '../components/MedicalInfoPopup';
 import CompletionCongratulations from '../components/CompletionCongratulations';
+import MolecularViewer from '../components/3d/MolecularViewer';
+import RegulatoryControlPanel from '../components/3d/RegulatoryControlPanel';
+import SpatialAudioManager, { ClotQuestAudioSources, useSpatialAudio } from '../components/audio/SpatialAudioManager';
+import ContextualAudioFeedback, { ClotQuestAudioFeedback, useContextualAudio } from '../components/audio/ContextualAudioFeedback';
 import { level1Factors as initialFactors } from '../data/cascadeFactors';
 import { Factor } from '../types/cascadeTypes';
 import AudioSystem from '../components/AudioSystem';
@@ -40,6 +45,12 @@ const Level1 = () => {
   const [draggedFactor, setDraggedFactor] = useState<Factor | null>(null);
   const [showMedicalInfo, setShowMedicalInfo] = useState(false);
   const [medicalInfoFactor, setMedicalInfoFactor] = useState<Factor | null>(null);
+  const [audioEnabled, setAudioEnabled] = useState(true);
+  const [masterVolume, setMasterVolume] = useState(0.7);
+
+  // Audio hooks
+  const { playSound, stopSound, setSoundPosition } = useSpatialAudio();
+  const { playSuccess, playError, playWarning, playInteraction, playCompletion, playClick, playHover } = useContextualAudio();
 
   // Load completion status from localStorage
   useEffect(() => {
@@ -62,10 +73,8 @@ const Level1 = () => {
   const handleFactorClick = (factor: Factor) => {
     if (!gameStarted || factor.isPlaced) return;
     
-    // Play click sound
-    if ((window as any).gameAudio) {
-      (window as any).gameAudio.playClick();
-    }
+    // Play interaction sound
+    playInteraction({ volume: 0.6 });
     
     // If clicking the same factor, deselect it
     if (selectedFactor?.id === factor.id) {
@@ -79,6 +88,12 @@ const Level1 = () => {
     }
     
     setSelectedFactor(factor);
+    setMedicalInfoFactor(factor);
+    setShowMedicalInfo(true);
+    
+    // Play factor activation sound with spatial positioning
+    playSound('factor-activation');
+    
     toast({
       title: `⚡ ${factor.name} Selected!`,
       description: `${factor.fullName} - Now click on the target position in the cascade!`,
@@ -160,8 +175,12 @@ const Level1 = () => {
     // Check if dropping on correct position
     if (draggedFactor.id === targetFactorId) {
       handleCorrectPlacement(draggedFactor);
+      // Play success sound
+      playSuccess({ volume: 0.8 });
     } else {
       handleIncorrectPlacement(draggedFactor);
+      // Play error sound
+      playError({ volume: 0.7 });
     }
     
     setDraggedFactor(null);
@@ -307,6 +326,39 @@ const Level1 = () => {
     });
   };
 
+  const handleInhibitorChange = (inhibitorId: string, level: number, isActive: boolean) => {
+    // Handle inhibitor changes for regulatory control
+    const inhibitorNames = {
+      'tfpi': 'TFPI (Tissue Factor Pathway Inhibitor)',
+      'antithrombin': 'Antithrombin',
+      'protein_c_s': 'Protein C/S System'
+    };
+
+    const inhibitorName = inhibitorNames[inhibitorId as keyof typeof inhibitorNames] || inhibitorId.toUpperCase();
+    
+    if (isActive) {
+      // Play interaction sound for activation
+      playInteraction({ volume: 0.5 });
+      
+      toast({
+        title: `🛡️ ${inhibitorName} Activated`,
+        description: `Inhibitor level set to ${level}%. Monitoring cascade regulation...`,
+        duration: 3000,
+      });
+    } else {
+      // Play warning sound for deactivation
+      playWarning({ volume: 0.8 });
+      playSound('inhibitor-warning');
+      
+      toast({
+        title: `⚠️ ${inhibitorName} Deactivated`,
+        description: "Regulatory control disabled. Monitor for hypercoagulation!",
+        variant: "destructive",
+        duration: 3000,
+      });
+    }
+  };
+
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -427,6 +479,16 @@ const Level1 = () => {
               emergencyMode={false}
               patientStatus={100}
               onExitGame={() => setShowExitDialog(true)}
+              audioEnabled={audioEnabled}
+              onToggleAudio={() => {
+                setAudioEnabled(!audioEnabled);
+                playClick({ volume: 0.3 });
+              }}
+              masterVolume={masterVolume}
+              onVolumeChange={(volume) => {
+                setMasterVolume(volume);
+                playInteraction({ volume: volume * 0.5 });
+              }}
             />
 
             {/* Start Game / Progress Panel */}
@@ -497,7 +559,7 @@ const Level1 = () => {
           </div>
 
           {/* Main Game Area */}
-          <div className="flex-1">
+          <div className="flex-1 space-y-4">
             <GameCascadeArea
               factors={factors}
               selectedFactor={selectedFactor}
@@ -509,6 +571,46 @@ const Level1 = () => {
               onFactorClick={handleFactorClick}
               showHints={showHints}
             />
+            
+            {/* 3D Molecular Visualization Panel */}
+            {gameStarted && (
+              <MolecularViewer
+                selectedFactor={selectedFactor}
+                factors={factors}
+                onFactorSelect={setSelectedFactor}
+                className="animate-in slide-in-from-bottom-4 duration-500"
+              />
+            )}
+            
+            {/* Regulatory Control System */}
+            <RegulatoryControlPanel
+              factors={factors}
+              onInhibitorChange={handleInhibitorChange}
+              gameStarted={gameStarted}
+              className="animate-in slide-in-from-right-4 duration-700"
+            />
+            
+            {/* Spatial Audio System */}
+            {gameStarted && audioEnabled && (
+              <div className="hidden">
+                <Canvas>
+                  <SpatialAudioManager
+                    audioSources={ClotQuestAudioSources.level1}
+                    masterVolume={masterVolume}
+                    enabled={audioEnabled}
+                    onAudioLoad={(id) => console.log(`Audio loaded: ${id}`)}
+                    onAudioError={(id, error) => console.error(`Audio error for ${id}:`, error)}
+                  />
+                  <ContextualAudioFeedback
+                    config={ClotQuestAudioFeedback.level1}
+                    volume={masterVolume * 0.8}
+                    enabled={audioEnabled}
+                    onAudioLoad={(type) => console.log(`Feedback audio loaded: ${type}`)}
+                    onAudioError={(type, error) => console.error(`Feedback audio error for ${type}:`, error)}
+                  />
+                </Canvas>
+              </div>
+            )}
           </div>
         </div>
       </div>

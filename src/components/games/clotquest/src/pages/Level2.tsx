@@ -42,6 +42,7 @@ import {
   AlertDialogTitle,
 } from "../components/ui/alert-dialog";
 import { level2Patients, getPatientsByDifficulty, getRandomPatient } from '../data/level2Cases';
+import VirtualLaboratory from '../components/3d/VirtualLaboratory';
 
 interface DiagnosticTest {
   id: string;
@@ -1180,7 +1181,16 @@ const Level2 = () => {
             </TabsContent>
 
             <TabsContent value="testing" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <VirtualLaboratory 
+                availableTests={availableTests}
+                selectedTests={selectedTests}
+                onOrderTest={orderTest}
+                sampleCollected={sampleCollected}
+                currency={currency}
+              />
+              
+              {/* Fallback traditional interface for smaller screens */}
+              <div className="lg:hidden grid grid-cols-1 gap-6 mt-6">
                 {['basic', 'specialized', 'genetic', 'microscopy'].map((category) => (
                   <GlassmorphicCard key={category} intensity="medium" color="purple">
                     <CardHeader>
