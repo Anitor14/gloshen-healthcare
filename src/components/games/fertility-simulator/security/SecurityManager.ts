@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import CryptoJS from 'crypto-js';
+import * as CryptoJS from 'crypto-js';
 
 // Security Configuration
 interface SecurityConfig {
