@@ -1,4 +1,5 @@
-import React, { Suspense, useState, useEffect, useRef, useCallback, ComponentType } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import type { ComponentType } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stats, PerspectiveCamera, Stars } from '@react-three/drei';
 import { gsap } from "gsap";
@@ -13,9 +14,9 @@ import { ChevronRight, Play, X, AlertTriangle } from "lucide-react";
 import Features from "../components/FeaturesOptimized";
 import HowItWorks from "../components/HowItWorksWheel";
 import Feedback from "../components/Feedback";
-import Employers from "../components/user-types/employer/Employers";
-import TutorsAdvisers from "../features/tutor/components/TutorsAdvisers";
-import GamesAndQuizzes from "../components/GamesAndQuizzes";
+import Employers from "../components/Employers";
+import TutorsAdvisers from "../components/TutorsAdvisers";
+import GamesAndQuizzes from "../components/GamesQuizzes";
 import SuccessStories from "../components/SuccessStories";
 import JoinCommunity from "../components/JoinCommunity";
 import Footer from "../components/Footer";
@@ -1207,7 +1208,7 @@ const Home: React.FC = () => {
   }
 
   return (
-    <React.Fragment>
+    <>
       <div
         ref={containerRef}
         className="relative h-screen overflow-hidden"
@@ -1331,7 +1332,7 @@ const Home: React.FC = () => {
           </div>
         </div>
       </div>
-    </React.Fragment>
+    </>
   );
 }
 
