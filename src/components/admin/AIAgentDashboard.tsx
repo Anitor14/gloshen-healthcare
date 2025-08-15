@@ -7,8 +7,8 @@ import { Bot, UserCheck, UserX, RefreshCw, TrendingUp, MessageSquare, Star, XCir
 import AIActivityAgentSingleton from '@/services/aiActivityAgent';
 import FeedbackRoutingAgentSingleton from '@/services/feedbackRoutingAgent';
 import RecommendationAgentSingleton from '@/services/recommendationAgent';
-import mlmSystem from '@/services/mlmSystem';
-import mlmAdminService from '@/services/mlmAdminService';
+import mlmSystem from '@/services/mlm/mlmSystem';
+import mlmAdminService from '@/services/mlm/mlmAdminService';
 
 interface Testimonial {
   id: number;
