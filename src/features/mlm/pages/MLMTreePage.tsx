@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import PreHeader from '@/components/PreHeader';
 import { uinSystem, UINUser, MLMTreeNode } from '@/services/uinSystem';
 import { quidSystem } from '@/services/quidSystem';
-import { mlmAgent } from '@/services/mlmAgent';
+import { mlmAgent } from '@/services/mlm/mlmAgent';
 
 interface MLMTreePageProps {
   userUIN?: string;

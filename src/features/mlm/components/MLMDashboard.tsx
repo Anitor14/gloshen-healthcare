@@ -8,7 +8,7 @@ import { Label } from '../ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Users, DollarSign, TrendingUp, Share2, Gift, Award, Copy, Mail } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
-import mlmSystem from '../../services/mlmSystem';
+import mlmSystem from '../../services/mlm/mlmSystem';
 
 interface MLMDashboardProps {
   userId: string;

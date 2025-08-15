@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import ProfessionalNotifications from '../pages/ProfessionalNotifications';
-import TutorNotifications from '../pages/TutorNotifications';
+import TutorNotifications from '../features/tutor/pages/TutorNotifications';
 import StudentNotifications from '../pages/StudentNotifications';
 import EmployerNotifications from '../pages/EmployerNotifications';
 import ClientNotifications from '../pages/ClientNotifications';

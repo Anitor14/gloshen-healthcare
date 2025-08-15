@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import { useTheme } from '@/contexts/ThemeContext';
 import ProfessionalSidebarContent from './ProfessionalSidebarContent';
 import EmployerSidebar from './EmployerSidebar';
-import TutorSidebar from './TutorSidebar';
+import TutorSidebar from '../../features/tutor/components/TutorSidebar';
 import StudentSidebarContent from './StudentSidebarContent';
 import ClientSidebar from './ClientSidebar';
 import StandardDashboardLayout from './StandardDashboardLayout';
