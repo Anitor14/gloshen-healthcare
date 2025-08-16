@@ -368,50 +368,44 @@ Comprehensive admin oversight features:
 
 ## 🗂️ Project Structure
 
+The codebase is organized following a modular, feature-based architecture to improve scalability and maintainability.
+
 ```
 src/
-├── components/           # Reusable UI components
-│   ├── ui/              # Shadcn/UI components
-│   ├── dashboard/       # Dashboard layouts
-│   ├── models/          # 3D medical visualization components
-│   │   ├── FemurModel3D.tsx        # Advanced femur anatomy visualization
-│   │   └── AnatomyViewer.tsx       # General anatomy viewer framework
-│   ├── games/           # Medical gaming components
-│   │   ├── FractureFuryGame.tsx    # Orthopedic fracture game
-│   │   ├── ClotQuestGame.tsx       # Coagulation cascade game
-│   │   └── DiagnosisDetective.tsx  # Diagnostic reasoning game
-│   ├── analytics/       # Analytics and performance monitoring
-│   │   ├── PerformanceMonitor.tsx  # Real-time performance tracking
-│   │   ├── AnalyticsService.tsx    # User interaction analytics
-│   │   └── LearningAnalytics.tsx   # Educational effectiveness tracking
-│   ├── accessibility/   # Accessibility utilities and components
-│   ├── security/        # Security components and validation
-│   └── storybook/       # Storybook stories
-├── pages/               # Route components
-│   ├── Dashboard/       # Role-specific dashboard pages
-│   ├── Games/           # Gaming platform pages
-│   └── Medical3D/       # 3D visualization pages
-├── services/            # AI agents and backend services
-│   ├── ai/              # AI-powered services
-│   │   ├── RecommendationEngine.ts # Personalized recommendations
-│   │   ├── PredictiveAnalytics.ts  # User behavior prediction
-│   │   └── LearningOptimization.ts # Adaptive learning algorithms
-│   ├── performance/     # Performance optimization services
-│   ├── security/        # Security and validation services
-│   └── analytics/       # Data collection and analysis
-├── hooks/               # Custom React hooks
-│   ├── usePerformance.ts   # Performance monitoring hooks
-│   ├── useAnalytics.ts     # Analytics tracking hooks
-│   └── use3DOptimization.ts # 3D rendering optimization hooks
-├── contexts/            # React contexts
-├── utils/               # Utility functions
-│   ├── 3d/              # 3D rendering utilities
-│   ├── performance/     # Performance optimization utilities
-│   └── accessibility/   # Accessibility helper functions
-└── assets/              # Static assets
-    ├── models/          # 3D model files (.gltf, .obj, .stl)
-    ├── textures/        # 3D textures and materials
-    └── audio/           # Game audio and feedback sounds
+├── assets/              # Static assets (images, 3D models, audio)
+├── components/          # Truly reusable, generic components across all features
+│   ├── ui/              # Shadcn/UI components (Button, Card, etc.)
+│   └── user-types/      # Components specific to a user role (e.g., employer/)
+│   └── ...              # Other shared components (Footer, PageTransition, etc.)
+├── config/              # Application-wide configuration
+│   └── RoutesConfig.tsx # Centralized routing, implementing code-splitting
+├── contexts/            # Global React contexts (Auth, Theme, etc.)
+├── features/            # Feature-based modules, each a self-contained unit
+│   ├── mlm/             # Multi-Level Marketing feature
+│   │   ├── components/  # React components specific to MLM (e.g., MLMDashboard)
+│   │   └── pages/       # Page components for MLM (e.g., MLMTreePage)
+│   └── tutor/           # Tutor-specific features
+│       ├── components/  # React components for Tutors
+│       └── pages/       # Page components for Tutors
+├── hooks/               # Custom, reusable React hooks (e.g., useAppSound)
+├── pages/               # Generic pages not tied to a specific feature
+│   ├── Home.tsx         # Main landing page, composed of 10 sections:
+│   │   ├─ HeaderSection
+│   │   ├─ FeaturesOptimised.tsx
+│   │   ├─ HowItWorkWheel.tsx
+│   │   ├─ Feedback.tsx
+│   │   ├─ Employer.tsx
+│   │   ├─ TutorsAdvisers.tsx
+│   │   ├─ GamesQuizzes.tsx
+│   │   ├─ SuccessStories.tsx
+│   │   ├─ JoinCommunity.tsx
+│   │   └─ Footer.tsx
+│   └── ...              # AboutUs, ContactUs, etc.
+├── services/            # Business logic and API communication
+│   ├── mlm/             # Services specific to the MLM feature
+│   └── ...              # Other services (auth, AI agents, etc.)
+├── types/               # TypeScript type definitions
+└── utils/               # Utility functions
 ```
 
 ## � Performance Metrics & Achievements
