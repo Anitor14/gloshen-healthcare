@@ -388,7 +388,19 @@ src/
 │       ├── components/  # React components for Tutors
 │       └── pages/       # Page components for Tutors
 ├── hooks/               # Custom, reusable React hooks (e.g., useAppSound)
-├── pages/               # Generic pages not tied to a specific feature (Home, AboutUs, etc.)
+├── pages/               # Generic pages not tied to a specific feature
+│   ├── Home.tsx         # Main landing page, composed of 10 sections:
+│   │   ├─ HeaderSection
+│   │   ├─ FeaturesOptimised.tsx
+│   │   ├─ HowItWorkWheel.tsx
+│   │   ├─ Feedback.tsx
+│   │   ├─ Employer.tsx
+│   │   ├─ TutorsAdvisers.tsx
+│   │   ├─ GamesQuizzes.tsx
+│   │   ├─ SuccessStories.tsx
+│   │   ├─ JoinCommunity.tsx
+│   │   └─ Footer.tsx
+│   └── ...              # AboutUs, ContactUs, etc.
 ├── services/            # Business logic and API communication
 │   ├── mlm/             # Services specific to the MLM feature
 │   └── ...              # Other services (auth, AI agents, etc.)
