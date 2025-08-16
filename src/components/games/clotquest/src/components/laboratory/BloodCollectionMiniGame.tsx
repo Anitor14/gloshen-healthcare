@@ -234,7 +234,7 @@ const BloodCollectionMiniGame: React.FC<BloodCollectionMiniGameProps> = ({
     return () => document.removeEventListener('mousemove', handleMouseMove);
   }, [handleMouseMove]);
 
-  const handleVeinSelect = (veinId: string) => {
+  const handleVeinSelect = useCallback((veinId: string) => {
     if (gameState !== 'setup') return;
     
     setSelectedVein(veinId);
@@ -244,9 +244,9 @@ const BloodCollectionMiniGame: React.FC<BloodCollectionMiniGameProps> = ({
       const accuracy = selectedVeinData.isOptimal ? 100 : Math.max(20, 100 - (veinTargets.indexOf(selectedVeinData) * 15));
       setStats(prev => ({ ...prev, accuracy }));
     }
-  };
+  }, [gameState, veinTargets]);
 
-  const startCollection = () => {
+  const startCollection = useCallback(() => {
     if (!selectedVein) {
       toast({
         title: "Select a Vein",
@@ -276,9 +276,9 @@ const BloodCollectionMiniGame: React.FC<BloodCollectionMiniGameProps> = ({
         return newProgress;
       });
     }, 200);
-  };
+  }, [selectedVein, toast]);
 
-  const handleGameEnd = (success: boolean) => {
+  const handleGameEnd = useCallback((success: boolean) => {
     setGameState('complete');
     
     if (gameTimerRef.current) clearInterval(gameTimerRef.current);
@@ -304,9 +304,9 @@ const BloodCollectionMiniGame: React.FC<BloodCollectionMiniGameProps> = ({
       description: `Score: ${Math.round(overallScore)}%`,
       variant: finalSuccess ? "default" : "destructive"
     });
-  };
+  }, [stats, timeRemaining, steadinessScore, onComplete, toast]);
 
-  const resetGame = () => {
+  const resetGame = useCallback(() => {
     setGameState('setup');
     setSelectedVein(null);
     setCollectionProgress(0);
@@ -314,9 +314,9 @@ const BloodCollectionMiniGame: React.FC<BloodCollectionMiniGameProps> = ({
     setStats({ accuracy: 0, speed: 0, steadiness: 0, volume: 0 });
     setSteadinessScore(100);
     setMouseMovements(0);
-  };
+  }, []);
 
-  const getTubeColor = () => {
+  const getTubeColor = useCallback(() => {
     switch (tubeType) {
       case 'blue': return '#3b82f6';
       case 'purple': return '#8b5cf6';
@@ -324,7 +324,7 @@ const BloodCollectionMiniGame: React.FC<BloodCollectionMiniGameProps> = ({
       case 'green': return '#22c55e';
       default: return '#6b7280';
     }
-  };
+  }, [tubeType]);
 
   return (
     <div className="space-y-6">

@@ -354,11 +354,11 @@ const CentrifugeMiniGame: React.FC<CentrifugeMiniGameProps> = ({
   const gameTimerRef = useRef<NodeJS.Timeout | null>(null);
   const accelerationTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleSettingsChange = (newSettings: Partial<CentrifugeSettings>) => {
+  const handleSettingsChange = useCallback((newSettings: Partial<CentrifugeSettings>) => {
     setSettings(prev => ({ ...prev, ...newSettings }));
-  };
+  }, []);
 
-  const startCentrifuge = () => {
+  const startCentrifuge = useCallback(() => {
     setGameState('running');
     setTimeRemaining(settings.time * 60);
     setCurrentSpeed(0);
@@ -388,9 +388,9 @@ const CentrifugeMiniGame: React.FC<CentrifugeMiniGameProps> = ({
         return prev - 1;
       });
     }, 1000);
-  };
+  }, [settings.time, settings.acceleration, settings.speed, settings.temperature, sampleTubes.length]);
 
-  const pauseCentrifuge = () => {
+  const pauseCentrifuge = useCallback(() => {
     if (gameState === 'running') {
       setGameState('paused');
       if (gameTimerRef.current) clearInterval(gameTimerRef.current);
@@ -399,9 +399,9 @@ const CentrifugeMiniGame: React.FC<CentrifugeMiniGameProps> = ({
       setGameState('running');
       startCentrifuge();
     }
-  };
+  }, [gameState, startCentrifuge]);
 
-  const stopCentrifuge = () => {
+  const stopCentrifuge = useCallback(() => {
     setGameState('complete');
     if (gameTimerRef.current) clearInterval(gameTimerRef.current);
     if (accelerationTimerRef.current) clearInterval(accelerationTimerRef.current);
@@ -417,9 +417,9 @@ const CentrifugeMiniGame: React.FC<CentrifugeMiniGameProps> = ({
         return newSpeed;
       });
     }, 100);
-  };
+  }, []);
 
-  const completeCentrifugation = () => {
+  const completeCentrifugation = useCallback(() => {
     const results: SeparationResult[] = sampleTubes.map(tube => {
       // Calculate separation quality based on settings
       const speedScore = getSpeedScore(settings.speed);
@@ -462,29 +462,29 @@ const CentrifugeMiniGame: React.FC<CentrifugeMiniGameProps> = ({
       description: `${successCount}/${results.length} samples processed successfully`,
       variant: success ? "default" : "destructive"
     });
-  };
+  }, [sampleTubes, settings.speed, settings.time, settings.temperature, vibrationLevel, difficulty, onComplete, toast]);
 
-  const getSpeedScore = (speed: number): number => {
+  const getSpeedScore = useCallback((speed: number): number => {
     const optimal = difficulty === 'easy' ? [1000, 2000] : 
                    difficulty === 'medium' ? [1500, 3500] : [2000, 6000];
     if (speed >= optimal[0] && speed <= optimal[1]) return 1;
     const distance = Math.min(Math.abs(speed - optimal[0]), Math.abs(speed - optimal[1]));
     return Math.max(0, 1 - distance / 2000);
-  };
+  }, [difficulty]);
 
-  const getTimeScore = (time: number): number => {
+  const getTimeScore = useCallback((time: number): number => {
     if (time >= 3 && time <= 15) return 1;
     if (time < 3) return Math.max(0, time / 3);
     return Math.max(0, 1 - (time - 15) / 15);
-  };
+  }, []);
 
-  const getTempScore = (temp: number): number => {
+  const getTempScore = useCallback((temp: number): number => {
     if (temp >= 4 && temp <= 20) return 1;
     const distance = temp < 4 ? 4 - temp : temp - 20;
     return Math.max(0, 1 - distance / 20);
-  };
+  }, []);
 
-  const resetGame = () => {
+  const resetGame = useCallback(() => {
     setGameState('setup');
     setTimeRemaining(0);
     setSeparationResults([]);
@@ -492,7 +492,7 @@ const CentrifugeMiniGame: React.FC<CentrifugeMiniGameProps> = ({
     setVibrationLevel(0);
     if (gameTimerRef.current) clearInterval(gameTimerRef.current);
     if (accelerationTimerRef.current) clearInterval(accelerationTimerRef.current);
-  };
+  }, []);
 
   return (
     <div className="space-y-6">

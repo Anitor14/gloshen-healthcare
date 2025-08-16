@@ -73,35 +73,35 @@ const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
   { name: 'star', positions: [[0, -1742], [530, -530], [1655, -530], [831, 221], [1020, 1322], [0, 750], [-1020, 1322], [-831, 221], [-1655, -530], [-530, -530]], balls: 10, time: 5, hint: 'Form a 5-pointed star', surgicalContext: 'Complex fracture fixation patterns - ultimate goal!', difficulty: 'expert', phase: 1, levelType: 'static' },
 
   // ============ PHASE 2: OSCILLATING RINGS (Levels 14-23) ============
-  // Level 14 - Single Horizontal Pendulum
-  { name: 'pendulum_single', positions: [[0, 0]], balls: 1, time: 15, hint: 'Hit the swinging target with precision timing', surgicalContext: 'Dynamic tissue targeting during movement', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 120, frequency: 0.8, count: 1 } },
+  // Level 14 - Single Horizontal Pendulum (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'pendulum_single', positions: [[0, 0]], balls: 1, time: 15, hint: 'Hit the swinging target with precision timing', surgicalContext: 'Dynamic tissue targeting during movement', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 180, frequency: 1.2, count: 1 } },
   
-  // Level 15 - Double Horizontal Pendulums
-  { name: 'pendulum_double', positions: [[-200, 0], [200, 0]], balls: 2, time: 15, hint: 'Hit both swinging targets simultaneously', surgicalContext: 'Bilateral surgical procedures under dynamic conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 100, frequency: 0.7, count: 2 } },
+  // Level 15 - Double Horizontal Pendulums (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'pendulum_double', positions: [[-300, 0], [300, 0]], balls: 2, time: 15, hint: 'Hit both swinging targets simultaneously', surgicalContext: 'Bilateral surgical procedures under dynamic conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 150, frequency: 1.05, count: 2 } },
   
-  // Level 16 - Triple Horizontal Pendulums
-  { name: 'pendulum_triple', positions: [[-250, 0], [0, 0], [250, 0]], balls: 3, time: 15, hint: 'Master triple pendulum coordination', surgicalContext: 'Multi-port laparoscopic precision under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 80, frequency: 0.6, count: 3 } },
+  // Level 16 - Triple Horizontal Pendulums (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'pendulum_triple', positions: [[-375, 0], [0, 0], [375, 0]], balls: 3, time: 15, hint: 'Master triple pendulum coordination', surgicalContext: 'Multi-port laparoscopic precision under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'horizontal', amplitude: 120, frequency: 0.9, count: 3 } },
   
-  // Level 17 - Single Vertical Oscillator
-  { name: 'vertical_single', positions: [[0, 0]], balls: 1, time: 15, hint: 'Track the vertically moving target', surgicalContext: 'Respiratory motion compensation techniques', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 100, frequency: 0.5, count: 1 } },
+  // Level 17 - Single Vertical Oscillator (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'vertical_single', positions: [[0, 0]], balls: 1, time: 15, hint: 'Track the vertically moving target', surgicalContext: 'Respiratory motion compensation techniques', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 150, frequency: 0.75, count: 1 } },
   
-  // Level 18 - Double Vertical Oscillators
-  { name: 'vertical_double', positions: [[-150, 0], [150, 0]], balls: 2, time: 15, hint: 'Hit both vertically oscillating targets', surgicalContext: 'Synchronized motion tracking for dual-target procedures', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 90, frequency: 0.4, count: 2 } },
+  // Level 18 - Double Vertical Oscillators (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'vertical_double', positions: [[-225, 0], [225, 0]], balls: 2, time: 15, hint: 'Hit both vertically oscillating targets', surgicalContext: 'Synchronized motion tracking for dual-target procedures', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'vertical', amplitude: 135, frequency: 0.6, count: 2 } },
 
-  // Level 19 - Complex Horizontal Wave
-  { name: 'wave_horizontal', positions: [[-200, 0], [0, 0], [200, 0]], balls: 3, time: 15, hint: 'Follow the wave pattern motion', surgicalContext: 'Advanced cardiac surgery motion prediction', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'wave', amplitude: 70, frequency: 0.5, count: 3 } },
+  // Level 19 - Complex Horizontal Wave (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'wave_horizontal', positions: [[-300, 0], [0, 0], [300, 0]], balls: 3, time: 15, hint: 'Follow the wave pattern motion', surgicalContext: 'Advanced cardiac surgery motion prediction', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'wave', amplitude: 105, frequency: 0.75, count: 3 } },
   
-  // Level 20 - Circular Orbit
-  { name: 'orbit_circular', positions: [[0, 0]], balls: 1, time: 15, hint: 'Intercept the circular orbital target', surgicalContext: 'Rotational instrument tracking mastery', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'circular', amplitude: 80, frequency: 0.4, count: 1 } },
+  // Level 20 - Circular Orbit (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'orbit_circular', positions: [[0, 0]], balls: 1, time: 15, hint: 'Intercept the circular orbital target', surgicalContext: 'Rotational instrument tracking mastery', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'circular', amplitude: 120, frequency: 0.6, count: 1 } },
   
-  // Level 21 - Figure-8 Pattern
-  { name: 'figure_eight', positions: [[0, 0]], balls: 1, time: 15, hint: 'Master the figure-8 tracking pattern', surgicalContext: 'Complex suturing pattern under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'figure8', amplitude: 60, frequency: 0.3, count: 1 } },
+  // Level 21 - Figure-8 Pattern (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'figure_eight', positions: [[0, 0]], balls: 1, time: 15, hint: 'Master the figure-8 tracking pattern', surgicalContext: 'Complex suturing pattern under motion', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'figure8', amplitude: 90, frequency: 0.45, count: 1 } },
   
-  // Level 22 - Chaotic Multi-Pendulum
-  { name: 'chaos_pendulum', positions: [[-150, -100], [150, 100], [0, 0]], balls: 3, time: 15, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'chaotic', amplitude: 50, frequency: 0.8, count: 3 } },
+  // Level 22 - Chaotic Multi-Pendulum (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'chaos_pendulum', positions: [[-225, -150], [225, 150], [0, 0]], balls: 3, time: 15, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'chaotic', amplitude: 75, frequency: 1.2, count: 3 } },
   
-  // Level 23 - Master Oscillation
-  { name: 'master_oscillation', positions: [[-200, -150], [200, -150], [-100, 150], [100, 150]], balls: 4, time: 20, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 60, frequency: 0.6, count: 4 } },
+  // Level 23 - Master Oscillation (ENHANCED: 50% faster oscillation + 50% wider spacing)
+  { name: 'master_oscillation', positions: [[-300, -225], [300, -225], [-150, 225], [150, 225]], balls: 4, time: 20, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 90, frequency: 0.9, count: 4 } }
 
   // ============ PHASE 3: SCALPEL CUTTING (Levels 24-28) ============
   // Level 24 - Vertical Cut
@@ -525,8 +525,23 @@ function SurgicalTrainingPrecision2D() {
   const [sessionId] = useState(() => `2d_session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const [levelScore, setLevelScore] = useState(0);
   const [isGameComplete, setIsGameComplete] = useState(false);
+
+  // Development mode initialization
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isDevMode = urlParams.get('dev') === 'true' || process.env.NODE_ENV === 'development';
+    setDevMode(isDevMode);
+    
+    gameAnalytics.trackEvent('2d_dev_mode_status', {
+      sessionId,
+      devMode: isDevMode,
+      timestamp: new Date().toISOString()
+    });
+  }, [sessionId]);
   const [physicsEnabled, setPhysicsEnabled] = useState(false);
   const [targetShape, setTargetShape] = useState(SURGICAL_2D_LEVELS[0]);
+  const [devMode, setDevMode] = useState(false);
+  const [devLevelSelect, setDevLevelSelect] = useState(false);
   
   // NEW: Phase completion tracking with localStorage persistence
   const [phase1Completed, setPhase1Completed] = useState(() => {
@@ -1089,6 +1104,18 @@ function SurgicalTrainingPrecision2D() {
     const currentShape = SURGICAL_2D_LEVELS[levelToLoad];
     const baseTime = currentShape.time;
     const totalTime = Math.max(baseTime, baseTime + timeBonus);
+    
+    // Track dev mode level loading
+    gameAnalytics.trackEvent('2d_level_loaded', {
+      sessionId,
+      level: levelToLoad,
+      levelName: currentShape.name,
+      difficulty: currentShape.difficulty,
+      levelType: currentShape.levelType,
+      phase: currentShape.phase,
+      timestamp: new Date().toISOString(),
+      devMode
+    });
     
     console.log(`🏁 Loading level ${levelToLoad + 1}: ${currentShape.name}`);
     console.log(`⏰ Time calculation: Base ${baseTime}s + Bonus ${timeBonus}s = Total ${totalTime}s`);
@@ -2363,6 +2390,14 @@ function SurgicalTrainingPrecision2D() {
             >
               🏠 HOME
             </button>
+            {devMode && (
+              <button
+                onClick={() => setDevLevelSelect(!devLevelSelect)}
+                className="bg-purple-600/80 hover:bg-purple-700/80 backdrop-blur-sm text-white px-2 sm:px-4 py-1 sm:py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-purple-400/50 text-xs sm:text-sm"
+              >
+                DEV
+              </button>
+            )}
             <button
               onClick={handleExitGame}
               className="bg-red-600/80 hover:bg-red-700/80 backdrop-blur-sm text-white px-2 sm:px-4 py-1 sm:py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-red-400/50 text-xs sm:text-sm"
@@ -2370,6 +2405,122 @@ function SurgicalTrainingPrecision2D() {
               🚪 EXIT
             </button>
           </div>
+
+          {/* Development Mode Level Selector */}
+          {devMode && devLevelSelect && (
+            <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-20 bg-black/80 backdrop-blur-lg rounded-lg p-4 border border-purple-400/50 max-h-96 overflow-y-auto">
+              <div className="text-white text-sm font-bold mb-2">🎯 Dev Level Selector</div>
+              
+              {/* Phase 1: Static Positioning (Levels 1-11) */}
+              <div className="mb-4">
+                <div className="text-green-400 font-semibold text-xs mb-2">📍 Phase 1: Static Positioning (11 levels)</div>
+                <div className="grid grid-cols-3 gap-1 max-w-md">
+                  {SURGICAL_2D_LEVELS.filter(level => level.phase === 1).map((level, index) => {
+                    const actualIndex = SURGICAL_2D_LEVELS.findIndex(l => l.name === level.name);
+                    return (
+                      <button
+                        key={actualIndex}
+                        onClick={() => {
+                          setCurrentLevel(actualIndex);
+                          loadLevel(actualIndex);
+                          setDevLevelSelect(false);
+                          setScore(0);
+                          setLevelScore(0);
+                          setTimeBonus(0);
+                          setDisplayTimeBonus(0);
+                          setIsGameComplete(false);
+                          setShowLevelComplete(false);
+                          setGameStatus('playing');
+                          setBalls([]);
+                        }}
+                        className={`px-2 py-1 rounded text-xs ${
+                          actualIndex === currentLevel
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-gray-700 text-white hover:bg-gray-600'
+                        }`}
+                      >
+                        {actualIndex + 1}: {level.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Phase 2: Oscillating Rings (Levels 12-22) */}
+              <div className="mb-4">
+                <div className="text-orange-400 font-semibold text-xs mb-2">🔄 Phase 2: Oscillating Rings (11 levels)</div>
+                <div className="grid grid-cols-3 gap-1 max-w-md">
+                  {SURGICAL_2D_LEVELS.filter(level => level.phase === 2).map((level, index) => {
+                    const actualIndex = SURGICAL_2D_LEVELS.findIndex(l => l.name === level.name);
+                    return (
+                      <button
+                        key={actualIndex}
+                        onClick={() => {
+                          setCurrentLevel(actualIndex);
+                          loadLevel(actualIndex);
+                          setDevLevelSelect(false);
+                          setScore(0);
+                          setLevelScore(0);
+                          setTimeBonus(0);
+                          setDisplayTimeBonus(0);
+                          setIsGameComplete(false);
+                          setShowLevelComplete(false);
+                          setGameStatus('playing');
+                          setBalls([]);
+                        }}
+                        className={`px-2 py-1 rounded text-xs ${
+                          actualIndex === currentLevel
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-gray-700 text-white hover:bg-gray-600'
+                        }`}
+                      >
+                        {actualIndex + 1}: {level.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Phase 3: Scalpel Cutting (Levels 23-28) */}
+              <div className="mb-2">
+                <div className="text-red-400 font-semibold text-xs mb-2">✂️ Phase 3: Scalpel Cutting (6 levels)</div>
+                <div className="grid grid-cols-3 gap-1 max-w-md">
+                  {SURGICAL_2D_LEVELS.filter(level => level.phase === 3).map((level, index) => {
+                    const actualIndex = SURGICAL_2D_LEVELS.findIndex(l => l.name === level.name);
+                    return (
+                      <button
+                        key={actualIndex}
+                        onClick={() => {
+                          setCurrentLevel(actualIndex);
+                          loadLevel(actualIndex);
+                          setDevLevelSelect(false);
+                          setScore(0);
+                          setLevelScore(0);
+                          setTimeBonus(0);
+                          setDisplayTimeBonus(0);
+                          setIsGameComplete(false);
+                          setShowLevelComplete(false);
+                          setGameStatus('playing');
+                          setBalls([]);
+                        }}
+                        className={`px-2 py-1 rounded text-xs ${
+                          actualIndex === currentLevel
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-gray-700 text-white hover:bg-gray-600'
+                        }`}
+                      >
+                        {actualIndex + 1}: {level.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              
+              <div className="text-white/70 text-xs mt-2">
+                All 28 levels unlocked in dev mode - Grouped by phase
+              </div>
+            </div>
+          )}
 
           {/* Left Panel - Level Info - Responsive */}
           <div className="absolute top-12 sm:top-20 left-2 sm:left-4 bg-white/10 backdrop-blur-lg rounded-lg p-2 sm:p-4 text-white max-w-[45%] sm:max-w-none">

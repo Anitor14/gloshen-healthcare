@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Text, Box, Sphere, Cylinder } from '@react-three/drei';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,14 +31,14 @@ interface VirtualLaboratoryProps {
 }
 
 // 3D Lab Equipment Components
-const LabAnalyzer = ({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
+const LabAnalyzer = React.memo(({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
   const meshRef = useRef<THREE.Mesh>(null!);
   
-  useFrame((state) => {
+  useFrame(useCallback((state) => {
     if (meshRef.current && isActive) {
       meshRef.current.rotation.y = Math.sin(state.clock.elapsedTime) * 0.1;
     }
-  });
+  }, [isActive]));
 
   return (
     <group position={position} onClick={onClick}>
@@ -59,16 +59,16 @@ const LabAnalyzer = ({ position, onClick, isActive }: { position: [number, numbe
       </Text>
     </group>
   );
-};
+});
 
-const Centrifuge = ({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
+const Centrifuge = React.memo(({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
   const meshRef = useRef<THREE.Mesh>(null!);
   
-  useFrame((state) => {
+  useFrame(useCallback((state) => {
     if (meshRef.current && isActive) {
       meshRef.current.rotation.y = state.clock.elapsedTime * 5;
     }
-  });
+  }, [isActive]));
 
   return (
     <group position={position} onClick={onClick}>
@@ -89,9 +89,9 @@ const Centrifuge = ({ position, onClick, isActive }: { position: [number, number
       </Text>
     </group>
   );
-};
+});
 
-const Microscope3D = ({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
+const Microscope3D = React.memo(({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
   return (
     <group position={position} onClick={onClick}>
       <Cylinder args={[0.3, 0.3, 1.5]} position={[0, 0.75, 0]}>
@@ -114,20 +114,28 @@ const Microscope3D = ({ position, onClick, isActive }: { position: [number, numb
       </Text>
     </group>
   );
-};
+});
 
-const SampleRack = ({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
+const SampleRack = React.memo(({ position, onClick, isActive }: { position: [number, number, number], onClick: () => void, isActive: boolean }) => {
+  const sampleTubes = useMemo(() => 
+    Array.from({ length: 6 }).map((_, i) => ({
+      key: i,
+      position: [-0.6 + (i * 0.24), 0.5, 0] as [number, number, number]
+    })),
+    []
+  );
+
   return (
     <group position={position} onClick={onClick}>
       <Box args={[1.5, 0.3, 1]} position={[0, 0.15, 0]}>
         <meshStandardMaterial color={isActive ? "#ef4444" : "#64748b"} />
       </Box>
       {/* Sample tubes */}
-      {Array.from({ length: 6 }).map((_, i) => (
+      {sampleTubes.map((tube) => (
         <Cylinder
-          key={i}
+          key={tube.key}
           args={[0.05, 0.05, 0.4]}
-          position={[-0.6 + (i * 0.24), 0.5, 0]}
+          position={tube.position}
         >
           <meshStandardMaterial color={isActive ? "#fbbf24" : "#9ca3af"} />
         </Cylinder>
@@ -143,9 +151,9 @@ const SampleRack = ({ position, onClick, isActive }: { position: [number, number
       </Text>
     </group>
   );
-};
+});
 
-const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = ({
+const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = React.memo(({
   availableTests,
   selectedTests,
   onOrderTest,
@@ -155,7 +163,7 @@ const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = ({
   const [activeEquipment, setActiveEquipment] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('basic');
 
-  const getCategoryColor = (category: string) => {
+  const getCategoryColor = useCallback((category: string) => {
     switch (category) {
       case 'basic': return 'bg-green-600';
       case 'specialized': return 'bg-blue-600';
@@ -164,9 +172,9 @@ const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = ({
       case 'imaging': return 'bg-red-600';
       default: return 'bg-gray-600';
     }
-  };
+  }, []);
 
-  const getCategoryIcon = (category: string) => {
+  const getCategoryIcon = useCallback((category: string) => {
     switch (category) {
       case 'basic': return <TestTube className="h-4 w-4" />;
       case 'specialized': return <Beaker className="h-4 w-4" />;
@@ -175,14 +183,22 @@ const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = ({
       case 'imaging': return <Zap className="h-4 w-4" />;
       default: return <TestTube className="h-4 w-4" />;
     }
-  };
+  }, []);
 
-  const handleEquipmentClick = (equipment: string, category: string) => {
+  const handleEquipmentClick = useCallback((equipment: string, category: string) => {
     setActiveEquipment(equipment);
     setSelectedCategory(category);
-  };
+  }, []);
 
-  const filteredTests = availableTests.filter(test => test.category === selectedCategory);
+  const filteredTests = useMemo(() => 
+    availableTests.filter(test => test.category === selectedCategory),
+    [availableTests, selectedCategory]
+  );
+
+  const categories = useMemo(() => 
+    ['basic', 'specialized', 'genetic', 'microscopy', 'imaging'],
+    []
+  );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -256,7 +272,7 @@ const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = ({
           
           {/* Category Selection */}
           <div className="flex flex-wrap gap-2 mb-4">
-            {['basic', 'specialized', 'genetic', 'microscopy', 'imaging'].map((category) => (
+            {categories.map((category) => (
               <Button
                 key={category}
                 size="sm"
@@ -307,9 +323,9 @@ const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = ({
             ))}
           </div>
         </CardContent>
-      </GlassmorphicCard>
+      </GlassmorphicCard></div>
     </div>
   );
-};
+});
 
 export default VirtualLaboratory;

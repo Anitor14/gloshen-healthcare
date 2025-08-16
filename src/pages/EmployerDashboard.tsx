@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, CardContent } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Button } from "../components/ui/button";
@@ -20,38 +20,38 @@ const EmployerDashboard: React.FC = () => {
     }
   }, [location.state]);
 
-  // Chart data for analytics
-  const recruitmentData = [
+  // Chart data for analytics - memoized to prevent unnecessary recalculations
+  const recruitmentData = useMemo(() => [
     { month: 'Jan', posted: 3, applications: 24, hired: 2, cost: 850000 },
     { month: 'Feb', posted: 2, applications: 18, hired: 1, cost: 620000 },
     { month: 'Mar', posted: 4, applications: 32, hired: 3, cost: 1100000 },
     { month: 'Apr', posted: 2, applications: 16, hired: 2, cost: 780000 },
     { month: 'May', posted: 3, applications: 25, hired: 2, cost: 920000 },
-  ];
+  ], []);
 
-  const candidateQualityData = [
+  const candidateQualityData = useMemo(() => [
     { name: 'Excellent Match', value: 35, color: '#10B981' },
     { name: 'Good Match', value: 45, color: '#D4AF37' },
     { name: 'Fair Match', value: 15, color: '#F59E0B' },
     { name: 'Poor Match', value: 5, color: '#EF4444' },
-  ];
+  ], []);
 
-  const departmentHiringData = [
+  const departmentHiringData = useMemo(() => [
     { department: 'Emergency', hired: 8, budget: 3200000 },
     { department: 'Surgery', hired: 4, budget: 2100000 },
     { department: 'Medicine', hired: 6, budget: 2800000 },
     { department: 'Pediatrics', hired: 3, budget: 1500000 },
     { department: 'Radiology', hired: 2, budget: 980000 },
-  ];
+  ], []);
 
-  const financialData = [
+  const financialData = useMemo(() => [
     { quarter: 'Q1', budgeted: 4000000, spent: 2570000, saved: 1430000 },
     { quarter: 'Q2', budgeted: 3500000, spent: 2890000, saved: 610000 },
     { quarter: 'Q3', budgeted: 4200000, spent: 3150000, saved: 1050000 },
     { quarter: 'Q4', budgeted: 3800000, spent: 3840000, saved: -40000 },
-  ];
+  ], []);
 
-  const chartConfig = {
+  const chartConfig = useMemo(() => ({
     applications: { label: "Applications", color: "#EA384C" },
     hired: { label: "Hired", color: "#10B981" },
     cost: { label: "Cost", color: "#D4AF37" },
@@ -59,7 +59,7 @@ const EmployerDashboard: React.FC = () => {
     budget: { label: "Budget", color: "#8B5CF6" },
     spent: { label: "Spent", color: "#EF4444" },
     saved: { label: "Saved", color: "#10B981" },
-  };return (
+  }), []);return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       <PreHeader currentPage="dashboard" />
       

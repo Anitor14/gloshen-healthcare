@@ -244,16 +244,25 @@ export class GameAnalytics {
   }
 
   /**
-   * Calculate player metrics
+   * Calculate player metrics - memoized for performance
    */
+  private _cachedPlayerMetrics?: PlayerMetrics;
+  private _lastMetricsCalculation = 0;
+  
   getPlayerMetrics(): PlayerMetrics {
+    const currentTime = Date.now();
+    // Cache metrics for 1 second to avoid expensive recalculations
+    if (this._cachedPlayerMetrics && (currentTime - this._lastMetricsCalculation) < 1000) {
+      return this._cachedPlayerMetrics;
+    }
+    
     const completedLevels = this._sessionData.events.filter(e => e.type === 'level_complete');
     const totalAttempts = this._sessionData.events.filter(e => e.type === 'level_start').length;
     
     const accuracySum = completedLevels.reduce((sum, event) => sum + (event.data.accuracy || 0), 0);
     const timeSum = completedLevels.reduce((sum, event) => sum + (event.data.time || 0), 0);
 
-    return {
+    this._cachedPlayerMetrics = {
       accuracy: completedLevels.length > 0 ? accuracySum / completedLevels.length : 0,
       averageTime: completedLevels.length > 0 ? timeSum / completedLevels.length : 0,
       completionRate: totalAttempts > 0 ? completedLevels.length / totalAttempts : 0,
@@ -262,6 +271,9 @@ export class GameAnalytics {
       deviceType: this._sessionData.deviceInfo.mobile ? 'mobile' : 'desktop',
       performanceScore: this.calculatePerformanceScore()
     };
+    
+    this._lastMetricsCalculation = currentTime;
+    return this._cachedPlayerMetrics;
   }
 
   private getPreferredDifficulty(): string {
@@ -278,12 +290,30 @@ export class GameAnalytics {
     return Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b, 'basic');
   }
 
+  /**
+   * Calculate performance score - memoized for performance
+   */
+  private _cachedPerformanceScore?: number;
+  private _lastPerformanceCalculation = 0;
+  
   private calculatePerformanceScore(): number {
+    const currentTime = Date.now();
+    // Cache performance score for 1 second to avoid expensive recalculations
+    if (this._cachedPerformanceScore !== undefined && (currentTime - this._lastPerformanceCalculation) < 1000) {
+      return this._cachedPerformanceScore;
+    }
+    
     const performanceEvents = this._sessionData.events.filter(e => e.type === 'performance');
-    if (performanceEvents.length === 0) return 50;
+    if (performanceEvents.length === 0) {
+      this._cachedPerformanceScore = 50;
+      this._lastPerformanceCalculation = currentTime;
+      return 50;
+    }
 
     const avgFps = performanceEvents.reduce((sum, e) => sum + (e.data.fps || 0), 0) / performanceEvents.length;
-    return Math.min(Math.max((avgFps / 60) * 100, 0), 100);
+    this._cachedPerformanceScore = Math.min(Math.max((avgFps / 60) * 100, 0), 100);
+    this._lastPerformanceCalculation = currentTime;
+    return this._cachedPerformanceScore;
   }
 
   /**

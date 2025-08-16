@@ -1,14 +1,14 @@
 
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader } from "../components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { Button } from "../components/ui/button";
-import { Badge } from "../components/ui/badge";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { Card, CardContent, CardHeader } from "../../../components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../components/ui/tabs";
+import { Button } from "../../../components/ui/button";
+import { Badge } from "../../../components/ui/badge";
+import { Input } from "../../../components/ui/input";
+import { Textarea } from "../../../components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
 import { BookOpen, Users, CreditCard, ChartBar, Trophy, FileText, BookMarked, User, MessageSquare, Clock, Star, Edit, Send, Search, Filter, Download, Upload, Calendar, BarChart3, TrendingUp, Award, Mail, Phone, MapPin, Globe, CheckCircle, AlertCircle, XCircle, Eye, Play, Pause, MoreVertical } from "lucide-react";
-import { Progress } from "../components/ui/progress";
+import { Progress } from "../../../components/ui/progress";
 import { Link } from "react-router-dom";
 
 const TutorDashboard: React.FC = () => {

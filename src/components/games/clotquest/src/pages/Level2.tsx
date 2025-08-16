@@ -75,6 +75,21 @@ interface Patient {
   clinicalHistory: string;
 }
 
+// Test relevance mapping for each condition
+const testRelevanceMap: { [key: string]: string[] } = {
+  'von willebrand disease': ['bleeding_time', 'vwf_antigen', 'vwf_activity', 'platelet_count', 'pt', 'aptt'],
+  'hemophilia a': ['aptt', 'factor_viii', 'pt', 'platelet_count', 'bleeding_time'],
+  'hemophilia b': ['aptt', 'factor_ix', 'pt', 'platelet_count', 'bleeding_time'],
+  'warfarin over-anticoagulation': ['pt', 'inr', 'aptt', 'platelet_count'],
+  'thrombotic thrombocytopenic purpura (ttp)': ['platelet_count', 'peripheral_smear', 'd_dimer', 'ldh', 'creatinine'],
+  'hemolytic uremic syndrome (hus)': ['platelet_count', 'peripheral_smear', 'creatinine', 'd_dimer', 'ldh'],
+  'immune thrombocytopenic purpura (itp)': ['platelet_count', 'peripheral_smear', 'bone_marrow', 'pt', 'aptt'],
+  'disseminated intravascular coagulation (dic)': ['pt', 'aptt', 'platelet_count', 'fibrinogen', 'd_dimer', 'peripheral_smear'],
+  'factor v leiden mutation': ['d_dimer', 'duplex_doppler', 'factor_v_leiden', 'protein_c', 'protein_s'],
+  'liver disease coagulopathy': ['pt', 'inr', 'platelet_count', 'fibrinogen', 'aptt'],
+  'platelet function disorder': ['bleeding_time', 'platelet_count', 'pt', 'aptt', 'platelet_aggregometry']
+};
+
 // Enhanced diagnostic tests with missing tests added
 const availableTests: DiagnosticTest[] = [
   // Basic Tests
@@ -741,6 +756,89 @@ const Level2 = () => {
           abnormalFlags: ['Abnormal'],
           followUpSuggestions: ['MDS confirmed', 'Cytogenetics recommended']
         }
+      },
+      'thrombotic thrombocytopenic purpura (ttp)': {
+        'platelet_count': {
+          testId: 'platelet_count',
+          value: '15,000/μL',
+          interpretation: 'Severe thrombocytopenia',
+          abnormalFlags: ['Critical Low'],
+          followUpSuggestions: ['TTP likely', 'Urgent plasmapheresis needed']
+        },
+        'peripheral_smear': {
+          testId: 'peripheral_smear',
+          value: 'Schistocytes, fragmented RBCs, severe thrombocytopenia',
+          interpretation: 'Microangiopathic hemolytic anemia',
+          abnormalFlags: ['Abnormal'],
+          followUpSuggestions: ['TTP confirmed', 'Emergency treatment required']
+        },
+        'd_dimer': {
+          testId: 'd_dimer',
+          value: '2500 ng/mL',
+          interpretation: 'Markedly elevated D-dimer',
+          abnormalFlags: ['Critical High'],
+          followUpSuggestions: ['Microthrombi formation', 'Consumptive process']
+        }
+      },
+      'disseminated intravascular coagulation (dic)': {
+        'platelet_count': {
+          testId: 'platelet_count',
+          value: '45,000/μL',
+          interpretation: 'Severe thrombocytopenia',
+          abnormalFlags: ['Critical Low'],
+          followUpSuggestions: ['Consumptive coagulopathy', 'DIC pattern']
+        },
+        'pt': {
+          testId: 'pt',
+          value: '22.5 seconds',
+          interpretation: 'Prolonged prothrombin time',
+          abnormalFlags: ['High'],
+          followUpSuggestions: ['DIC pattern', 'Monitor INR']
+        },
+        'aptt': {
+          testId: 'aptt',
+          value: '65.2 seconds',
+          interpretation: 'Prolonged aPTT',
+          abnormalFlags: ['High'],
+          followUpSuggestions: ['Consumptive coagulopathy', 'Check factor levels']
+        },
+        'd_dimer': {
+          testId: 'd_dimer',
+          value: '3500 ng/mL',
+          interpretation: 'Markedly elevated D-dimer',
+          abnormalFlags: ['Critical High'],
+          followUpSuggestions: ['Fibrinolysis active', 'DIC confirmed']
+        },
+        'fibrinogen': {
+          testId: 'fibrinogen',
+          value: '85 mg/dL',
+          interpretation: 'Low fibrinogen',
+          abnormalFlags: ['Critical Low'],
+          followUpSuggestions: ['Consumption exceeds production', 'DIC pattern']
+        }
+      },
+      'hemolytic uremic syndrome (hus)': {
+        'platelet_count': {
+          testId: 'platelet_count',
+          value: '25,000/μL',
+          interpretation: 'Severe thrombocytopenia',
+          abnormalFlags: ['Critical Low'],
+          followUpSuggestions: ['HUS likely', 'Renal function monitoring needed']
+        },
+        'peripheral_smear': {
+          testId: 'peripheral_smear',
+          value: 'Schistocytes, fragmented RBCs, thrombocytopenia',
+          interpretation: 'Microangiopathic hemolytic anemia',
+          abnormalFlags: ['Abnormal'],
+          followUpSuggestions: ['HUS pattern', 'Check renal function']
+        },
+        'creatinine': {
+          testId: 'creatinine',
+          value: '3.2 mg/dL',
+          interpretation: 'Acute kidney injury',
+          abnormalFlags: ['Critical High'],
+          followUpSuggestions: ['Renal involvement', 'HUS triad present']
+        }
       }
     };
 
@@ -781,6 +879,27 @@ const Level2 = () => {
       symptoms: level2Patient.symptoms,
       clinicalHistory: level2Patient.clinicalHistory
     };
+  };
+
+  // Filter tests based on patient condition relevance
+  const getRelevantTests = (patient: Patient | null): DiagnosticTest[] => {
+    if (!patient) return availableTests;
+    
+    const level2Patient = level2Patients.find(p => p.id === patient.id);
+    if (!level2Patient) return availableTests;
+    
+    const condition = level2Patient.correctDiagnosis.toLowerCase();
+    const relevantTestIds = testRelevanceMap[condition];
+    
+    if (!relevantTestIds) return availableTests;
+    
+    // Return tests that are relevant to the condition, plus some basic tests for realism
+    const relevantTests = availableTests.filter(test => 
+      relevantTestIds.includes(test.id) || 
+      ['pt', 'aptt', 'platelet_count'].includes(test.id) // Always include basic coag tests
+    );
+    
+    return relevantTests;
   };
 
   const startGame = () => {
@@ -1097,10 +1216,7 @@ const Level2 = () => {
                 <Beaker className="h-4 w-4 mr-2" />
                 Testing
               </TabsTrigger>
-              <TabsTrigger value="imaging" className="data-[state=active]:bg-white/20">
-                <Zap className="h-4 w-4 mr-2" />
-                Imaging
-              </TabsTrigger>
+
               <TabsTrigger value="results" className="data-[state=active]:bg-white/20">
                 <FlaskConical className="h-4 w-4 mr-2" />
                 Results
@@ -1182,7 +1298,7 @@ const Level2 = () => {
 
             <TabsContent value="testing" className="space-y-6">
               <VirtualLaboratory 
-                availableTests={availableTests}
+                availableTests={getRelevantTests(currentPatient)}
                 selectedTests={selectedTests}
                 onOrderTest={orderTest}
                 sampleCollected={sampleCollected}
@@ -1191,7 +1307,7 @@ const Level2 = () => {
               
               {/* Fallback traditional interface for smaller screens */}
               <div className="lg:hidden grid grid-cols-1 gap-6 mt-6">
-                {['basic', 'specialized', 'genetic', 'microscopy'].map((category) => (
+                {['basic', 'specialized', 'genetic', 'microscopy', 'imaging'].map((category) => (
                   <GlassmorphicCard key={category} intensity="medium" color="purple">
                     <CardHeader>
                       <CardTitle className="text-white capitalize flex items-center">
@@ -1200,7 +1316,7 @@ const Level2 = () => {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                      {availableTests.filter(test => test.category === category).map((test) => (
+                      {getRelevantTests(currentPatient).filter(test => test.category === category).map((test) => (
                         <div key={test.id} className="bg-white/5 p-4 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-200">
                           <div className="flex items-center justify-between mb-2">
                             <h4 className="text-white font-bold text-sm">{test.name}</h4>
@@ -1235,47 +1351,7 @@ const Level2 = () => {
               </div>
             </TabsContent>
 
-            <TabsContent value="imaging" className="space-y-6">
-              <GlassmorphicCard intensity="medium" color="red">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Zap className="h-6 w-6 mr-2 text-red-400" />
-                    Imaging Studies
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {availableTests.filter(test => test.category === 'imaging').map((test) => (
-                    <div key={test.id} className="bg-white/5 p-4 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-200">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-white font-bold text-sm">{test.name}</h4>
-                        <div className="flex items-center space-x-2">
-                          <Badge className="text-xs bg-red-600">
-                            {test.cost} QUID
-                          </Badge>
-                          <Badge variant="outline" className="text-white border-white/30 text-xs">
-                            {test.timeToComplete}min
-                          </Badge>
-                        </div>
-                      </div>
-                      <p className="text-white/70 text-xs mb-2">{test.description}</p>
-                      <div className="flex items-center justify-between">
-                        <div className="text-xs text-white/60">
-                          Sens: {test.sensitivity}% | Spec: {test.specificity}%
-                        </div>
-                        <Button
-                          size="sm"
-                          onClick={() => orderTest(test)}
-                          disabled={selectedTests.some(t => t.id === test.id)}
-                          className="bg-red-600 hover:bg-red-700 text-white text-xs"
-                        >
-                          {selectedTests.some(t => t.id === test.id) ? 'Ordered' : 'Order Study'}
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </GlassmorphicCard>
-            </TabsContent>
+
 
             <TabsContent value="results" className="space-y-6">
               <GlassmorphicCard intensity="medium" color="blue">
@@ -1460,7 +1536,13 @@ const Level2 = () => {
                   {caseNumber < totalCases ? 'NEXT CASE' : 'COMPLETE LEVEL'}
                 </AlertDialogAction>
                 <AlertDialogAction 
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/games-quizzes')}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  HOME
+                </AlertDialogAction>
+                <AlertDialogAction 
+                  onClick={() => navigate('/clotquest')}
                   className="bg-gray-600 hover:bg-gray-700"
                 >
                   EXIT GAME
@@ -1475,7 +1557,13 @@ const Level2 = () => {
                   TRY AGAIN
                 </AlertDialogAction>
                 <AlertDialogAction 
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/games-quizzes')}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  HOME
+                </AlertDialogAction>
+                <AlertDialogAction 
+                  onClick={() => navigate('/clotquest')}
                   className="bg-red-600 hover:bg-red-700"
                 >
                   EXIT GAME
@@ -1502,7 +1590,14 @@ const Level2 = () => {
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction 
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/games-quizzes')}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              HOME
+            </AlertDialogAction>
+            <AlertDialogAction 
+              onClick={() => navigate('/clotquest')}
               className="bg-red-600 hover:bg-red-700"
             >
               <LogOut className="h-4 w-4 mr-2" />
@@ -1534,10 +1629,16 @@ const Level2 = () => {
               Play Again
             </AlertDialogAction>
             <AlertDialogAction 
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/games-quizzes')}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              HOME
+            </AlertDialogAction>
+            <AlertDialogAction 
+              onClick={() => navigate('/clotquest')}
               className="bg-green-600 hover:bg-green-700"
             >
-              Exit to Home
+              Exit to Menu
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

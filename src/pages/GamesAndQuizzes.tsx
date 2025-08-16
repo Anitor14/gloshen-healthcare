@@ -1,4 +1,4 @@
-import React, { useState, useEffect, ReactNode } from "react";
+import React, { useState, useEffect, ReactNode, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -744,35 +744,49 @@ const GamesAndQuizzes = () => {
   const { isDark } = useTheme();
 
   // Add multiplayer properties to games that don't have them
-  const enhancedGamesAndQuizzes = allGamesAndQuizzes.map(game => ({
-    ...game,
-    multiplayerEnabled: game.multiplayerEnabled ?? true,
-    activeRooms: game.activeRooms ?? Math.floor(Math.random() * 10) + 1,
-    maxPlayersPerRoom: game.maxPlayersPerRoom ?? (game.difficulty === 'Expert' ? 4 : game.difficulty === 'Advanced' ? 6 : 8),
-    supportedUserTypes: game.supportedUserTypes ?? ['PROFESSIONAL', 'STUDENT', 'CLIENT', 'GUEST']
-  }));
+  const enhancedGamesAndQuizzes = useMemo(() => 
+    allGamesAndQuizzes.map(game => ({
+      ...game,
+      multiplayerEnabled: game.multiplayerEnabled ?? true,
+      activeRooms: game.activeRooms ?? Math.floor(Math.random() * 10) + 1,
+      maxPlayersPerRoom: game.maxPlayersPerRoom ?? (game.difficulty === 'Expert' ? 4 : game.difficulty === 'Advanced' ? 6 : 8),
+      supportedUserTypes: game.supportedUserTypes ?? ['PROFESSIONAL', 'STUDENT', 'CLIENT', 'GUEST']
+    })),
+    [allGamesAndQuizzes]
+  );
 
   // Mock multiplayer statistics for display
-  const totalActiveRooms = enhancedGamesAndQuizzes.reduce((total, game) => total + (game.activeRooms || 0), 0);
-  const totalOnlinePlayers = Math.floor(totalActiveRooms * 2.5); // Approximate players per room
+  const { totalActiveRooms, totalOnlinePlayers } = useMemo(() => {
+    const rooms = enhancedGamesAndQuizzes.reduce((total, game) => total + (game.activeRooms || 0), 0);
+    return {
+      totalActiveRooms: rooms,
+      totalOnlinePlayers: Math.floor(rooms * 2.5) // Approximate players per room
+    };
+  }, [enhancedGamesAndQuizzes]);
 
   const lightTheme: Theme = { isDarkMode: false, colors: { primary: "from-red-400 via-amber-500 to-red-600", secondary: "from-yellow-300 to-amber-400", accent: "from-orange-400 to-red-500", background: "from-amber-50 via-yellow-50 to-orange-50", surface: "from-white/80 to-yellow-50/80", text: "text-gray-900", textSecondary: "text-gray-700", border: "border-amber-200/50" } };
   const darkTheme: Theme = { isDarkMode: true, colors: { primary: "from-red-500 via-yellow-400 to-red-600", secondary: "from-red-900/30 to-yellow-900/30", accent: "from-yellow-400/50 to-red-500/50", background: "from-black via-red-950 to-black", surface: "from-red-900/30 via-black/50 to-yellow-900/30", text: "text-white", textSecondary: "text-gray-300", border: "border-red-500/30" } };
   const currentTheme = isDark ? darkTheme : lightTheme;
 
-  const categories = ['All', ...Array.from(new Set(enhancedGamesAndQuizzes.map(game => game.courseField)))];
+  const categories = useMemo(() => 
+    ['All', ...Array.from(new Set(enhancedGamesAndQuizzes.map(game => game.courseField)))],
+    [enhancedGamesAndQuizzes]
+  );
   
-  const filteredGames = enhancedGamesAndQuizzes.filter(game => {
-    const categoryMatch = selectedCategory === 'All' || game.courseField === selectedCategory;
-    const searchMatch = searchQuery === '' || 
-      game.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      game.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      game.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      game.courseField.toLowerCase().includes(searchQuery.toLowerCase());
-    return categoryMatch && searchMatch;
-  });
+  const filteredGames = useMemo(() => 
+    enhancedGamesAndQuizzes.filter(game => {
+      const categoryMatch = selectedCategory === 'All' || game.courseField === selectedCategory;
+      const searchMatch = searchQuery === '' || 
+        game.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        game.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        game.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        game.courseField.toLowerCase().includes(searchQuery.toLowerCase());
+      return categoryMatch && searchMatch;
+    }),
+    [enhancedGamesAndQuizzes, selectedCategory, searchQuery]
+  );
 
-  const handleCardClick = (gameId: string) => {
+  const handleCardClick = useCallback((gameId: string) => {
     if (isSoundEnabled) {
       playClickSound();
       stopAmbient();
@@ -797,21 +811,21 @@ const GamesAndQuizzes = () => {
       console.error(`Game with id: ${gameId} not found or has no path.`);
       toast.error(`Could not find game: ${gameId}.`);
     }
-  };
+  }, [isSoundEnabled, enhancedGamesAndQuizzes, navigate, setIsAmbientPlaying]);
 
-  const handleBuyCourseClick = (e: React.MouseEvent, gameId: string) => {
+  const handleBuyCourseClick = useCallback((e: React.MouseEvent, gameId: string) => {
     e.stopPropagation();
     if (isSoundEnabled) playWhoosh();
     navigate('/courses');
-  };
+  }, [isSoundEnabled, navigate]);
 
-  const handleRatingClick = (gameId: string, ratingType: 'star' | 'thumbsUp' | 'thumbsDown') => {
+  const handleRatingClick = useCallback((gameId: string, ratingType: 'star' | 'thumbsUp' | 'thumbsDown') => {
     if (isSoundEnabled) playClickSound();
     console.log(`Rating ${gameId} with ${ratingType}`);
     toast.success(`Rating submitted for ${gameId}!`);
-  };
+  }, [isSoundEnabled]);
 
-  const handleJoinMultiplayerRoom = (gameId: string) => {
+  const handleJoinMultiplayerRoom = useCallback((gameId: string) => {
     if (isSoundEnabled) playClickSound();
     const game = enhancedGamesAndQuizzes.find(g => g.id === gameId);
     if (game) {
@@ -828,7 +842,7 @@ const GamesAndQuizzes = () => {
         }
       });
     }
-  };
+  }, [isSoundEnabled, enhancedGamesAndQuizzes, navigate]);
 
   // Load multiplayer room data
   useEffect(() => {

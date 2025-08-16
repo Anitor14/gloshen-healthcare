@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -65,7 +65,7 @@ const Level3 = () => {
     }
   }, [gameStarted, currentCase, gameState.isComplete]);
 
-  const startGame = () => {
+  const startGame = useCallback(() => {
     setGameStarted(true);
     setGameState(prev => ({
       ...prev,
@@ -81,9 +81,9 @@ const Level3 = () => {
       title: "🩺 Pathology Case Started!",
       description: `Analyze the clinical presentation of: ${currentCase.title}`,
     });
-  };
+  }, [currentCase, toast]);
 
-  const resetLevel = () => {
+  const resetLevel = useCallback(() => {
     setGameState({
       currentCase: currentCase,
       hypotheses: [],
@@ -95,9 +95,9 @@ const Level3 = () => {
     });
     setGameStarted(true);
     setShowCompletionDialog(false);
-  };
+  }, [currentCase]);
 
-  const nextCase = () => {
+  const nextCase = useCallback(() => {
     if (currentCaseIndex < clinicalCases.length - 1) {
       setCurrentCaseIndex(prev => prev + 1);
       setGameStarted(false);
@@ -112,9 +112,9 @@ const Level3 = () => {
         feedback: []
       });
     }
-  };
+  }, [currentCaseIndex]);
 
-  const handleAddHypothesis = (hypothesis: Omit<DiagnosticHypothesis, 'id'>) => {
+  const handleAddHypothesis = useCallback((hypothesis: Omit<DiagnosticHypothesis, 'id'>) => {
     const newHypothesis: DiagnosticHypothesis = {
       ...hypothesis,
       id: `hyp-${Date.now()}`
@@ -127,7 +127,7 @@ const Level3 = () => {
 
     // Auto-populate evidence based on lab results and clinical findings
     setTimeout(() => updateHypothesisEvidence(newHypothesis.id, hypothesis.diagnosis), 100);
-  };
+  }, []);
 
   const updateHypothesisEvidence = (hypothesisId: string, diagnosis: string) => {
     if (!currentCase) return;
@@ -554,23 +554,23 @@ const Level3 = () => {
     ];
   };
 
-  const handleUpdateHypothesis = (id: string, updates: Partial<DiagnosticHypothesis>) => {
+  const handleUpdateHypothesis = useCallback((id: string, updates: Partial<DiagnosticHypothesis>) => {
     setGameState(prev => ({
       ...prev,
       hypotheses: prev.hypotheses.map(hyp =>
         hyp.id === id ? { ...hyp, ...updates } : hyp
       )
     }));
-  };
+  }, []);
 
-  const handleRemoveHypothesis = (id: string) => {
+  const handleRemoveHypothesis = useCallback((id: string) => {
     setGameState(prev => ({
       ...prev,
       hypotheses: prev.hypotheses.filter(hyp => hyp.id !== id)
     }));
-  };
+  }, []);
 
-  const handleConsultSpecialist = () => {
+  const handleConsultSpecialist = useCallback(() => {
     if (consultationsRemaining > 0 && currentCase) {
       setGameState(prev => ({
         ...prev,
@@ -584,7 +584,7 @@ const Level3 = () => {
         description: insight,
       });
     }
-  };
+  }, [consultationsRemaining, currentCase, toast]);
 
   const getSpecialistInsight = (case_: ClinicalCase): string => {
     if (case_.correctDiagnosis.includes('Hemophilia')) {
@@ -599,7 +599,7 @@ const Level3 = () => {
     return "Consider the pattern of lab abnormalities and clinical presentation systematically.";
   };
 
-  const handleSearchLiterature = async (query: string) => {
+  const handleSearchLiterature = useCallback(async (query: string) => {
     if (!query.trim()) return;
 
     toast({
@@ -618,7 +618,7 @@ const Level3 = () => {
         relevance: "High"
       }
     ]);
-  };
+  }, [toast]);
 
   const searchMedicalLiterature = async (query: string) => {
     // Format search query for medical literature
@@ -639,13 +639,13 @@ const Level3 = () => {
     ];
   };
 
-  const handleLabResultClick = (result: LabResult) => {
+  const handleLabResultClick = useCallback((result: LabResult) => {
     const interpretation = getLabInterpretation(result);
     toast({
       title: `💡 ${result.name} Interpretation`,
       description: interpretation,
     });
-  };
+  }, [toast]);
 
   const getLabInterpretation = (result: LabResult): string => {
     switch (result.name) {

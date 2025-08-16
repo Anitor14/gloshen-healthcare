@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { 
@@ -702,7 +702,7 @@ const Level4 = () => {
     }
   };
 
-  const orderTest = (test: DiagnosticTest) => {
+  const orderTest = useCallback((test: DiagnosticTest) => {
     if (gameSession.remainingBudget < test.cost) {
       toast({
         title: "Insufficient Funds! 💰",
@@ -762,7 +762,7 @@ const Level4 = () => {
         }
       }
     }, test.timeToResult * 10);
-  };
+  }, [gameSession.remainingBudget, selectedTests, currentPatient, toast]);
 
   const generateTestResults = (test: DiagnosticTest, patient: Patient | null) => {
     if (!patient) return null;
@@ -793,7 +793,7 @@ const Level4 = () => {
     return resultsByPatient[patient.id]?.[test.id] || 'Normal';
   };
 
-  const selectDiagnosis = (diagnosis: Diagnosis) => {
+  const selectDiagnosis = useCallback((diagnosis: Diagnosis) => {
     if (!currentPatient) return;
     
     setSelectedDiagnosis(diagnosis);
@@ -809,9 +809,9 @@ const Level4 = () => {
       description: `${diagnosis.name} selected. ${isCorrect ? '+200 points' : '-100 points'}`,
       variant: isCorrect ? "default" : "destructive"
     });
-  };
+  }, [currentPatient, toast]);
 
-  const selectTreatment = (treatment: Treatment) => {
+  const selectTreatment = useCallback((treatment: Treatment) => {
     if (!currentPatient) return;
 
     if (gameSession.remainingBudget < treatment.cost) {
@@ -865,7 +865,7 @@ const Level4 = () => {
         }, 2000);
       }, 1000);
     }
-  };
+  }, [currentPatient, gameSession.remainingBudget, selectedTreatments, toast, autoProgressToNextCase]);
 
   const autoProgressToNextCase = () => {
     const nextIndex = gameSession.currentPatientIndex + 1;

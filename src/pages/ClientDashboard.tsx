@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Card, CardContent } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Button } from "../components/ui/button";
@@ -11,36 +11,36 @@ import { Link } from "react-router-dom";
 const ClientDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Chart data for analytics
-  const gamePerformanceData = [
+  // Chart data for analytics - memoized for performance
+  const gamePerformanceData = useMemo(() => [
     { name: 'Medical Quiz', scores: [85, 78, 92, 88, 95], avgScore: 87.6 },
     { name: 'Anatomy Challenge', scores: [72, 85, 79, 91, 86], avgScore: 82.6 },
     { name: 'Drug Knowledge', scores: [68, 74, 82, 77, 85], avgScore: 77.2 },
     { name: 'Clinical Scenarios', scores: [90, 88, 94, 86, 92], avgScore: 90.0 },
-  ];
+  ], []);
 
-  const monthlyActivityData = [
+  const monthlyActivityData = useMemo(() => [
     { month: 'Jan', games: 5, discussions: 8, feedback: 3 },
     { month: 'Feb', games: 8, discussions: 12, feedback: 5 },
     { month: 'Mar', games: 6, discussions: 15, feedback: 4 },
     { month: 'Apr', games: 12, discussions: 18, feedback: 7 },
     { month: 'May', games: 14, discussions: 22, feedback: 6 },
-  ];
+  ], []);
 
-  const feedbackRatingsData = [
+  const feedbackRatingsData = useMemo(() => [
     { rating: '5 Stars', count: 8, color: '#10B981' },
     { rating: '4 Stars', count: 4, color: '#3B82F6' },
     { rating: '3 Stars', count: 2, color: '#F59E0B' },
     { rating: '2 Stars', count: 0, color: '#EF4444' },
     { rating: '1 Star', count: 0, color: '#6B7280' },
-  ];
+  ], []);
 
-  const chartConfig = {
+  const chartConfig = useMemo(() => ({
     games: { label: "Games", color: "#D4AF37" },
     discussions: { label: "Discussions", color: "#3B82F6" },
     feedback: { label: "Feedback", color: "#10B981" },
     score: { label: "Score", color: "#8B5CF6" },
-  };
+  }), []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">

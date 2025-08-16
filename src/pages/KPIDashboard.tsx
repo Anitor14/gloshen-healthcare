@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import PreHeader from '../components/PreHeader';
 import Footer from '../components/Footer';
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -23,12 +23,12 @@ const KPIDashboardPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // KPI Entry History Data
-  const historyData = [
+  // KPI Entry History Data - memoized for performance
+  const historyData = useMemo(() => [
     { date: "Jul 18, 2025", facility: "Lagos General Hospital", patients: 25, referrals: 4, presentations: 1, feedback: 5.0 },
     { date: "Jul 12, 2025", facility: "Mercy Medical Center", patients: 18, referrals: 2, presentations: 0, feedback: 4.8 },
     { date: "Jul 10, 2025", facility: "St. Mary's Clinic", patients: 25, referrals: 5, presentations: 2, feedback: 4.5 },
-  ];
+  ], []);
 
   return (
     <div className="flex flex-col min-h-screen bg-f5f5f5">

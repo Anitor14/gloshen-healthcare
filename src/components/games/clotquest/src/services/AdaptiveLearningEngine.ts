@@ -4,6 +4,8 @@ import { AdaptiveLearningProfile, UserAction, PerformanceMetrics, LearningOutcom
 export class AdaptiveLearningEngine {
   private userProfiles: Map<string, AdaptiveLearningProfile> = new Map();
   private performanceHistory: Map<string, UserAction[]> = new Map();
+  private performanceCache: Map<string, { metrics: PerformanceMetrics; timestamp: number; actionsHash: string }> = new Map();
+  private readonly CACHE_DURATION = 30000; // 30 seconds
 
   constructor() {
     this.initializeEngine();
@@ -15,6 +17,16 @@ export class AdaptiveLearningEngine {
   }
 
   analyzeUserPerformance(userId: string, actions: UserAction[]): PerformanceMetrics {
+    // Create a hash of the actions to detect changes
+    const actionsHash = this.hashActions(actions);
+    const cacheKey = `${userId}_${actionsHash}`;
+    const cached = this.performanceCache.get(cacheKey);
+    
+    // Return cached result if valid
+    if (cached && (Date.now() - cached.timestamp) < this.CACHE_DURATION && cached.actionsHash === actionsHash) {
+      return cached.metrics;
+    }
+    
     const totalActions = actions.length;
     const correctActions = actions.filter(action => action.accuracy).length;
     const averageResponseTime = actions.reduce((sum, action) => sum + action.responseTime, 0) / totalActions;
@@ -24,7 +36,7 @@ export class AdaptiveLearningEngine {
     const masteredConcepts = this.identifyMasteredConcepts(actions);
     const engagementScore = this.calculateEngagementScore(actions);
 
-    return {
+    const metrics: PerformanceMetrics = {
       overallAccuracy: correctActions / totalActions,
       averageResponseTime,
       hintUsageRate: hintRequests / totalActions,
@@ -33,6 +45,15 @@ export class AdaptiveLearningEngine {
       masteredConcepts,
       engagementScore
     };
+    
+    // Cache the result
+    this.performanceCache.set(cacheKey, {
+      metrics,
+      timestamp: Date.now(),
+      actionsHash
+    });
+    
+    return metrics;
   }
 
   generatePersonalizedRecommendations(userId: string, metrics: PerformanceMetrics): string[] {
@@ -212,6 +233,22 @@ export class AdaptiveLearningEngine {
     };
     
     return displayNames[concept] || concept;
+  }
+
+  private hashActions(actions: UserAction[]): string {
+    // Create a simple hash based on action properties
+    const actionString = actions.map(action => 
+      `${action.type}_${action.accuracy}_${action.responseTime}_${action.timestamp}`
+    ).join('|');
+    
+    // Simple hash function
+    let hash = 0;
+    for (let i = 0; i < actionString.length; i++) {
+      const char = actionString.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return hash.toString();
   }
 }
 

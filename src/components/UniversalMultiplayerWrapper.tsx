@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, 
@@ -46,6 +46,20 @@ import {
 import { toast } from 'sonner';
 import useMultiplayer, { MultiplayerHookOptions } from '../hooks/useMultiplayer';
 import { VoiceChatService } from '../services/multiplayerService';
+
+// Dynamic imports for game-specific components
+const VoiceChatPanel = lazy(() => import('./multiplayer/VoiceChatPanel'));
+const GameSpecificUI = lazy(() => import('./multiplayer/GameSpecificUI'));
+const MultiplayerAnalytics = lazy(() => import('./multiplayer/MultiplayerAnalytics'));
+const AdvancedRoomSettings = lazy(() => import('./multiplayer/AdvancedRoomSettings'));
+
+// Loading component for dynamic imports
+const ComponentLoader = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex items-center justify-center p-4">
+    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+    <span className="ml-2 text-sm text-gray-500">Loading...</span>
+  </div>
+);
 
 interface UniversalMultiplayerWrapperProps {
   gameTitle: string;
@@ -422,6 +436,58 @@ export const UniversalMultiplayerWrapper: React.FC<UniversalMultiplayerWrapperPr
                             <div className="text-xs text-gray-500">Active Players</div>
                           </div>
                         </div>
+
+                        {/* Dynamic Voice Chat Panel */}
+                        <Suspense fallback={<ComponentLoader />}>
+                          <VoiceChatPanel
+                            isVoiceChatEnabled={state.currentRoom.settings?.enableVoiceChat ?? true}
+                            onToggleVoiceChat={() => {}}
+                            participants={state.players.map(p => ({
+                              id: p.id,
+                              name: p.name,
+                              isSpeaking: false,
+                              isMuted: false
+                            }))}
+                          />
+                        </Suspense>
+
+                        {/* Dynamic Game Specific UI */}
+                        <Suspense fallback={<ComponentLoader />}>
+                          <GameSpecificUI
+                            gameType={gameType.toLowerCase().replace(/\s+/g, '-')}
+                            gameState={{
+                              totalTime: 0,
+                              correctAnswers: 0,
+                              totalQuestions: 0,
+                              streak: 0
+                            }}
+                            players={state.players}
+                            onGameAction={(action, data) => {
+                              console.log('Game action:', action, data);
+                            }}
+                          />
+                        </Suspense>
+
+                        {/* Dynamic Multiplayer Analytics */}
+                        <Suspense fallback={<ComponentLoader />}>
+                          <MultiplayerAnalytics
+                            gameId={gameId}
+                            roomId={state.currentRoom.id}
+                            players={state.players.map(p => ({
+                              id: p.id,
+                              name: p.name,
+                              score: p.score || 0,
+                              joinTime: Date.now(),
+                              actions: []
+                            }))}
+                            gameMetrics={{
+                              totalRounds: 0,
+                              averageRoundTime: 0,
+                              totalPlayers: playerCount,
+                              completionRate: 0
+                            }}
+                          />
+                        </Suspense>
                       </div>
                     ) : (
                       <div className="space-y-4">
@@ -497,10 +563,30 @@ export const UniversalMultiplayerWrapper: React.FC<UniversalMultiplayerWrapperPr
                         <Button onClick={actions.refreshRooms} variant="outline" className="w-full" disabled={state.isLoading}>
                           {state.isLoading ? 'Loading...' : 'Refresh Rooms'}
                         </Button>
+
+                        {/* Dynamic Advanced Room Settings */}
+                        <Suspense fallback={<ComponentLoader />}>
+                          <AdvancedRoomSettings
+                            roomId={state.currentRoom?.id || ''}
+                            currentSettings={{
+                              maxPlayers: maxPlayers,
+                              isPrivate: false,
+                              allowSpectators: true,
+                              timeLimit: 30,
+                              difficulty: 'medium',
+                              allowVoiceChat: true,
+                              requireApproval: false
+                            }}
+                            onSettingsUpdate={(settings) => {
+                              console.log('Settings updated:', settings);
+                            }}
+                            isHost={isHost}
+                          />
+                        </Suspense>
                       </div>
                     )}
                   </div>
-                )}
+                )
 
                 {activeTab === 'players' && state.currentRoom && (
                   <div className="p-4">

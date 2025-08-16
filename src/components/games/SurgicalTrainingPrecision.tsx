@@ -120,44 +120,110 @@ interface ShapeConfig {
   requires3D: boolean;
 }
 
-// Progressive surgical training levels
+// Progressive surgical training levels - 28 levels across 3 phases
 const SURGICAL_LEVELS: ShapeConfig[] = [
-  // Basic Coordination Training
+  // ============ PHASE 1: STATIC POSITIONING (Levels 1-13) ============
+  // Level 1 - Triangle
   { name: 'triangle', positions: [[0, 0, 0], [1, 0, 0], [0.5, Math.sqrt(3)/2, 0]], balls: 3, time: 15, hint: 'Form an equilateral triangle', surgicalContext: 'Essential for trocar placement in laparoscopic surgery', difficulty: 'basic', requires3D: false },
+  
+  // Level 2 - Square  
   { name: 'square', positions: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], balls: 4, time: 15, hint: 'Form a perfect square', surgicalContext: 'Mimics optimal suturing spacing patterns', difficulty: 'basic', requires3D: false },
+  
+  // Level 3 - Diamond
   { name: 'diamond', positions: [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0]], balls: 4, time: 12, hint: 'Form a diamond shape', surgicalContext: 'Used in microsurgical anastomosis techniques', difficulty: 'basic', requires3D: false },
   
-  // Intermediate Precision Training
+  // Level 4 - Parallelogram
+  { name: 'parallelogram', positions: [[-0.6, -0.3, 0], [0.6, -0.3, 0], [0.9, 0.3, 0], [-0.3, 0.3, 0]], balls: 4, time: 12, hint: 'Form a parallelogram', surgicalContext: 'Advanced geometric precision training', difficulty: 'basic', requires3D: false },
+  
+  // Level 5 - Pyramid
+  { name: 'pyramid_base', positions: [[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0], [0, 0, 1]], balls: 5, time: 12, hint: 'Form a pyramid base with apex', surgicalContext: '3D spatial decision-making hierarchy', difficulty: 'intermediate', requires3D: false },
+  
+  // Level 6 - Cross
+  { name: 'cross', positions: [[0, 0, 0], [0, -0.8, 0], [0, 0.8, 0], [-0.8, 0, 0], [0.8, 0, 0]], balls: 5, time: 12, hint: 'Form a precision cross', surgicalContext: 'Medical cross precision training', difficulty: 'intermediate', requires3D: false },
+  
+  // Level 7 - Pentagon
   { name: 'pentagon', positions: [
     [0, 1, 0], [0.95, 0.31, 0], [0.59, -0.81, 0], [-0.59, -0.81, 0], [-0.95, 0.31, 0]
-  ], balls: 5, time: 12, hint: 'Form a regular pentagon', surgicalContext: 'Reflects surgical team positioning around OR table', difficulty: 'intermediate', requires3D: false },
+  ], balls: 5, time: 12, hint: 'Form a regular pentagon', surgicalContext: 'Surgical team positioning coordination', difficulty: 'intermediate', requires3D: false },
+  
+  // Level 8 - Hexagon
   { name: 'hexagon', positions: [
     [0, 1, 0], [0.87, 0.5, 0], [0.87, -0.5, 0], [0, -1, 0], [-0.87, -0.5, 0], [-0.87, 0.5, 0]
-  ], balls: 6, time: 12, hint: 'Form a regular hexagon', surgicalContext: 'Fundamental in tissue engineering scaffolds', difficulty: 'intermediate', requires3D: false },
+  ], balls: 6, time: 12, hint: 'Form a regular hexagon', surgicalContext: 'Tissue engineering scaffold principles', difficulty: 'intermediate', requires3D: false },
+  
+  // Level 9 - Spiral
+  { name: 'spiral_3d', positions: [
+    [0, 0, 0], [0.5, 0.2, 0], [0.7, 0.5, 0], [0.3, 0.7, 0], [-0.6, 0.5, 0], [-0.9, 0.2, 0], [-0.4, -0.6, 0]
+  ], balls: 7, time: 10, hint: 'Form an expanding spiral', surgicalContext: 'Fluid motion control development', difficulty: 'advanced', requires3D: false },
+  
+  // Level 10 - Cube Projection
+  { name: 'cube_projection', positions: [
+    [-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [-0.6, -1.5, 0], [1.5, -0.6, 0], [0.6, 1.5, 0], [-1.5, 0.6, 0]
+  ], balls: 8, time: 10, hint: 'Form a cube projection', surgicalContext: 'Robotic surgery spatial reasoning', difficulty: 'advanced', requires3D: false },
+  
+  // Level 11 - Octagon
   { name: 'octagon', positions: [
     [0, 1, 0], [0.71, 0.71, 0], [1, 0, 0], [0.71, -0.71, 0], [0, -1, 0], [-0.71, -0.71, 0], [-1, 0, 0], [-0.71, 0.71, 0]
-  ], balls: 8, time: 10, hint: 'Form a regular octagon', surgicalContext: 'Advanced spatial coordination for complex procedures', difficulty: 'intermediate', requires3D: false },
+  ], balls: 8, time: 10, hint: 'Form a regular octagon', surgicalContext: 'Advanced spatial coordination mastery', difficulty: 'advanced', requires3D: false },
   
-  // Advanced Pattern Recognition
+  // Level 12 - Nonagon
+  { name: 'nonagon', positions: [
+    [0, 1, 0], [0.64, 0.77, 0], [0.98, 0.17, 0], [0.87, -0.5, 0], [0.34, -0.94, 0], 
+    [-0.34, -0.94, 0], [-0.87, -0.5, 0], [-0.98, 0.17, 0], [-0.64, 0.77, 0]
+  ], balls: 9, time: 10, hint: 'Form a regular nonagon', surgicalContext: 'Enhanced spatial coordination mastery', difficulty: 'expert', requires3D: false },
+  
+  // Level 13 - Star
   { name: 'star', positions: [
-    [0, 1, 0], [0.2, 0.2, 0], [0.95, 0.31, 0], [0.4, -0.1, 0], [0.59, -0.81, 0], 
-    [0, -0.4, 0], [-0.59, -0.81, 0], [-0.4, -0.1, 0], [-0.95, 0.31, 0], [-0.2, 0.2, 0]
-  ], balls: 10, time: 10, hint: 'Form a 5-pointed star', surgicalContext: 'Used in complex fracture fixation patterns', difficulty: 'advanced', requires3D: false },
-  { name: 'spiral', positions: [
-    [0, 0, 0], [0.3, 0.1, 0], [0.4, 0.4, 0], [0, 0.6, 0], [-0.5, 0.3, 0], [-0.6, -0.2, 0], [-0.2, -0.7, 0]
-  ], balls: 7, time: 8, hint: 'Form an expanding spiral', surgicalContext: 'Develops fluid motion control for delicate procedures', difficulty: 'advanced', requires3D: false },
+    [0, 1, 0], [0.3, 0.3, 0], [0.95, 0.31, 0], [0.4, -0.1, 0], [0.59, -0.81, 0], 
+    [0, -0.4, 0], [-0.59, -0.81, 0], [-0.4, -0.1, 0], [-0.95, 0.31, 0], [-0.3, 0.3, 0]
+  ], balls: 10, time: 8, hint: 'Form a 5-pointed star', surgicalContext: 'Complex fracture fixation patterns - ultimate goal!', difficulty: 'expert', requires3D: false },
+
+  // ============ PHASE 2: OSCILLATING TARGETS (Levels 14-23) ============
+  // Level 14 - Single Horizontal Pendulum
+  { name: 'pendulum_single', positions: [[0, 0, 0]], balls: 1, time: 15, hint: 'Hit the swinging target with precision timing', surgicalContext: 'Dynamic tissue targeting during movement', difficulty: 'expert', requires3D: true },
   
-  // Expert 3D Manipulation
-  { name: 'pyramid', positions: [
-    [-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0], [0, 0, 0.8]
-  ], balls: 5, time: 8, hint: 'Form a pyramid base with apex', surgicalContext: 'Models surgical decision-making hierarchy', difficulty: 'expert', requires3D: true },
-  { name: 'cube', positions: [
-    [-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, -0.5],
-    [-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]
-  ], balls: 8, time: 8, hint: 'Form a cube with 8 vertices', surgicalContext: 'Represents 3D spatial reasoning in robotic surgery', difficulty: 'expert', requires3D: true },
+  // Level 15 - Double Horizontal Pendulums
+  { name: 'pendulum_double', positions: [[-0.8, 0, 0], [0.8, 0, 0]], balls: 2, time: 15, hint: 'Hit both swinging targets simultaneously', surgicalContext: 'Bilateral surgical procedures under dynamic conditions', difficulty: 'expert', requires3D: true },
   
-  // Master Level: Surgical Tool Precision
-  { name: 'surgical_cut', positions: [[0, 0, 0]], balls: 0, time: 10, hint: 'Perform precise incision without tremor', surgicalContext: 'Master surgical precision with scalpel control', difficulty: 'expert', requires3D: true }
+  // Level 16 - Triple Horizontal Pendulums
+  { name: 'pendulum_triple', positions: [[-1, 0, 0], [0, 0, 0], [1, 0, 0]], balls: 3, time: 15, hint: 'Master triple pendulum coordination', surgicalContext: 'Multi-port laparoscopic precision under motion', difficulty: 'expert', requires3D: true },
+  
+  // Level 17 - Single Vertical Oscillator
+  { name: 'vertical_single', positions: [[0, 0, 0]], balls: 1, time: 15, hint: 'Track the vertically moving target', surgicalContext: 'Respiratory motion compensation techniques', difficulty: 'expert', requires3D: true },
+  
+  // Level 18 - Double Vertical Oscillators
+  { name: 'vertical_double', positions: [[-0.6, 0, 0], [0.6, 0, 0]], balls: 2, time: 15, hint: 'Hit both vertically oscillating targets', surgicalContext: 'Synchronized motion tracking for dual-target procedures', difficulty: 'expert', requires3D: true },
+
+  // Level 19 - Complex Horizontal Wave
+  { name: 'wave_horizontal', positions: [[-0.8, 0, 0], [0, 0, 0], [0.8, 0, 0]], balls: 3, time: 15, hint: 'Follow the wave pattern motion', surgicalContext: 'Advanced cardiac surgery motion prediction', difficulty: 'expert', requires3D: true },
+  
+  // Level 20 - Circular Orbit
+  { name: 'orbit_circular', positions: [[0, 0, 0]], balls: 1, time: 15, hint: 'Intercept the circular orbital target', surgicalContext: 'Rotational instrument tracking mastery', difficulty: 'expert', requires3D: true },
+  
+  // Level 21 - Figure-8 Pattern
+  { name: 'figure_eight', positions: [[0, 0, 0]], balls: 1, time: 15, hint: 'Master the figure-8 tracking pattern', surgicalContext: 'Complex suturing pattern under motion', difficulty: 'expert', requires3D: true },
+  
+  // Level 22 - Chaotic Multi-Pendulum
+  { name: 'chaos_pendulum', positions: [[-0.6, -0.4, 0], [0.6, 0.4, 0], [0, 0, 0]], balls: 3, time: 15, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', requires3D: true },
+  
+  // Level 23 - Master Oscillation
+  { name: 'master_oscillation', positions: [[-0.8, -0.6, 0], [0.8, -0.6, 0], [-0.4, 0.6, 0], [0.4, 0.6, 0]], balls: 4, time: 20, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', requires3D: true },
+
+  // ============ PHASE 3: 3D SURGICAL PRECISION (Levels 24-28) ============
+  // Level 24 - 3D Vertical Cut
+  { name: 'cut_vertical_3d', positions: [[0, -0.8, 0], [0, 0.8, 0]], balls: 0, time: 10, hint: 'Perform precise vertical incision without tremor', surgicalContext: 'Basic incision technique mastery in 3D space', difficulty: 'expert', requires3D: true },
+  
+  // Level 25 - 3D Horizontal Cut
+  { name: 'cut_horizontal_3d', positions: [[-0.8, 0, 0], [0.8, 0, 0]], balls: 0, time: 10, hint: 'Perform precise horizontal incision without tremor', surgicalContext: 'Lateral incision control techniques in 3D', difficulty: 'expert', requires3D: true },
+  
+  // Level 26 - 3D X-Pattern Cut
+  { name: 'cut_x_pattern_3d', positions: [[-0.6, -0.6, 0], [0.6, 0.6, 0], [0.6, -0.6, 0], [-0.6, 0.6, 0]], balls: 0, time: 12, hint: 'Create precise 3D X pattern with two diagonal cuts', surgicalContext: 'Complex surgical access pattern creation in 3D', difficulty: 'expert', requires3D: true },
+  
+  // Level 27 - 3D Circle Cut
+  { name: 'cut_circle_3d', positions: [[0, 0, 0]], balls: 0, time: 15, hint: 'Perform precise circular incision in 3D space', surgicalContext: 'Circular tissue excision mastery in robotic surgery', difficulty: 'expert', requires3D: true },
+  
+  // Level 28 - 3D Surgical Precision
+  { name: 'surgical_precision_master', positions: [[0, 0, 0]], balls: 0, time: 20, hint: 'Ultimate 3D surgical precision challenge', surgicalContext: 'Master-level surgical precision in 3D robotic surgery environment', difficulty: 'expert', requires3D: true }
 ];
 
 interface DraggableBallProps {
@@ -982,6 +1048,9 @@ function SurgicalTrainingPrecision({
   } | null>(null);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   
+  // Development mode state
+  
+  
   // Camera and interaction control state
   const [cameraControlMode, setCameraControlMode] = useState<'mouse' | 'keyboard'>('mouse');
   const [isDraggingAnyBall, setIsDraggingAnyBall] = useState(false);
@@ -1117,6 +1186,33 @@ function SurgicalTrainingPrecision({
     };
   }, [renderMode, deviceCapabilities, sessionId]);
 
+  // Development mode initialization
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const devParam = urlParams.get('dev');
+    const devLevelParam = urlParams.get('level');
+    
+    if (devParam === 'true') {
+      setDevMode(true);
+      gameAnalytics.trackEvent('dev_mode_activated', { 
+        sessionId,
+        totalLevels: SURGICAL_LEVELS.length 
+      });
+    }
+    
+    if (devLevelParam) {
+      const levelIndex = parseInt(devLevelParam, 10) - 1;
+      if (levelIndex >= 0 && levelIndex < SURGICAL_LEVELS.length) {
+        setCurrentLevel(levelIndex);
+        gameAnalytics.trackEvent('dev_level_selected', { 
+          level: levelIndex + 1, 
+          levelName: SURGICAL_LEVELS[levelIndex].name,
+          sessionId 
+        });
+      }
+    }
+  }, [sessionId]);
+
   // Game initialization with progress tracking
   useEffect(() => {
     const initializeGame = async () => {
@@ -1201,28 +1297,42 @@ function SurgicalTrainingPrecision({
     setTimeout(() => setBallsDropping(false), 2000); // Reduced time for better UX
   }, [currentLevel, use2D]);
 
-  // Load level with enhanced analytics
-  const loadLevel = useCallback(() => {
-    const currentShape = SURGICAL_LEVELS[currentLevel];
+  // Development mode - unlock all levels
+  const [devMode, setDevMode] = useState(false);
+  const [devLevelSelect, setDevLevelSelect] = useState(false);
+
+  // Check for development mode on mount
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isDev = urlParams.get('dev') === 'true' || process.env.NODE_ENV === 'development';
+    setDevMode(isDev);
+  }, []);
+
+  // Load level with enhanced analytics and development mode support
+  const loadLevel = useCallback((levelIndex?: number) => {
+    const targetLevel = levelIndex !== undefined ? levelIndex : currentLevel;
+    const currentShape = SURGICAL_LEVELS[targetLevel];
     const baseTime = currentShape.time;
     const totalTime = Math.max(baseTime, baseTime + timeBonus);
     
     setTimeRemaining(totalTime);
     setGameStatus('playing');
     setShowLevelComplete(false);
+    setCurrentLevel(targetLevel);
     initializeBalls();
     
     gameAnalytics.trackEvent('level_loaded', {
-      level: currentLevel,
+      level: targetLevel,
       shape: currentShape.name,
       difficulty: currentShape.difficulty,
       timeLimit: totalTime,
-      sessionId
+      sessionId,
+      devMode: devMode
     });
     
     // Reset time bonus after using it
     setTimeBonus(0);
-  }, [currentLevel, timeBonus, initializeBalls, sessionId]);
+  }, [currentLevel, timeBonus, initializeBalls, sessionId, devMode]);
 
   // Timer effect with enhanced analytics
   useEffect(() => {
@@ -1711,12 +1821,107 @@ function SurgicalTrainingPrecision({
               </div>
             </div>
             
-            <button
-              onClick={startGame}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 md:px-8 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg text-sm sm:text-base w-full sm:w-auto"
-            >
-              BEGIN SURGICAL TRAINING
-            </button>
+            <div className="space-y-4">
+              {devMode && (
+                <div className="bg-yellow-600/20 border border-yellow-400/50 rounded-lg p-4">
+                  <h3 className="text-yellow-400 font-semibold mb-2">🔧 DEVELOPMENT MODE ACTIVE</h3>
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => setDevLevelSelect(!devLevelSelect)}
+                      className="bg-yellow-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-yellow-700 transition-all w-full"
+                    >
+                      {devLevelSelect ? 'Hide Level Selector' : 'Select Any Level'}
+                    </button>
+                    
+                    {devLevelSelect && (
+                      <div className="space-y-4 max-h-96 overflow-y-auto">
+                        {/* Phase 1: Static Positioning (Levels 1-13) */}
+                        <div>
+                          <h4 className="text-yellow-300 font-semibold mb-2">📐 Phase 1: Static Positioning</h4>
+                          <div className="grid grid-cols-3 gap-1">
+                            {SURGICAL_LEVELS.filter((_, index) => index < 13).map((level, index) => (
+                              <button
+                                key={index}
+                                onClick={() => {
+                                  setCurrentLevel(index);
+                                  setGameStatus('playing');
+                                  loadLevel(index);
+                                }}
+                                className={`px-2 py-1 rounded text-xs transition-all ${
+                                  currentLevel === index
+                                    ? 'bg-green-600 text-white font-bold'
+                                    : 'bg-blue-600/50 text-white hover:bg-blue-600'
+                                }`}
+                                title={`${level.name} - ${level.difficulty}`}
+                              >
+                                L{index + 1}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Phase 2: Oscillating Targets (Levels 14-23) */}
+                        <div>
+                          <h4 className="text-yellow-300 font-semibold mb-2">🎯 Phase 2: Oscillating Targets</h4>
+                          <div className="grid grid-cols-3 gap-1">
+                            {SURGICAL_LEVELS.filter((_, index) => index >= 13 && index < 23).map((level, index) => (
+                              <button
+                                key={index + 13}
+                                onClick={() => {
+                                  setCurrentLevel(index + 13);
+                                  setGameStatus('playing');
+                                  loadLevel(index + 13);
+                                }}
+                                className={`px-2 py-1 rounded text-xs transition-all ${
+                                  currentLevel === index + 13
+                                    ? 'bg-green-600 text-white font-bold'
+                                    : 'bg-purple-600/50 text-white hover:bg-purple-600'
+                                }`}
+                                title={`${level.name} - ${level.difficulty}`}
+                              >
+                                L{index + 14}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Phase 3: 3D Surgical Precision (Levels 24-28) */}
+                        <div>
+                          <h4 className="text-yellow-300 font-semibold mb-2">🔪 Phase 3: 3D Surgical Precision</h4>
+                          <div className="grid grid-cols-3 gap-1">
+                            {SURGICAL_LEVELS.filter((_, index) => index >= 23).map((level, index) => (
+                              <button
+                                key={index + 23}
+                                onClick={() => {
+                                  setCurrentLevel(index + 23);
+                                  setGameStatus('playing');
+                                  loadLevel(index + 23);
+                                }}
+                                className={`px-2 py-1 rounded text-xs transition-all ${
+                                  currentLevel === index + 23
+                                    ? 'bg-green-600 text-white font-bold'
+                                    : 'bg-red-600/50 text-white hover:bg-red-600'
+                                }`}
+                                title={`${level.name} - ${level.difficulty}`}
+                              >
+                                L{index + 24}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              
+              <button
+                onClick={startGame}
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 md:px-8 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all transform hover:scale-105 shadow-lg text-sm sm:text-base w-full sm:w-auto"
+              >
+                BEGIN SURGICAL TRAINING
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1895,6 +2100,14 @@ function SurgicalTrainingPrecision({
             >
               🚪 EXIT GAME
             </button>
+            {devMode && (
+              <button
+                onClick={() => setDevLevelSelect(!devLevelSelect)}
+                className="bg-yellow-600/80 hover:bg-yellow-700/80 backdrop-blur-sm text-white px-4 py-2 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border border-yellow-400/50"
+              >
+                🔧 DEV
+              </button>
+            )}
           </div>
 
           {/* Interaction Instructions */}
@@ -1943,11 +2156,34 @@ function SurgicalTrainingPrecision({
           )}
 
           {/* Performance Mode Indicator */}
-          <div className="absolute bottom-4 right-4 z-10">
-            <div className="bg-black/30 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm">
-              Mode: {renderMode.toUpperCase()}
+          <div className="absolute bottom-4 right-4 z-10 space-y-2">
+              <div className="bg-black/30 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm">
+                Mode: {renderMode.toUpperCase()}
+              </div>
+              {devMode && devLevelSelect && (
+                <div className="bg-yellow-600/80 backdrop-blur-sm rounded-lg p-3 text-white text-sm max-h-48 overflow-y-auto">
+                  <div className="font-semibold mb-2 text-yellow-200">🎯 Jump to Level:</div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {SURGICAL_LEVELS.map((level, index) => (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          loadLevel(index);
+                          setDevLevelSelect(false);
+                        }}
+                        className={`px-2 py-1 rounded text-xs transition-all ${
+                          currentLevel === index 
+                            ? 'bg-yellow-400 text-black font-bold' 
+                            : 'bg-yellow-700/50 text-white hover:bg-yellow-600'
+                        }`}
+                      >
+                        {index + 1}: {level.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
         </>
       )}
 

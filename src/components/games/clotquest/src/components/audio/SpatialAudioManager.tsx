@@ -23,7 +23,7 @@ interface SpatialAudioManagerProps {
   onAudioError?: (id: string, error: Error) => void;
 }
 
-export const SpatialAudioManager: React.FC<SpatialAudioManagerProps> = ({
+export const SpatialAudioManager: React.FC<SpatialAudioManagerProps> = React.memo(({
   audioSources,
   masterVolume = 1.0,
   enabled = true,
@@ -189,7 +189,7 @@ export const SpatialAudioManager: React.FC<SpatialAudioManagerProps> = ({
   }));
 
   return null; // This component doesn't render anything visible
-};
+});
 
 // Hook for using spatial audio in components
 export const useSpatialAudio = () => {

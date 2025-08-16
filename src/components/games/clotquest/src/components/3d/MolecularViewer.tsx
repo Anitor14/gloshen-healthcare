@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -45,25 +45,25 @@ const MolecularViewer: React.FC<MolecularViewerProps> = ({
     }
   }, [selectedFactor, factors, onFactorSelect]);
 
-  const handleFactorChange = (factor: Factor) => {
+  const handleFactorChange = useCallback((factor: Factor) => {
     if (onFactorSelect) {
       onFactorSelect(factor);
     }
-  };
+  }, [onFactorSelect]);
 
-  const toggleExpanded = () => {
+  const toggleExpanded = useCallback(() => {
     setIsExpanded(!isExpanded);
-  };
+  }, [isExpanded]);
 
-  const toggleAnimation = () => {
+  const toggleAnimation = useCallback(() => {
     setIsAnimating(!isAnimating);
-  };
+  }, [isAnimating]);
 
-  const resetView = () => {
+  const resetView = useCallback(() => {
     // This would trigger a reset in the 3D component
     setIsAnimating(false);
     setTimeout(() => setIsAnimating(true), 100);
-  };
+  }, []);
 
   const availableFactors = factors.filter(f => !f.isPlaced);
   const placedFactors = factors.filter(f => f.isPlaced);
