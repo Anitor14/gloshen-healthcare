@@ -29,6 +29,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import ParticleSystem from "../components/ParticleSystem";
 import ThemeToggle from "../components/ThemeToggle";
 import Logo3DHyperRealistic from "../components/Logo3DHyperRealistic";
+import LoadingScreen from '../components/LoadingScreen';
 
 // Ensure ScrollTrigger is registered globally
 gsap.registerPlugin(ScrollTrigger);
@@ -1131,15 +1132,6 @@ const Home: React.FC = () => {
     };
   }, [isLoading, currentSection, numSections, scrollToSection]);
 
-  // Loading simulation
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-    
-    return () => clearTimeout(timer);
-  }, []);
-
   // Preload storytelling sounds
   useEffect(() => {
     audioPlayer.preload([
@@ -1201,9 +1193,10 @@ const Home: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 bg-gray-900 flex items-center justify-center">
-        <div className="text-white text-xl">Loading Story...</div>
-      </div>
+      <LoadingScreen
+        onComplete={() => setIsLoading(false)}
+        duration={2800}
+      />
     );
   }
 

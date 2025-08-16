@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Outlet, Navigate, useLocation }
 import { useAuth } from '../contexts/AuthContext';
 import DashboardLayout, { UserType } from "../components/dashboard/DashboardLayout";
 import FloatingActionButtons from "../components/FloatingActionButtons";
+import GlobalLoader from '../components/GlobalLoader';
 
 // Page Imports using React.lazy for code-splitting
 const Home = lazy(() => import("../pages/Home"));
@@ -142,7 +143,7 @@ const PublicContentLayout = () => {
 const RoutesConfig = () => {
   return (
     <Router>
-      <Suspense fallback={<div className="w-full h-screen flex justify-center items-center"><div>Loading...</div></div>}>
+      <Suspense fallback={<GlobalLoader />}>
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
