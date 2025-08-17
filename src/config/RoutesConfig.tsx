@@ -62,7 +62,7 @@ const FractureFury = lazy(() => import("../pages/FractureFury"));
 const MedicalDemo = lazy(() => import("../pages/MedicalDemo"));
 const ThreeDModelBonesPage = lazy(() => import("../pages/ThreeDModelBonesPage"));
 const SurgicalTrainingPrecision = lazy(() => import("../components/games/SurgicalTrainingPrecision"));
-const GamesList = lazy(() => import("../pages/GamesList"));
+
 const FertilitySimulatorPage = lazy(() => import("../pages/FertilitySimulatorPage"));
 const ClotQuestPage = lazy(() => import("../pages/ClotQuestPage"));
 const ClotQuestLevel1Page = lazy(() => import("../pages/ClotQuestLevel1Page"));
@@ -181,7 +181,7 @@ const RoutesConfig = () => {
             <Route path="/games" element={<GamesAndQuizzes />} />
             <Route path="/quizzes" element={<GamesAndQuizzes />} />
             <Route path="/locum-practice-simulator" element={<LocumPracticeSimulator />} />
-            <Route path="/games-list" element={<GamesList />} />
+
             <Route path="/surgical-training" element={<SurgicalTrainingPrecision />} />
             <Route path="/surgical-training-precision" element={<SurgicalTrainingPrecision />} />
             <Route path="/games/fertility-simulator" element={<FertilitySimulatorPage />} />
