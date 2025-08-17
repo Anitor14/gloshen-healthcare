@@ -16,6 +16,7 @@ const EmployerDashboard = lazy(() => import("../pages/EmployerDashboard"));
 const LocumPracticeSimulator = lazy(() => import("../components/LocumPracticeSimulator"));
 const TutorDashboard = lazy(() => import("../features/tutor/pages/TutorDashboard"));
 const CreateCoursePage = lazy(() => import("../features/tutor/pages/CreateCoursePage"));
+const CreateCoursePage = lazy(() => import("../features/tutor/pages/CreateCoursePage"));
 const StudentDashboard = lazy(() => import("../pages/StudentDashboard"));
 const ClientDashboard = lazy(() => import("../pages/ClientDashboard"));
 const AccountSettings = lazy(() => import("../pages/AccountSettings"));
