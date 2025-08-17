@@ -1536,13 +1536,13 @@ const Level2 = () => {
                   {caseNumber < totalCases ? 'NEXT CASE' : 'COMPLETE LEVEL'}
                 </AlertDialogAction>
                 <AlertDialogAction 
-                  onClick={() => navigate('/games-quizzes')}
+                  onClick={() => navigate('/clotquest')}
                   className="bg-blue-600 hover:bg-blue-700"
                 >
-                  HOME
+                  GO BACK HOME
                 </AlertDialogAction>
                 <AlertDialogAction 
-                  onClick={() => navigate('/clotquest')}
+                  onClick={() => navigate('/games-quizzes')}
                   className="bg-gray-600 hover:bg-gray-700"
                 >
                   EXIT GAME
@@ -1557,13 +1557,13 @@ const Level2 = () => {
                   TRY AGAIN
                 </AlertDialogAction>
                 <AlertDialogAction 
-                  onClick={() => navigate('/games-quizzes')}
+                  onClick={() => navigate('/clotquest')}
                   className="bg-blue-600 hover:bg-blue-700"
                 >
-                  HOME
+                  GO BACK HOME
                 </AlertDialogAction>
                 <AlertDialogAction 
-                  onClick={() => navigate('/clotquest')}
+                  onClick={() => navigate('/games-quizzes')}
                   className="bg-red-600 hover:bg-red-700"
                 >
                   EXIT GAME
@@ -1590,18 +1590,18 @@ const Level2 = () => {
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction 
-              onClick={() => navigate('/games-quizzes')}
+              onClick={() => navigate('/clotquest')}
               className="bg-blue-600 hover:bg-blue-700"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              HOME
+              GO BACK HOME
             </AlertDialogAction>
             <AlertDialogAction 
-              onClick={() => navigate('/clotquest')}
+              onClick={() => navigate('/games-quizzes')}
               className="bg-red-600 hover:bg-red-700"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              Exit Laboratory
+              EXIT GAME
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1629,16 +1629,16 @@ const Level2 = () => {
               Play Again
             </AlertDialogAction>
             <AlertDialogAction 
-              onClick={() => navigate('/games-quizzes')}
+              onClick={() => navigate('/clotquest')}
               className="bg-blue-600 hover:bg-blue-700"
             >
-              HOME
+              GO BACK HOME
             </AlertDialogAction>
             <AlertDialogAction 
-              onClick={() => navigate('/clotquest')}
+              onClick={() => navigate('/games-quizzes')}
               className="bg-green-600 hover:bg-green-700"
             >
-              Exit to Menu
+              EXIT GAME
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

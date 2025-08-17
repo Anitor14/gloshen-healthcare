@@ -40,7 +40,7 @@ export const getPageTitle = (pathname: string): string => {
     "/job-board": "Job Board",
     "/community-forum": "Community Forum",
     "/games-quizzes": "Games & Quizzes",
-    "/games-list": "Medical Training Games",
+  
     "/surgical-training": "Surgical Eye-Hand Coordination Training",
     "/ball-arrangement": "Ball Arrangement Surgical Training",
     "/3d-model-bones": "3D Model Bones - Complete Human Skeleton",

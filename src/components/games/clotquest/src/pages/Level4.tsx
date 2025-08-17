@@ -1,7 +1,7 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
+import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { 
   ArrowLeft, 
   Play, 
@@ -30,7 +30,8 @@ import {
   Zap
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useToast } from '../hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import GlassmorphicCard from '../components/enhanced/GlassmorphicCard';
 import {
   AlertDialog,
@@ -41,7 +42,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 
 interface Patient {
   id: string;
@@ -90,6 +91,7 @@ interface Patient {
   correctDiagnosis: string;
   necessaryTests: string[];
   necessaryTreatments: string[];
+  minimumRequiredBudget: number; // Precise QUID amount needed for optimal diagnosis and treatment
   difficulty: 'easy' | 'medium' | 'hard';
 }
 
@@ -150,6 +152,7 @@ const Level4 = () => {
   const [showCompletionDialog, setShowCompletionDialog] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [currentPatient, setCurrentPatient] = useState<Patient | null>(null);
+  const [activePatients, setActivePatients] = useState<Patient[]>([]);
   const [selectedTests, setSelectedTests] = useState<DiagnosticTest[]>([]);
   const [testResults, setTestResults] = useState<{[key: string]: any}>({});
   const [selectedDiagnosis, setSelectedDiagnosis] = useState<Diagnosis | null>(null);
@@ -162,16 +165,32 @@ const Level4 = () => {
   }>({ tests: [], diagnoses: [], treatments: [] });
   
   const [gameSession, setGameSession] = useState<GameSession>({
-    totalPatients: 5,
+    totalPatients: 15,
     currentPatientIndex: 0,
-    startingBudget: 3500, // Calculated to be exactly enough for all 5 cases if played optimally
-    remainingBudget: 3500,
+    startingBudget: 10000, // Calculated to accommodate all 15 cases with some buffer for suboptimal play
+    remainingBudget: 10000,
     hintsUsed: 0,
     lifelinesUsed: 0,
     eliminationsUsed: { tests: 0, diagnoses: 0, treatments: 0 },
     completedCases: 0,
     totalScore: 0
   });
+
+  useEffect(() => {
+    if (gameStarted && gameSession.currentPatientIndex < activePatients.length) {
+      setCurrentPatient(activePatients[gameSession.currentPatientIndex]);
+    }
+  }, [gameSession.currentPatientIndex, gameStarted, activePatients]);
+
+  // Case completion feedback state
+  const [showCaseCompletionDialog, setShowCaseCompletionDialog] = useState(false);
+  const [caseCompletionResult, setCaseCompletionResult] = useState<{
+    success: boolean;
+    message: string;
+    details: string;
+    scoreChange: number;
+    budgetUsed: number;
+  } | null>(null);
 
   const patients: Patient[] = [
     {
@@ -202,6 +221,7 @@ const Level4 = () => {
       correctDiagnosis: 'von Willebrand Disease Type 1',
       necessaryTests: ['bleeding_time', 'vwf_antigen', 'factor_viii'],
       necessaryTreatments: ['ddavp'],
+      minimumRequiredBudget: 700, // 150 + 250 + 300 + 200
       difficulty: 'medium'
     },
     {
@@ -232,6 +252,7 @@ const Level4 = () => {
       correctDiagnosis: 'Severe Hemophilia A',
       necessaryTests: ['factor_viii'],
       necessaryTreatments: ['factor_viii_concentrate'],
+      minimumRequiredBudget: 650, // 300 + 350
       difficulty: 'medium'
     },
     {
@@ -262,6 +283,7 @@ const Level4 = () => {
       correctDiagnosis: 'DVT with Pulmonary Embolism',
       necessaryTests: ['duplex_ultrasound', 'ct_angiogram'],
       necessaryTreatments: ['rivaroxaban'],
+      minimumRequiredBudget: 950, // 300 + 500 + 150
       difficulty: 'hard'
     },
     {
@@ -292,6 +314,7 @@ const Level4 = () => {
       correctDiagnosis: 'Disseminated Intravascular Coagulation (DIC)',
       necessaryTests: ['fibrin_degradation_products', 'antithrombin_iii'],
       necessaryTreatments: ['fresh_frozen_plasma', 'platelets'],
+      minimumRequiredBudget: 1050, // 200 + 250 + 300 + 300
       difficulty: 'hard'
     },
     {
@@ -322,11 +345,324 @@ const Level4 = () => {
       correctDiagnosis: 'Immune Thrombocytopenic Purpura (ITP)',
       necessaryTests: ['bleeding_time'],
       necessaryTreatments: ['prednisone'],
+      minimumRequiredBudget: 200, // 150 + 50
       difficulty: 'medium'
-    }
-  ];
-
-  const availableTests: DiagnosticTest[] = [
+    },
+    // African Hematological Cases
+    {
+      id: '6',
+      name: 'Kwame Asante',
+      age: 16,
+      weight: 52,
+      gender: 'Male',
+      chiefComplaint: 'Severe bone pain and fatigue',
+      presentIllness: 'Patient presents with acute onset of severe bone pain in back and legs, along with fatigue and shortness of breath. History of similar episodes.',
+      pastMedicalHistory: ['Known sickle cell disease', 'Previous vaso-occlusive crises'],
+      medications: ['Hydroxyurea', 'Folic acid'],
+      allergies: ['NKDA'],
+      familyHistory: 'Both parents carriers of sickle cell trait',
+      socialHistory: 'Student, lives with family in Ghana',
+      symptoms: ['Severe bone pain', 'Fatigue', 'Shortness of breath', 'Jaundice'],
+      physicalExam: {
+        vitals: { bloodPressure: '110/70', heartRate: 110, temperature: 37.8, respiratoryRate: 24, oxygenSat: 94 },
+        generalAppearance: 'Adolescent male in moderate distress due to pain',
+        skin: 'Mild jaundice, no rash',
+        cardiovascular: 'Tachycardic, systolic murmur',
+        respiratory: 'Tachypneic, clear lung fields',
+        abdomen: 'Soft, mild splenomegaly',
+        extremities: 'No edema, tenderness over long bones',
+        neurological: 'Alert and oriented'
+      },
+      labValues: { pt: 13.0, aptt: 30.0, inr: 1.1, plateletCount: 450000, hemoglobin: 7.2, hematocrit: 21.5, wbc: 12000, fibrinogen: 380, dDimer: 0.8 },
+      correctDiagnosis: 'Sickle Cell Disease - Vaso-occlusive Crisis',
+      necessaryTests: ['hemoglobin_electrophoresis', 'reticulocyte_count'],
+      necessaryTreatments: ['hydroxyurea', 'pain_management'],
+      minimumRequiredBudget: 450, // 200 + 100 + 100 + 50
+      difficulty: 'medium'
+    },
+    {
+      id: '7',
+      name: 'Amina Hassan',
+      age: 24,
+      weight: 58,
+      gender: 'Female',
+      chiefComplaint: 'Severe anemia and dark urine after taking medication',
+      presentIllness: 'Patient developed severe anemia, dark urine, and fatigue 2 days after taking antimalarial medication (primaquine) for malaria prophylaxis.',
+      pastMedicalHistory: ['Recent malaria treatment'],
+      medications: ['Primaquine (recently started)', 'Artemether-lumefantrine'],
+      allergies: ['Unknown'],
+      familyHistory: 'Family history of "drug sensitivity"',
+      socialHistory: 'Lives in rural Sudan, works as teacher',
+      symptoms: ['Severe fatigue', 'Dark urine', 'Pallor', 'Shortness of breath'],
+      physicalExam: {
+        vitals: { bloodPressure: '100/65', heartRate: 115, temperature: 36.9, respiratoryRate: 22, oxygenSat: 96 },
+        generalAppearance: 'Young female appearing pale and fatigued',
+        skin: 'Marked pallor, mild jaundice',
+        cardiovascular: 'Tachycardic, flow murmur',
+        respiratory: 'Tachypneic, clear bilaterally',
+        abdomen: 'Soft, mild splenomegaly',
+        extremities: 'No edema',
+        neurological: 'Alert and oriented'
+      },
+      labValues: { pt: 12.5, aptt: 28.0, inr: 1.0, plateletCount: 380000, hemoglobin: 5.8, hematocrit: 17.2, wbc: 8500, fibrinogen: 350, dDimer: 0.4 },
+      correctDiagnosis: 'G6PD Deficiency with Acute Hemolytic Anemia',
+      necessaryTests: ['g6pd_assay', 'reticulocyte_count'],
+      necessaryTreatments: ['supportive_care', 'avoid_oxidants'],
+      minimumRequiredBudget: 350, // 180 + 100 + 50 + 20
+       difficulty: 'medium'
+     },
+     {
+       id: '8',
+       name: 'Fatima Diallo',
+       age: 32,
+       weight: 62,
+       gender: 'Female',
+       chiefComplaint: 'Severe anemia and recurrent infections',
+       presentIllness: 'Patient presents with progressive fatigue, recurrent bacterial infections, and severe anemia. HIV-positive for 5 years, recently started on antiretroviral therapy.',
+       pastMedicalHistory: ['HIV infection', 'Recurrent pneumonia', 'Oral thrush'],
+       medications: ['Efavirenz', 'Tenofovir', 'Emtricitabine', 'Cotrimoxazole'],
+       allergies: ['NKDA'],
+       familyHistory: 'Non-contributory',
+       socialHistory: 'Lives in Mali, married with 2 children',
+       symptoms: ['Severe fatigue', 'Recurrent infections', 'Weight loss', 'Night sweats'],
+       physicalExam: {
+         vitals: { bloodPressure: '105/68', heartRate: 105, temperature: 37.2, respiratoryRate: 20, oxygenSat: 98 },
+         generalAppearance: 'Thin female appearing chronically ill',
+         skin: 'Pallor, no rash',
+         cardiovascular: 'Tachycardic, no murmurs',
+         respiratory: 'Clear bilaterally',
+         abdomen: 'Soft, mild hepatosplenomegaly',
+         extremities: 'No edema',
+         neurological: 'Alert and oriented'
+       },
+       labValues: { pt: 13.5, aptt: 32.0, inr: 1.2, plateletCount: 85000, hemoglobin: 6.8, hematocrit: 20.4, wbc: 2800, fibrinogen: 280, dDimer: 0.6 },
+       correctDiagnosis: 'HIV-Associated Pancytopenia',
+       necessaryTests: ['bone_marrow_biopsy', 'cd4_count'],
+       necessaryTreatments: ['art_optimization', 'supportive_care'],
+       minimumRequiredBudget: 650, // 400 + 150 + 80 + 20
+       difficulty: 'hard'
+     },
+     {
+       id: '9',
+       name: 'Joseph Mwangi',
+       age: 28,
+       weight: 68,
+       gender: 'Male',
+       chiefComplaint: 'Fever, severe anemia, and splenomegaly',
+       presentIllness: 'Patient presents with 2-week history of high fever, severe anemia, and abdominal fullness. Lives in malaria-endemic area of Kenya.',
+       pastMedicalHistory: ['Recurrent malaria episodes'],
+       medications: ['Artemether-lumefantrine (completed course)'],
+       allergies: ['NKDA'],
+       familyHistory: 'Family history of anemia',
+       socialHistory: 'Farmer in rural Kenya, no bed net use',
+       symptoms: ['High fever', 'Severe fatigue', 'Abdominal fullness', 'Dark urine'],
+       physicalExam: {
+         vitals: { bloodPressure: '95/60', heartRate: 120, temperature: 39.2, respiratoryRate: 24, oxygenSat: 95 },
+         generalAppearance: 'Young male appearing acutely ill',
+         skin: 'Marked pallor, mild jaundice',
+         cardiovascular: 'Tachycardic, flow murmur',
+         respiratory: 'Tachypneic, clear',
+         abdomen: 'Massive splenomegaly, mild hepatomegaly',
+         extremities: 'No edema',
+         neurological: 'Alert but lethargic'
+       },
+       labValues: { pt: 14.0, aptt: 35.0, inr: 1.3, plateletCount: 65000, hemoglobin: 4.2, hematocrit: 12.6, wbc: 3200, fibrinogen: 200, dDimer: 1.2 },
+       correctDiagnosis: 'Severe Malaria with Hemolytic Anemia',
+       necessaryTests: ['malaria_smear', 'reticulocyte_count'],
+       necessaryTreatments: ['artesunate', 'blood_transfusion'],
+       minimumRequiredBudget: 550, // 120 + 100 + 180 + 150
+        difficulty: 'hard'
+      },
+      {
+        id: '10',
+        name: 'Aisha Okonkwo',
+        age: 19,
+        weight: 55,
+        gender: 'Female',
+        chiefComplaint: 'Fatigue and pale appearance since childhood',
+        presentIllness: 'Patient has lifelong history of fatigue and pale appearance. Recently worsened with increased weakness and shortness of breath.',
+        pastMedicalHistory: ['Chronic anemia since childhood', 'Multiple blood transfusions'],
+        medications: ['Folic acid', 'Iron supplements'],
+        allergies: ['NKDA'],
+        familyHistory: 'Parents from Mediterranean region, family history of anemia',
+        socialHistory: 'University student in Nigeria',
+        symptoms: ['Chronic fatigue', 'Pallor', 'Shortness of breath', 'Growth retardation'],
+        physicalExam: {
+          vitals: { bloodPressure: '100/65', heartRate: 110, temperature: 36.8, respiratoryRate: 22, oxygenSat: 97 },
+          generalAppearance: 'Young female with short stature and pallor',
+          skin: 'Marked pallor, no jaundice',
+          cardiovascular: 'Tachycardic, systolic murmur',
+          respiratory: 'Tachypneic, clear',
+          abdomen: 'Mild splenomegaly',
+          extremities: 'No edema',
+          neurological: 'Alert and oriented'
+        },
+        labValues: { pt: 12.8, aptt: 29.0, inr: 1.1, plateletCount: 520000, hemoglobin: 6.5, hematocrit: 19.5, wbc: 8500, fibrinogen: 380, dDimer: 0.3 },
+        correctDiagnosis: 'Beta Thalassemia Major',
+        necessaryTests: ['hemoglobin_electrophoresis', 'iron_studies'],
+        necessaryTreatments: ['blood_transfusion', 'iron_chelation'],
+        minimumRequiredBudget: 650, // 200 + 150 + 150 + 150
+        difficulty: 'hard'
+      },
+      {
+        id: '11',
+        name: 'Sekou Traore',
+        age: 35,
+        weight: 72,
+        gender: 'Male',
+        chiefComplaint: 'Easy bruising and bleeding gums',
+        presentIllness: 'Patient developed easy bruising and bleeding gums over past month. Recently diagnosed with HIV and started on antiretroviral therapy.',
+        pastMedicalHistory: ['Recently diagnosed HIV infection'],
+        medications: ['Efavirenz', 'Tenofovir', 'Emtricitabine'],
+        allergies: ['NKDA'],
+        familyHistory: 'Non-contributory',
+        socialHistory: 'Lives in Burkina Faso, truck driver',
+        symptoms: ['Easy bruising', 'Bleeding gums', 'Fatigue', 'Weight loss'],
+        physicalExam: {
+          vitals: { bloodPressure: '115/75', heartRate: 95, temperature: 36.9, respiratoryRate: 18, oxygenSat: 99 },
+          generalAppearance: 'Middle-aged male appearing well',
+          skin: 'Multiple petechiae and ecchymoses',
+          cardiovascular: 'Regular rate and rhythm',
+          respiratory: 'Clear bilaterally',
+          abdomen: 'Soft, no organomegaly',
+          extremities: 'No edema',
+          neurological: 'Alert and oriented'
+        },
+        labValues: { pt: 13.2, aptt: 31.0, inr: 1.1, plateletCount: 45000, hemoglobin: 11.2, hematocrit: 33.6, wbc: 4200, fibrinogen: 320, dDimer: 0.4 },
+        correctDiagnosis: 'HIV-Associated Thrombocytopenia',
+        necessaryTests: ['cd4_count', 'hiv_viral_load'],
+        necessaryTreatments: ['art_optimization', 'platelet_support'],
+        minimumRequiredBudget: 450, // 150 + 100 + 120 + 80
+         difficulty: 'medium'
+       },
+       {
+         id: '12',
+         name: 'Mariam Kone',
+         age: 42,
+         weight: 58,
+         gender: 'Female',
+         chiefComplaint: 'Severe fatigue and frequent infections',
+         presentIllness: 'Patient presents with 3-month history of progressive fatigue, recurrent infections, and weight loss. Recently moved from rural Mali.',
+         pastMedicalHistory: ['Chronic malnutrition', 'Recurrent malaria'],
+         medications: ['Multivitamins', 'Iron supplements'],
+         allergies: ['NKDA'],
+         familyHistory: 'Family history of anemia',
+         socialHistory: 'Subsistence farmer, limited access to healthcare',
+         symptoms: ['Severe fatigue', 'Recurrent infections', 'Weight loss', 'Shortness of breath'],
+         physicalExam: {
+           vitals: { bloodPressure: '90/55', heartRate: 115, temperature: 37.5, respiratoryRate: 24, oxygenSat: 96 },
+           generalAppearance: 'Middle-aged female appearing chronically ill',
+           skin: 'Marked pallor, no rash',
+           cardiovascular: 'Tachycardic, flow murmur',
+           respiratory: 'Tachypneic, clear',
+           abdomen: 'Mild hepatosplenomegaly',
+           extremities: 'No edema',
+           neurological: 'Alert but lethargic'
+         },
+         labValues: { pt: 14.5, aptt: 38.0, inr: 1.4, plateletCount: 95000, hemoglobin: 4.8, hematocrit: 14.4, wbc: 2500, fibrinogen: 180, dDimer: 0.8 },
+         correctDiagnosis: 'Severe Iron Deficiency Anemia with Pancytopenia',
+         necessaryTests: ['iron_studies', 'bone_marrow_biopsy'],
+         necessaryTreatments: ['iron_therapy', 'nutritional_support'],
+         minimumRequiredBudget: 700, // 150 + 400 + 100 + 50
+         difficulty: 'hard'
+       },
+       {
+         id: '13',
+         name: 'Kofi Mensah',
+         age: 26,
+         weight: 65,
+         gender: 'Male',
+         chiefComplaint: 'Recurrent leg ulcers and bone pain',
+         presentIllness: 'Patient has history of recurrent painful leg ulcers and bone pain episodes. Known sickle cell disease with poor compliance to hydroxyurea.',
+         pastMedicalHistory: ['Sickle cell disease', 'Chronic leg ulcers', 'Previous stroke'],
+         medications: ['Hydroxyurea (irregular compliance)', 'Folic acid'],
+         allergies: ['NKDA'],
+         familyHistory: 'Both parents carriers of sickle cell trait',
+         socialHistory: 'Lives in Ghana, works as mechanic',
+         symptoms: ['Chronic leg ulcers', 'Bone pain', 'Fatigue', 'Shortness of breath'],
+         physicalExam: {
+           vitals: { bloodPressure: '125/80', heartRate: 100, temperature: 36.7, respiratoryRate: 20, oxygenSat: 96 },
+           generalAppearance: 'Young male with chronic illness appearance',
+           skin: 'Multiple chronic ulcers on lower legs',
+           cardiovascular: 'Regular rate, systolic murmur',
+           respiratory: 'Clear bilaterally',
+           abdomen: 'Mild splenomegaly',
+           extremities: 'Chronic ulcers on both lower legs',
+           neurological: 'Alert, mild left-sided weakness'
+         },
+         labValues: { pt: 13.8, aptt: 32.0, inr: 1.2, plateletCount: 380000, hemoglobin: 8.1, hematocrit: 24.3, wbc: 11500, fibrinogen: 420, dDimer: 1.1 },
+         correctDiagnosis: 'Sickle Cell Disease with Chronic Complications',
+         necessaryTests: ['hemoglobin_electrophoresis', 'transcranial_doppler'],
+         necessaryTreatments: ['hydroxyurea', 'wound_care'],
+         minimumRequiredBudget: 500, // 200 + 180 + 100 + 20
+          difficulty: 'medium'
+        },
+        {
+          id: '14',
+          name: 'Zara Abdullahi',
+          age: 29,
+          weight: 52,
+          gender: 'Female',
+          chiefComplaint: 'Severe anemia during pregnancy',
+          presentIllness: 'Pregnant woman at 28 weeks gestation presents with severe anemia, fatigue, and shortness of breath. Lives in rural Nigeria with limited prenatal care.',
+          pastMedicalHistory: ['Previous pregnancy with anemia', 'Malaria episodes'],
+          medications: ['Prenatal vitamins', 'Iron supplements'],
+          allergies: ['NKDA'],
+          familyHistory: 'Family history of anemia',
+          socialHistory: 'Pregnant, lives in rural Nigeria, limited healthcare access',
+          symptoms: ['Severe fatigue', 'Shortness of breath', 'Dizziness', 'Palpitations'],
+          physicalExam: {
+            vitals: { bloodPressure: '105/70', heartRate: 125, temperature: 36.8, respiratoryRate: 26, oxygenSat: 95 },
+            generalAppearance: 'Pregnant female appearing pale and fatigued',
+            skin: 'Marked pallor, no jaundice',
+            cardiovascular: 'Tachycardic, systolic murmur',
+            respiratory: 'Tachypneic, clear',
+            abdomen: 'Gravid uterus, appropriate for gestational age',
+            extremities: 'Mild edema',
+            neurological: 'Alert and oriented'
+          },
+          labValues: { pt: 13.2, aptt: 30.0, inr: 1.1, plateletCount: 180000, hemoglobin: 5.2, hematocrit: 15.6, wbc: 7800, fibrinogen: 450, dDimer: 0.9 },
+          correctDiagnosis: 'Severe Iron Deficiency Anemia in Pregnancy',
+          necessaryTests: ['iron_studies', 'folate_level'],
+          necessaryTreatments: ['iv_iron', 'folic_acid'],
+          minimumRequiredBudget: 400, // 150 + 120 + 80 + 50
+          difficulty: 'medium'
+        },
+        {
+          id: '15',
+          name: 'Ousmane Diarra',
+          age: 45,
+          weight: 70,
+          gender: 'Male',
+          chiefComplaint: 'Chronic fatigue and recurrent bleeding',
+          presentIllness: 'Patient presents with 6-month history of progressive fatigue, easy bruising, and recurrent nosebleeds. Works as miner in Democratic Republic of Congo.',
+          pastMedicalHistory: ['Occupational dust exposure', 'Chronic cough'],
+          medications: ['Cough suppressants'],
+          allergies: ['NKDA'],
+          familyHistory: 'Non-contributory',
+          socialHistory: 'Miner, heavy alcohol use, smoker',
+          symptoms: ['Chronic fatigue', 'Easy bruising', 'Nosebleeds', 'Weight loss'],
+          physicalExam: {
+            vitals: { bloodPressure: '120/80', heartRate: 105, temperature: 37.1, respiratoryRate: 22, oxygenSat: 94 },
+            generalAppearance: 'Middle-aged male appearing chronically ill',
+            skin: 'Pallor, multiple petechiae and ecchymoses',
+            cardiovascular: 'Tachycardic, no murmurs',
+            respiratory: 'Decreased breath sounds bilaterally',
+            abdomen: 'Mild hepatosplenomegaly',
+            extremities: 'No edema',
+            neurological: 'Alert and oriented'
+          },
+          labValues: { pt: 16.5, aptt: 42.0, inr: 1.6, plateletCount: 35000, hemoglobin: 6.8, hematocrit: 20.4, wbc: 2200, fibrinogen: 150, dDimer: 1.5 },
+          correctDiagnosis: 'Occupational Exposure-Related Pancytopenia',
+          necessaryTests: ['bone_marrow_biopsy', 'heavy_metals'],
+          necessaryTreatments: ['supportive_care', 'chelation_therapy'],
+          minimumRequiredBudget: 800, // 400 + 200 + 150 + 50
+          difficulty: 'hard'
+        }
+      ];
+    
+       // Memoized data arrays for performance optimization
+      const availableTests: DiagnosticTest[] = useMemo(() => [
     {
       id: 'bleeding_time',
       name: 'Bleeding Time',
@@ -426,10 +762,132 @@ const Level4 = () => {
       indication: 'Recurrent thrombosis',
       normalRange: 'Negative',
       isNecessaryFor: []
+    },
+    // New tests for African hematological cases
+    {
+      id: 'hemoglobin_electrophoresis',
+      name: 'Hemoglobin Electrophoresis',
+      category: 'specialized',
+      cost: 200,
+      timeToResult: 120,
+      description: 'Identifies abnormal hemoglobin variants',
+      indication: 'Suspected hemoglobinopathy, sickle cell disease, thalassemia',
+      normalRange: 'HbA >95%, HbA2 <3.5%, HbF <2%',
+      isNecessaryFor: ['6', '9', '12']
+    },
+    {
+      id: 'g6pd_assay',
+      name: 'G6PD Enzyme Assay',
+      category: 'specialized',
+      cost: 150,
+      timeToResult: 90,
+      description: 'Measures glucose-6-phosphate dehydrogenase activity',
+      indication: 'Suspected G6PD deficiency, hemolytic anemia',
+      normalRange: '7.0-20.5 U/g Hb',
+      isNecessaryFor: ['7']
+    },
+    {
+      id: 'bone_marrow_biopsy',
+      name: 'Bone Marrow Biopsy',
+      category: 'specialized',
+      cost: 800,
+      timeToResult: 240,
+      description: 'Histological examination of bone marrow',
+      indication: 'Pancytopenia, suspected hematological malignancy',
+      normalRange: 'Normal cellularity and morphology',
+      isNecessaryFor: ['8', '11', '14']
+    },
+    {
+      id: 'cd4_count',
+      name: 'CD4+ T Cell Count',
+      category: 'specialized',
+      cost: 100,
+      timeToResult: 60,
+      description: 'Measures CD4+ T lymphocyte count',
+      indication: 'HIV monitoring, immunodeficiency assessment',
+      normalRange: '500-1600 cells/μL',
+      isNecessaryFor: ['8', '10']
+    },
+    {
+      id: 'malaria_smear',
+      name: 'Malaria Blood Smear',
+      category: 'basic',
+      cost: 50,
+      timeToResult: 30,
+      description: 'Microscopic examination for malaria parasites',
+      indication: 'Suspected malaria, fever in endemic areas',
+      normalRange: 'No parasites seen',
+      isNecessaryFor: ['9']
+    },
+    {
+      id: 'iron_studies',
+      name: 'Iron Studies Panel',
+      category: 'basic',
+      cost: 120,
+      timeToResult: 60,
+      description: 'Serum iron, TIBC, transferrin saturation, ferritin',
+      indication: 'Iron deficiency anemia, iron overload',
+      normalRange: 'Iron 60-170 μg/dL, TIBC 250-450 μg/dL, Ferritin 15-150 ng/mL',
+      isNecessaryFor: ['10', '11', '13']
+    },
+    {
+      id: 'reticulocyte_count',
+      name: 'Reticulocyte Count',
+      category: 'basic',
+      cost: 80,
+      timeToResult: 45,
+      description: 'Measures immature red blood cells',
+      indication: 'Anemia evaluation, bone marrow function',
+      normalRange: '0.5-2.5% of RBCs',
+      isNecessaryFor: ['6', '7', '9']
+    },
+    {
+      id: 'transcranial_doppler',
+      name: 'Transcranial Doppler Ultrasound',
+      category: 'imaging',
+      cost: 300,
+      timeToResult: 60,
+      description: 'Assesses cerebral blood flow velocity',
+      indication: 'Stroke risk in sickle cell disease',
+      normalRange: 'Mean velocity <170 cm/s',
+      isNecessaryFor: ['12']
+    },
+    {
+      id: 'folate_level',
+      name: 'Serum Folate Level',
+      category: 'basic',
+      cost: 60,
+      timeToResult: 60,
+      description: 'Measures folate (vitamin B9) levels',
+      indication: 'Megaloblastic anemia, nutritional deficiency',
+      normalRange: '2.7-17.0 ng/mL',
+      isNecessaryFor: ['13']
+    },
+    {
+      id: 'heavy_metals',
+      name: 'Heavy Metals Panel',
+      category: 'specialized',
+      cost: 250,
+      timeToResult: 180,
+      description: 'Screens for toxic metal exposure',
+      indication: 'Suspected occupational or environmental exposure',
+      normalRange: 'Lead <10 μg/dL, Mercury <10 μg/L',
+      isNecessaryFor: ['14']
+    },
+    {
+      id: 'hiv_viral_load',
+      name: 'HIV Viral Load',
+      category: 'specialized',
+      cost: 200,
+      timeToResult: 120,
+      description: 'Quantifies HIV RNA copies in blood',
+      indication: 'HIV monitoring, treatment response',
+      normalRange: 'Undetectable (<50 copies/mL)',
+      isNecessaryFor: ['10']
     }
-  ];
+  ], []);
 
-  const availableTreatments: Treatment[] = [
+  const availableTreatments: Treatment[] = useMemo(() => [
     {
       id: 'ddavp',
       name: 'DDAVP (Desmopressin)',
@@ -521,10 +979,167 @@ const Level4 = () => {
       cost: 30,
       indication: 'Long-term anticoagulation',
       isNecessaryFor: []
+    },
+    // New treatments for African hematological cases
+    {
+      id: 'hydroxyurea',
+      name: 'Hydroxyurea',
+      type: 'hemostatic',
+      mechanism: 'Increases fetal hemoglobin production, reduces sickling',
+      dosage: '15-35 mg/kg/day orally',
+      contraindications: ['Pregnancy', 'Severe renal/hepatic impairment'],
+      sideEffects: ['Myelosuppression', 'GI upset', 'Skin hyperpigmentation'],
+      monitoring: ['CBC', 'HbF levels', 'Renal/hepatic function'],
+      cost: 100,
+      indication: 'Sickle cell disease prevention',
+      isNecessaryFor: ['6', '12']
+    },
+    {
+      id: 'pain_management',
+      name: 'Pain Management Protocol',
+      type: 'hemostatic',
+      mechanism: 'Multimodal analgesia for vaso-occlusive crisis',
+      dosage: 'Morphine 0.1-0.15 mg/kg IV q2-4h PRN',
+      contraindications: ['Respiratory depression', 'Severe hepatic impairment'],
+      sideEffects: ['Sedation', 'Constipation', 'Respiratory depression'],
+      monitoring: ['Pain scores', 'Respiratory rate', 'Sedation level'],
+      cost: 150,
+      indication: 'Sickle cell vaso-occlusive crisis',
+      isNecessaryFor: ['6']
+    },
+    {
+      id: 'supportive_care',
+      name: 'Supportive Care',
+      type: 'hemostatic',
+      mechanism: 'Hydration, monitoring, symptomatic treatment',
+      dosage: 'IV fluids, monitoring, symptomatic management',
+      contraindications: ['Volume overload'],
+      sideEffects: ['Fluid overload', 'Electrolyte imbalance'],
+      monitoring: ['Vital signs', 'Fluid balance', 'Electrolytes'],
+      cost: 100,
+      indication: 'General supportive management',
+      isNecessaryFor: ['7', '8', '14']
+    },
+    {
+      id: 'avoid_oxidants',
+      name: 'Oxidant Avoidance',
+      type: 'hemostatic',
+      mechanism: 'Prevent further hemolysis by avoiding triggers',
+      dosage: 'Education and medication review',
+      contraindications: ['None'],
+      sideEffects: ['None'],
+      monitoring: ['Hemolysis markers', 'Clinical symptoms'],
+      cost: 50,
+      indication: 'G6PD deficiency management',
+      isNecessaryFor: ['7']
+    },
+    {
+      id: 'art_optimization',
+      name: 'Antiretroviral Therapy Optimization',
+      type: 'hemostatic',
+      mechanism: 'Optimize HIV treatment to improve immune function',
+      dosage: 'Individualized ART regimen',
+      contraindications: ['Drug interactions', 'Organ dysfunction'],
+      sideEffects: ['GI upset', 'Metabolic changes', 'Drug interactions'],
+      monitoring: ['Viral load', 'CD4 count', 'Drug levels'],
+      cost: 300,
+      indication: 'HIV-associated cytopenias',
+      isNecessaryFor: ['8', '10']
+    },
+    {
+      id: 'artesunate',
+      name: 'Artesunate',
+      type: 'hemostatic',
+      mechanism: 'Antimalarial treatment for severe malaria',
+      dosage: '2.4 mg/kg IV at 0, 12, 24h then daily',
+      contraindications: ['Known hypersensitivity'],
+      sideEffects: ['Delayed hemolysis', 'GI upset', 'Dizziness'],
+      monitoring: ['Parasitemia', 'Hemoglobin', 'Clinical response'],
+      cost: 200,
+      indication: 'Severe malaria treatment',
+      isNecessaryFor: ['9']
+    },
+    {
+      id: 'blood_transfusion',
+      name: 'Blood Transfusion',
+      type: 'blood_product',
+      mechanism: 'Replace red blood cells and improve oxygen delivery',
+      dosage: '10-15 mL/kg packed RBCs',
+      contraindications: ['Volume overload', 'Religious objections'],
+      sideEffects: ['Transfusion reactions', 'Iron overload', 'Infections'],
+      monitoring: ['Hemoglobin', 'Vital signs', 'Transfusion reactions'],
+      cost: 400,
+      indication: 'Severe anemia, acute blood loss',
+      isNecessaryFor: ['9', '10']
+    },
+    {
+      id: 'iron_chelation',
+      name: 'Iron Chelation Therapy',
+      type: 'hemostatic',
+      mechanism: 'Remove excess iron from repeated transfusions',
+      dosage: 'Deferasirox 20-40 mg/kg/day orally',
+      contraindications: ['Severe renal/hepatic impairment'],
+      sideEffects: ['GI upset', 'Renal dysfunction', 'Hearing loss'],
+      monitoring: ['Serum ferritin', 'Renal/hepatic function', 'Audiometry'],
+      cost: 300,
+      indication: 'Transfusion-related iron overload',
+      isNecessaryFor: ['10']
+    },
+    {
+      id: 'wound_care',
+      name: 'Wound Care Management',
+      type: 'hemostatic',
+      mechanism: 'Promote healing of chronic leg ulcers',
+      dosage: 'Daily dressing changes, debridement PRN',
+      contraindications: ['Active infection without antibiotics'],
+      sideEffects: ['Pain during dressing changes'],
+      monitoring: ['Wound healing', 'Signs of infection'],
+      cost: 100,
+      indication: 'Chronic leg ulcers in sickle cell disease',
+      isNecessaryFor: ['12']
+    },
+    {
+      id: 'iv_iron',
+      name: 'Intravenous Iron',
+      type: 'hemostatic',
+      mechanism: 'Rapid iron repletion for severe deficiency',
+      dosage: 'Iron sucrose 200mg IV 2-3 times weekly',
+      contraindications: ['Iron overload', 'Active infection'],
+      sideEffects: ['Infusion reactions', 'Hypotension', 'Nausea'],
+      monitoring: ['Iron studies', 'Hemoglobin', 'Vital signs'],
+      cost: 200,
+      indication: 'Severe iron deficiency anemia',
+      isNecessaryFor: ['13']
+    },
+    {
+      id: 'folic_acid',
+      name: 'Folic Acid Supplementation',
+      type: 'hemostatic',
+      mechanism: 'Correct folate deficiency, support RBC production',
+      dosage: '5mg daily orally',
+      contraindications: ['B12 deficiency (relative)'],
+      sideEffects: ['GI upset (rare)'],
+      monitoring: ['Folate levels', 'Hemoglobin', 'MCV'],
+      cost: 20,
+      indication: 'Folate deficiency anemia',
+      isNecessaryFor: ['13']
+    },
+    {
+      id: 'chelation_therapy',
+      name: 'Heavy Metal Chelation',
+      type: 'hemostatic',
+      mechanism: 'Remove toxic metals from circulation',
+      dosage: 'EDTA or DMSA based on metal type',
+      contraindications: ['Severe renal impairment'],
+      sideEffects: ['Renal toxicity', 'Electrolyte imbalance'],
+      monitoring: ['Metal levels', 'Renal function', 'Electrolytes'],
+      cost: 400,
+      indication: 'Heavy metal poisoning',
+      isNecessaryFor: ['14']
     }
-  ];
+  ], []);
 
-  const availableDiagnoses: Diagnosis[] = [
+  const availableDiagnoses: Diagnosis[] = useMemo(() => [
     {
       id: 'vwd_type1',
       name: 'von Willebrand Disease Type 1',
@@ -575,6 +1190,107 @@ const Level4 = () => {
       treatment: ['Anticoagulation', 'Thrombolysis', 'Supportive care'],
       isCorrectFor: ['3']
     },
+    // African Hematological Diagnoses
+    {
+      id: 'sickle_cell_voc',
+      name: 'Sickle Cell Disease - Vaso-occlusive Crisis',
+      category: 'acquired_disorder',
+      description: 'Acute painful crisis due to sickling of red blood cells',
+      keyFeatures: ['Severe bone pain', 'Anemia', 'Jaundice', 'Family history'],
+      diagnosticCriteria: ['Hemoglobin electrophoresis', 'Sickle cell test', 'Clinical presentation'],
+      treatment: ['Pain management', 'Hydroxyurea', 'Hydration', 'Oxygen'],
+      isCorrectFor: ['6']
+    },
+    {
+      id: 'g6pd_deficiency',
+      name: 'G6PD Deficiency with Acute Hemolytic Anemia',
+      category: 'acquired_disorder',
+      description: 'Enzyme deficiency causing hemolysis after oxidant exposure',
+      keyFeatures: ['Acute hemolysis', 'Dark urine', 'Jaundice', 'Oxidant trigger'],
+      diagnosticCriteria: ['G6PD enzyme assay', 'Hemolysis markers', 'Trigger identification'],
+      treatment: ['Oxidant avoidance', 'Supportive care', 'Transfusion if severe'],
+      isCorrectFor: ['7']
+    },
+    {
+      id: 'hiv_pancytopenia',
+      name: 'HIV-Associated Pancytopenia',
+      category: 'acquired_disorder',
+      description: 'Bone marrow suppression due to HIV infection',
+      keyFeatures: ['Low blood counts', 'Opportunistic infections', 'HIV positive'],
+      diagnosticCriteria: ['CD4 count', 'Bone marrow biopsy', 'HIV viral load'],
+      treatment: ['Antiretroviral therapy', 'Supportive care', 'Growth factors'],
+      isCorrectFor: ['8']
+    },
+    {
+      id: 'severe_malaria',
+      name: 'Severe Malaria with Hemolytic Anemia',
+      category: 'acquired_disorder',
+      description: 'Life-threatening malaria with severe anemia',
+      keyFeatures: ['High fever', 'Severe anemia', 'Parasitemia', 'Organ dysfunction'],
+      diagnosticCriteria: ['Malaria smear', 'Rapid diagnostic test', 'Clinical severity'],
+      treatment: ['Artesunate', 'Blood transfusion', 'Supportive care'],
+      isCorrectFor: ['9']
+    },
+    {
+      id: 'beta_thalassemia',
+      name: 'Beta Thalassemia Major',
+      category: 'bleeding_disorder',
+      description: 'Severe inherited anemia requiring regular transfusions',
+      keyFeatures: ['Severe anemia', 'Growth retardation', 'Splenomegaly', 'Family history'],
+      diagnosticCriteria: ['Hemoglobin electrophoresis', 'Genetic testing', 'Clinical presentation'],
+      treatment: ['Blood transfusion', 'Iron chelation', 'Supportive care'],
+      isCorrectFor: ['10']
+    },
+    {
+      id: 'hiv_thrombocytopenia',
+      name: 'HIV-Associated Thrombocytopenia',
+      category: 'platelet_disorder',
+      description: 'Low platelet count associated with HIV infection',
+      keyFeatures: ['Thrombocytopenia', 'Bleeding tendency', 'HIV positive'],
+      diagnosticCriteria: ['Platelet count', 'CD4 count', 'HIV viral load'],
+      treatment: ['ART optimization', 'Platelet support', 'Steroids if needed'],
+      isCorrectFor: ['11']
+    },
+    {
+      id: 'iron_deficiency_pancytopenia',
+      name: 'Severe Iron Deficiency Anemia with Pancytopenia',
+      category: 'acquired_disorder',
+      description: 'Severe iron deficiency causing multiple cytopenias',
+      keyFeatures: ['Severe anemia', 'Low iron studies', 'Fatigue', 'Infections'],
+      diagnosticCriteria: ['Iron studies', 'Bone marrow biopsy', 'Clinical presentation'],
+      treatment: ['Iron supplementation', 'Nutritional support', 'Treat underlying cause'],
+      isCorrectFor: ['12']
+    },
+    {
+      id: 'sickle_cell_chronic',
+      name: 'Sickle Cell Disease with Chronic Complications',
+      category: 'acquired_disorder',
+      description: 'Chronic complications of sickle cell disease',
+      keyFeatures: ['Chronic pain', 'Leg ulcers', 'Organ damage', 'Anemia'],
+      diagnosticCriteria: ['Hemoglobin electrophoresis', 'Imaging studies', 'Clinical assessment'],
+      treatment: ['Hydroxyurea', 'Wound care', 'Pain management', 'Supportive care'],
+      isCorrectFor: ['13']
+    },
+    {
+      id: 'iron_deficiency_pregnancy',
+      name: 'Severe Iron Deficiency Anemia in Pregnancy',
+      category: 'acquired_disorder',
+      description: 'Severe anemia during pregnancy due to iron deficiency',
+      keyFeatures: ['Severe anemia', 'Pregnancy', 'Fatigue', 'Low iron studies'],
+      diagnosticCriteria: ['Iron studies', 'Hemoglobin level', 'Pregnancy confirmation'],
+      treatment: ['IV iron', 'Folic acid', 'Nutritional counseling'],
+      isCorrectFor: ['14']
+    },
+    {
+      id: 'occupational_pancytopenia',
+      name: 'Occupational Exposure-Related Pancytopenia',
+      category: 'acquired_disorder',
+      description: 'Bone marrow suppression due to toxic exposure',
+      keyFeatures: ['Pancytopenia', 'Occupational exposure', 'Bone marrow suppression'],
+      diagnosticCriteria: ['Heavy metal levels', 'Bone marrow biopsy', 'Exposure history'],
+      treatment: ['Chelation therapy', 'Remove exposure', 'Supportive care'],
+      isCorrectFor: ['15']
+    },
     // Wrong diagnoses
     {
       id: 'antiphospholipid_syndrome',
@@ -586,15 +1302,44 @@ const Level4 = () => {
       treatment: ['Anticoagulation', 'Low-dose aspirin'],
       isCorrectFor: []
     }
-  ];
+  ], []);
+
+  // Memoized filtered data for performance
+  const filteredTests = useMemo(() => 
+    availableTests.filter(test => !eliminatedOptions.tests.includes(test.id)),
+    [availableTests, eliminatedOptions.tests]
+  );
+
+  const filteredDiagnoses = useMemo(() => 
+    availableDiagnoses.filter(diagnosis => !eliminatedOptions.diagnoses.includes(diagnosis.id)),
+    [availableDiagnoses, eliminatedOptions.diagnoses]
+  );
+
+  const filteredTreatments = useMemo(() => 
+    availableTreatments.filter(treatment => !eliminatedOptions.treatments.includes(treatment.id)),
+    [availableTreatments, eliminatedOptions.treatments]
+  );
+
+  // Memoized calculations
+  const totalTestCost = useMemo(() => 
+    selectedTests.reduce((total, test) => total + test.cost, 0),
+    [selectedTests]
+  );
+
+  const totalTreatmentCost = useMemo(() => 
+    selectedTreatments.reduce((total, treatment) => total + treatment.cost, 0),
+    [selectedTreatments]
+  );
 
   const startGame = () => {
+    const shuffled = [...patients].sort(() => Math.random() - 0.5).slice(0, 5);
+    setActivePatients(shuffled);
     setGameStarted(true);
-    setCurrentPatient(patients[0]);
-    setGameSession(prev => ({ ...prev, currentPatientIndex: 0 }));
+    setCurrentPatient(shuffled[0]);
+    setGameSession(prev => ({ ...prev, currentPatientIndex: 0, totalPatients: 5 }));
     toast({
       title: "🩺 Financial Logic Challenge Started!",
-      description: `You have ${gameSession.startingBudget} QUID to diagnose and treat ${gameSession.totalPatients} patients. Spend wisely!`,
+      description: `You have ${gameSession.startingBudget} QUID to diagnose and treat 5 patients. Spend wisely!`,
     });
   };
 
@@ -811,6 +1556,182 @@ const Level4 = () => {
     });
   }, [currentPatient, toast]);
 
+  const calculateMinimumCostForPatient = useCallback((patient: Patient) => {
+    const necessaryTestsCost = patient.necessaryTests.reduce((total, testId) => {
+      const test = availableTests.find(t => t.id === testId);
+      return total + (test?.cost || 0);
+    }, 0);
+    
+    const necessaryTreatmentsCost = patient.necessaryTreatments.reduce((total, treatmentId) => {
+      const treatment = availableTreatments.find(t => t.id === treatmentId);
+      return total + (treatment?.cost || 0);
+    }, 0);
+    
+    return necessaryTestsCost + necessaryTreatmentsCost;
+  }, [availableTests, availableTreatments]);
+
+  const evaluateCaseCompletion = useCallback(() => {
+    if (!currentPatient || !selectedDiagnosis) return null;
+
+    // Check if diagnosis is correct
+    const diagnosisCorrect = selectedDiagnosis.isCorrectFor.includes(currentPatient.id);
+    
+    // Check if all necessary tests were ordered
+    const necessaryTestsOrdered = currentPatient.necessaryTests.every(testId => 
+      selectedTests.some(test => test.id === testId)
+    );
+    
+    // Check if all necessary treatments were selected
+    const necessaryTreatmentsSelected = currentPatient.necessaryTreatments.every(treatmentId => 
+      selectedTreatments.some(treatment => treatment.id === treatmentId)
+    );
+    
+    // Calculate unnecessary tests and treatments
+    const unnecessaryTests = selectedTests.filter(test => 
+      !currentPatient.necessaryTests.includes(test.id)
+    );
+    const unnecessaryTreatments = selectedTreatments.filter(treatment => 
+      !currentPatient.necessaryTreatments.includes(treatment.id)
+    );
+    
+    // Calculate budget used for this case
+    const testsSpent = selectedTests.reduce((total, test) => total + test.cost, 0);
+    const treatmentsSpent = selectedTreatments.reduce((total, treatment) => total + treatment.cost, 0);
+    const budgetUsed = testsSpent + treatmentsSpent;
+    
+    // Calculate optimal cost
+    const optimalCost = calculateMinimumCostForPatient(currentPatient);
+    const efficiency = optimalCost > 0 ? (optimalCost / budgetUsed) * 100 : 100;
+    
+    // Determine overall success
+    const caseSuccess = diagnosisCorrect && necessaryTestsOrdered && necessaryTreatmentsSelected;
+    
+    // Calculate score change
+    let scoreChange = 0;
+    if (diagnosisCorrect) scoreChange += 300;
+    if (necessaryTestsOrdered) scoreChange += 200;
+    if (necessaryTreatmentsSelected) scoreChange += 200;
+    if (efficiency >= 90) scoreChange += 100; // Efficiency bonus
+    
+    // Penalties
+    scoreChange -= unnecessaryTests.length * 50;
+    scoreChange -= unnecessaryTreatments.length * 75;
+    
+    // Generate feedback message
+    let message = "";
+    let details = "";
+    
+    if (caseSuccess) {
+      message = "🎉 Excellent Work! Case Completed Successfully!";
+      details = `Perfect diagnosis and treatment plan! You correctly identified ${currentPatient.correctDiagnosis} and provided optimal care.`;
+      if (efficiency >= 90) {
+        details += " Outstanding cost efficiency!";
+      }
+    } else {
+      message = "⚠️ Case Completed - Areas for Improvement";
+      const issues = [];
+      if (!diagnosisCorrect) issues.push("incorrect diagnosis");
+      if (!necessaryTestsOrdered) issues.push("missing required tests");
+      if (!necessaryTreatmentsSelected) issues.push("incomplete treatment plan");
+      details = `Issues identified: ${issues.join(", ")}. The correct diagnosis was ${currentPatient.correctDiagnosis}.`;
+    }
+    
+    if (unnecessaryTests.length > 0 || unnecessaryTreatments.length > 0) {
+      details += ` Consider cost optimization - ${unnecessaryTests.length} unnecessary tests and ${unnecessaryTreatments.length} unnecessary treatments were selected.`;
+    }
+    
+    return {
+      success: caseSuccess,
+      message,
+      details,
+      scoreChange,
+      budgetUsed,
+      efficiency: Math.round(efficiency),
+      diagnosisCorrect,
+      necessaryTestsOrdered,
+      necessaryTreatmentsSelected
+    };
+  }, [currentPatient, selectedDiagnosis, selectedTests, selectedTreatments, calculateMinimumCostForPatient]);
+
+  const autoProgressToNextCase = useCallback(() => {
+    // Evaluate current case completion first
+    const caseEvaluation = evaluateCaseCompletion();
+    
+    if (caseEvaluation) {
+      // Update score based on case performance
+      setGameSession(prev => ({
+        ...prev,
+        totalScore: prev.totalScore + caseEvaluation.scoreChange
+      }));
+      
+      // Show case completion feedback
+      setCaseCompletionResult({
+        success: caseEvaluation.success,
+        message: caseEvaluation.message,
+        details: caseEvaluation.details,
+        scoreChange: caseEvaluation.scoreChange,
+        budgetUsed: caseEvaluation.budgetUsed
+      });
+      setShowCaseCompletionDialog(true);
+      return; // Stop here to show feedback dialog
+    }
+    
+    // This function will be called again from the dialog to actually progress
+    proceedToNextCase();
+  }, [evaluateCaseCompletion]);
+  
+  const proceedToNextCase = useCallback(() => {
+    const nextIndex = gameSession.currentPatientIndex + 1;
+    
+    if (nextIndex >= activePatients.length) {
+      // Game completed
+      setLevel4Complete(true);
+      setShowCompletionDialog(true);
+      return;
+    }
+
+    // Check if budget is insufficient for next case
+    const nextPatient = activePatients[nextIndex];
+    const estimatedCostForNextCase = calculateMinimumCostForPatient(nextPatient);
+    
+    if (gameSession.remainingBudget < estimatedCostForNextCase) {
+      toast({
+        title: "Insufficient Budget! 💰",
+        description: `Need ${estimatedCostForNextCase} QUID for next case, but only ${gameSession.remainingBudget} QUID remaining. Game Over!`,
+        variant: "destructive",
+      });
+      setLevel4Complete(true);
+      setShowCompletionDialog(true);
+      return;
+    }
+
+    // Progress to next case
+    setGameSession(prev => ({
+      ...prev,
+      currentPatientIndex: nextIndex,
+      completedCases: prev.completedCases + 1
+    }));
+    
+    // Reset selections for new patient
+    setSelectedTests([]);
+    setSelectedDiagnosis(null);
+    setSelectedTreatments([]);
+    setShowPatientDetails(false);
+    setShowLabResults(false);
+    setShowDiagnosisOptions(false);
+    setShowTreatmentOptions(false);
+    setRevealedSections({});
+    setEliminatedOptions({ tests: [], diagnoses: [], treatments: [] });
+    
+    // Set new patient
+    setCurrentPatient(activePatients[nextIndex]);
+    
+    toast({
+      title: "New Patient! 👩‍⚕️",
+      description: `Case ${nextIndex + 1} of ${activePatients.length}. Budget: ${gameSession.remainingBudget} QUID`,
+    });
+  }, [gameSession, activePatients, calculateMinimumCostForPatient, toast]);
+
   const selectTreatment = useCallback((treatment: Treatment) => {
     if (!currentPatient) return;
 
@@ -853,11 +1774,14 @@ const Level4 = () => {
       newSelectedTreatments.some(selectedTreatment => selectedTreatment.id === treatmentId)
     );
     
-    if (necessaryTreatmentsSelected && isNecessary) {
+    // Also check if diagnosis has been made
+    const diagnosisMade = selectedDiagnosis !== null;
+    
+    if (necessaryTreatmentsSelected && isNecessary && diagnosisMade) {
       setTimeout(() => {
         toast({
           title: "Treatment Complete! 🏥",
-          description: "Patient successfully treated. Moving to next case...",
+          description: "Patient case ready for evaluation. Proceeding to case review...",
         });
         
         setTimeout(() => {
@@ -867,10 +1791,27 @@ const Level4 = () => {
     }
   }, [currentPatient, gameSession.remainingBudget, selectedTreatments, toast, autoProgressToNextCase]);
 
-  const autoProgressToNextCase = () => {
+  const skipToNextCase = useCallback(() => {
+    if (!currentPatient) return;
+
+    // Deduct the full minimum required budget as penalty for skipping
+    const skipPenalty = currentPatient.minimumRequiredBudget;
+    
+    setGameSession(prev => ({
+      ...prev,
+      remainingBudget: Math.max(0, prev.remainingBudget - skipPenalty),
+      totalScore: prev.totalScore - 100 // Additional score penalty for skipping
+    }));
+
+    toast({
+      title: "Case Skipped! ⏭️",
+      description: `Penalty: ${skipPenalty} QUID deducted and -100 points for skipping case.`,
+      variant: "destructive",
+    });
+    
     const nextIndex = gameSession.currentPatientIndex + 1;
     
-    if (nextIndex >= patients.length) {
+    if (nextIndex >= activePatients.length) {
       // Game completed
       setLevel4Complete(true);
       setShowCompletionDialog(true);
@@ -878,59 +1819,78 @@ const Level4 = () => {
     }
 
     // Check if budget is insufficient for next case
-    const nextPatient = patients[nextIndex];
+    const nextPatient = activePatients[nextIndex];
     const estimatedCostForNextCase = calculateMinimumCostForPatient(nextPatient);
     
-    if (gameSession.remainingBudget < estimatedCostForNextCase) {
+    if ((gameSession.remainingBudget - skipPenalty) < estimatedCostForNextCase) {
       toast({
         title: "Insufficient Budget! 💰",
-        description: `Cannot proceed to next case. Budget too low for proper treatment.`,
+        description: `Need ${estimatedCostForNextCase} QUID for next case, but only ${gameSession.remainingBudget - skipPenalty} QUID remaining. Game Over!`,
         variant: "destructive",
       });
-      
-      setTimeout(() => {
-        setLevel4Complete(true);
-        setShowCompletionDialog(true);
-      }, 2000);
+      setLevel4Complete(true);
+      setShowCompletionDialog(true);
       return;
     }
 
-    setCurrentPatient(nextPatient);
-    setGameSession(prev => ({ 
-      ...prev, 
+    // Progress to next case directly without evaluation
+    setGameSession(prev => ({
+      ...prev,
       currentPatientIndex: nextIndex,
-      completedCases: prev.completedCases + 1
+      completedCases: prev.completedCases + 1,
+      remainingBudget: Math.max(0, prev.remainingBudget - skipPenalty)
     }));
     
-    // Reset case-specific states
+    // Reset selections for new patient
     setSelectedTests([]);
-    setTestResults({});
     setSelectedDiagnosis(null);
     setSelectedTreatments([]);
+    setShowPatientDetails(false);
+    setShowLabResults(false);
+    setShowDiagnosisOptions(false);
+    setShowTreatmentOptions(false);
     setRevealedSections({});
+    setEliminatedOptions({ tests: [], diagnoses: [], treatments: [] });
+    
+    // Set new patient
+    setCurrentPatient(activePatients[nextIndex]);
     
     toast({
-      title: "New Case Study! 📋",
-      description: `Now treating ${nextPatient.name}. Case ${nextIndex + 1} of ${gameSession.totalPatients}`,
+      title: "New Patient! 👩‍⚕️",
+      description: `Case ${nextIndex + 1} of ${activePatients.length}. Budget: ${Math.max(0, gameSession.remainingBudget - skipPenalty)} QUID`,
     });
-  };
+  }, [gameSession, activePatients, calculateMinimumCostForPatient, currentPatient, toast]);
 
   const nextCase = () => {
+    skipToNextCase();
+  };
+  
+  const completeCurrentCase = () => {
+    if (!selectedDiagnosis) {
+      toast({
+        title: "Diagnosis Required! 🩺",
+        description: "Please select a diagnosis before completing the case.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (selectedTreatments.length === 0) {
+      toast({
+        title: "Treatment Required! 💊",
+        description: "Please select at least one treatment before completing the case.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     autoProgressToNextCase();
   };
-
-  const calculateMinimumCostForPatient = (patient: Patient) => {
-    const necessaryTestsCost = patient.necessaryTests.reduce((total, testId) => {
-      const test = availableTests.find(t => t.id === testId);
-      return total + (test?.cost || 0);
-    }, 0);
-    
-    const necessaryTreatmentsCost = patient.necessaryTreatments.reduce((total, treatmentId) => {
-      const treatment = availableTreatments.find(t => t.id === treatmentId);
-      return total + (treatment?.cost || 0);
-    }, 0);
-    
-    return necessaryTestsCost + necessaryTreatmentsCost;
+  
+  const handleCaseCompletionDialogClose = () => {
+    setShowCaseCompletionDialog(false);
+    setCaseCompletionResult(null);
+    proceedToNextCase();
   };
 
   const toggleSection = (section: string) => {
@@ -952,10 +1912,10 @@ const Level4 = () => {
     setRevealedSections({});
     setEliminatedOptions({ tests: [], diagnoses: [], treatments: [] });
     setGameSession({
-      totalPatients: 5,
+      totalPatients: 15,
       currentPatientIndex: 0,
-      startingBudget: 3500,
-      remainingBudget: 3500,
+      startingBudget: 10000,
+      remainingBudget: 10000,
       hintsUsed: 0,
       lifelinesUsed: 0,
       eliminationsUsed: { tests: 0, diagnoses: 0, treatments: 0 },
@@ -1092,15 +2052,7 @@ const Level4 = () => {
               </Button>
               
               <Button 
-                onClick={nextCase}
-                className="bg-blue-600 hover:bg-blue-700 transform hover:scale-105 transition-all duration-200"
-              >
-                <FileText className="h-4 w-4 mr-2" />
-                Next Case Study
-              </Button>
-              
-              <Button 
-                onClick={nextCase}
+                onClick={completeCurrentCase}
                 className={`transform hover:scale-105 transition-all duration-200 ${
                   selectedDiagnosis && selectedTreatments.length > 0
                     ? 'bg-green-600 hover:bg-green-700'
@@ -1108,9 +2060,17 @@ const Level4 = () => {
                 }`}
                 disabled={!selectedDiagnosis || selectedTreatments.length === 0}
               >
-                <Home className="h-4 w-4 mr-2" />
-                Discharge Patient Home
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Complete Case
               </Button>
+              
+              <Button 
+                 onClick={skipToNextCase}
+                 className="bg-blue-600 hover:bg-blue-700 transform hover:scale-105 transition-all duration-200"
+               >
+                 <FileText className="h-4 w-4 mr-2" />
+                 Skip to Next Case
+               </Button>
             </div>
 
             {currentPatient && (
@@ -1197,9 +2157,7 @@ const Level4 = () => {
                     
                     {revealedSections['tests'] && (
                       <div className="mt-4 space-y-3">
-                        {availableTests
-                          .filter(test => !eliminatedOptions.tests.includes(test.id))
-                          .map((test) => (
+                        {filteredTests.map((test) => (
                           <div key={test.id} className="bg-white/5 p-3 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-200">
                             <div className="flex justify-between items-center mb-2">
                               <h4 className="text-white font-bold text-sm">{test.name}</h4>
@@ -1251,9 +2209,7 @@ const Level4 = () => {
                     
                     {revealedSections['diagnosis'] && (
                       <div className="mt-4 space-y-3">
-                        {availableDiagnoses
-                          .filter(diagnosis => !eliminatedOptions.diagnoses.includes(diagnosis.id))
-                          .map((diagnosis) => (
+                        {filteredDiagnoses.map((diagnosis) => (
                           <div 
                             key={diagnosis.id} 
                             className={`bg-white/5 p-3 rounded-lg border border-white/10 cursor-pointer hover:bg-white/10 transition-all duration-200 transform hover:scale-105 ${
@@ -1297,9 +2253,7 @@ const Level4 = () => {
                     
                     {revealedSections['treatment'] && (
                       <div className="mt-4 space-y-3">
-                        {availableTreatments
-                          .filter(treatment => !eliminatedOptions.treatments.includes(treatment.id))
-                          .map((treatment) => (
+                        {filteredTreatments.map((treatment) => (
                           <div key={treatment.id} className="bg-white/5 p-3 rounded-lg border border-white/10 hover:bg-white/10 transition-all duration-200">
                             <div className="flex justify-between items-center mb-2">
                               <h4 className="text-white font-bold text-sm">{treatment.name}</h4>
@@ -1342,17 +2296,93 @@ const Level4 = () => {
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction 
-              onClick={() => navigate('/')}
+              onClick={async () => {
+                const { signOut } = useAuth();
+                await signOut();
+                navigate('/games-quizzes');
+              }}
               className="bg-red-600 hover:bg-red-700"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              Exit Game
+              EXIT GAME
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Completion Dialog */}
+      {/* Case Completion Feedback Dialog */}
+      <AlertDialog open={showCaseCompletionDialog} onOpenChange={() => {}}>
+        <AlertDialogContent className="max-w-2xl bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 border border-blue-400/30 backdrop-blur-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className={`text-center text-2xl font-bold ${
+              caseCompletionResult?.success ? 'text-green-400' : 'text-yellow-400'
+            }`}>
+              {caseCompletionResult?.message}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-lg text-gray-300">
+              {caseCompletionResult?.details}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          
+          {caseCompletionResult && (
+            <div className="py-6">
+              <div className="grid grid-cols-2 gap-4 text-center mb-4">
+                <div className={`p-4 rounded-lg border ${
+                  caseCompletionResult.success 
+                    ? 'bg-green-600/20 border-green-400/30' 
+                    : 'bg-yellow-600/20 border-yellow-400/30'
+                }`}>
+                  <div className={`text-2xl font-bold ${
+                    caseCompletionResult.scoreChange >= 0 ? 'text-green-400' : 'text-red-400'
+                  }`}>
+                    {caseCompletionResult.scoreChange >= 0 ? '+' : ''}{caseCompletionResult.scoreChange}
+                  </div>
+                  <div className="text-sm text-gray-300">Score Change</div>
+                </div>
+                <div className="bg-blue-600/20 p-4 rounded-lg border border-blue-400/30">
+                  <div className="text-2xl font-bold text-blue-400">{caseCompletionResult.budgetUsed}</div>
+                  <div className="text-sm text-gray-300">QUID Spent</div>
+                </div>
+              </div>
+              
+              <div className="text-center">
+                <div className="text-lg font-semibold text-white mb-2">
+                  Current Game Status
+                </div>
+                <div className="grid grid-cols-3 gap-4 text-sm">
+                  <div className="bg-white/10 p-3 rounded-lg">
+                    <div className="text-xl font-bold text-white">{gameSession.totalScore}</div>
+                    <div className="text-gray-300">Total Score</div>
+                  </div>
+                  <div className="bg-white/10 p-3 rounded-lg">
+                    <div className="text-xl font-bold text-white">{gameSession.remainingBudget}</div>
+                    <div className="text-gray-300">Budget Left</div>
+                  </div>
+                  <div className="bg-white/10 p-3 rounded-lg">
+                    <div className="text-xl font-bold text-white">{gameSession.currentPatientIndex + 1}/{patients.length}</div>
+                    <div className="text-gray-300">Cases</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <AlertDialogFooter className="flex justify-center">
+            <AlertDialogAction 
+              onClick={handleCaseCompletionDialogClose}
+              className={`${
+                caseCompletionResult?.success 
+                  ? 'bg-green-600 hover:bg-green-700' 
+                  : 'bg-blue-600 hover:bg-blue-700'
+              } text-white font-semibold px-8 py-2`}
+            >
+              {gameSession.currentPatientIndex + 1 >= activePatients.length ? 'View Final Results' : 'Continue to Next Case'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Game Completion Dialog */}
       <AlertDialog open={showCompletionDialog} onOpenChange={setShowCompletionDialog}>
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
@@ -1382,19 +2412,31 @@ const Level4 = () => {
           </div>
 
           <AlertDialogFooter className="flex justify-center space-x-4">
-            <AlertDialogAction 
+<AlertDialogAction 
               onClick={resetLevel}
               className="bg-blue-600 hover:bg-blue-700"
             >
               <RotateCcw className="h-4 w-4 mr-2" />
               Play Again
             </AlertDialogAction>
-            <AlertDialogCancel 
-              onClick={() => navigate('/')}
+<AlertDialogAction 
+              onClick={() => navigate('/clotquest')}
+              className="bg-green-600 hover:bg-green-700"
             >
               <Home className="h-4 w-4 mr-2" />
-              Main Menu
-            </AlertDialogCancel>
+              GO BACK HOME
+            </AlertDialogAction>
+<AlertDialogAction 
+              onClick={async () => {
+                const { signOut } = useAuth();
+                await signOut();
+                navigate('/games-quizzes');
+              }}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              EXIT GAME
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -1402,4 +2444,4 @@ const Level4 = () => {
   );
 };
 
-export default Level4;
+export default memo(Level4);

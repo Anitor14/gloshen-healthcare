@@ -56,7 +56,7 @@ import FractureFury from '../pages/FractureFury';
 import MedicalDemo from '../pages/MedicalDemo';
 import ThreeDModelBonesPage from '../pages/ThreeDModelBonesPage';
 import SurgicalTrainingPrecision from '../components/games/SurgicalTrainingPrecision';
-import GamesList from '../pages/GamesList';
+
 import FertilitySimulatorPage from '../pages/FertilitySimulatorPage';
 import ClotQuestPage from '../pages/ClotQuestPage';
 import ClotQuestLevel1Page from '../pages/ClotQuestLevel1Page';
@@ -89,6 +89,7 @@ export const RoutesConfig = () => (
         <Route path="/courses" element={<CourseEnrollment />} />
         <Route path="/job-board" element={<JobBoard />} />
         <Route path="/community-forum" element={<CommunityForum />} />
+        <Route path="/community" element={<CommunityForum />} />
         <Route path="/games-quizzes" element={<GamesAndQuizzes />} />
         <Route path="/diagnosis-detective" element={<DiagnosisDetective />} />
 
@@ -106,15 +107,16 @@ export const RoutesConfig = () => (
         <Route path="/games" element={<GamesAndQuizzes />} />
         <Route path="/quizzes" element={<GamesAndQuizzes />} />
         <Route path="/locum-practice-simulator" element={<LocumPracticeSimulator />} />
-        <Route path="/games-list" element={<GamesList />} />
+
         <Route path="/surgical-training" element={<SurgicalTrainingPrecision />} />
         <Route path="/surgical-training-precision" element={<SurgicalTrainingPrecision />} />
         <Route path="/games/fertility-simulator" element={<FertilitySimulatorPage />} />
         <Route path="/games/clotquest" element={<ClotQuestPage />} />
-        <Route path="/level1" element={<ClotQuestLevel1Page />} />
-        <Route path="/level2" element={<ClotQuestLevel2Page />} />
-        <Route path="/level3" element={<ClotQuestLevel3Page />} />
-        <Route path="/level4" element={<ClotQuestLevel4Page />} />
+            <Route path="/clotquest" element={<ClotQuestPage />} />
+        <Route path="/clotquest/level1" element={<ClotQuestLevel1Page />} />
+        <Route path="/clotquest/level2" element={<ClotQuestLevel2Page />} />
+        <Route path="/clotquest/level3" element={<ClotQuestLevel3Page />} />
+        <Route path="/clotquest/level4" element={<ClotQuestLevel4Page />} />
 
         <Route path="/blog" element={<Blog />} />
         <Route path="/feedback" element={<GeneralFeedbackForm />} />

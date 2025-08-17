@@ -101,7 +101,7 @@ const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
   { name: 'chaos_pendulum', positions: [[-225, -150], [225, 150], [0, 0]], balls: 3, time: 15, hint: 'Navigate chaotic motion patterns', surgicalContext: 'Emergency surgery under unpredictable conditions', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'chaotic', amplitude: 75, frequency: 1.2, count: 3 } },
   
   // Level 23 - Master Oscillation (ENHANCED: 50% faster oscillation + 50% wider spacing)
-  { name: 'master_oscillation', positions: [[-300, -225], [300, -225], [-150, 225], [150, 225]], balls: 4, time: 20, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 90, frequency: 0.9, count: 4 } }
+  { name: 'master_oscillation', positions: [[-300, -225], [300, -225], [-150, 225], [150, 225]], balls: 4, time: 20, hint: 'Ultimate dynamic precision test', surgicalContext: 'Master-level surgical precision under all motion types', difficulty: 'expert', phase: 2, levelType: 'oscillating', oscillation: { type: 'mixed', amplitude: 90, frequency: 0.9, count: 4 } },
 
   // ============ PHASE 3: SCALPEL CUTTING (Levels 24-28) ============
   // Level 24 - Vertical Cut
@@ -118,7 +118,9 @@ const SURGICAL_2D_LEVELS: Shape2DConfig[] = [
   
   // Level 28 - Suture Pattern
   { name: 'cut_suture', positions: [[-200, -100], [0, 100], [200, -100]], balls: 0, time: 12, hint: 'Execute complex suture preparation cuts', surgicalContext: 'Advanced wound closure preparation', difficulty: 'expert', phase: 3, levelType: 'cutting', cutting: { type: 'suture_pattern', tremor_tolerance: 6 } }
-];interface Ball2D {
+];
+
+interface Ball2D {
   id: number;
   x: number;
   y: number;

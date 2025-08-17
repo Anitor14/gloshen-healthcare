@@ -66,7 +66,7 @@ import FractureFury from '../pages/FractureFury';
 import MedicalDemo from '../pages/MedicalDemo';
 import ThreeDModelBonesPage from '../pages/ThreeDModelBonesPage';
 import SurgicalTrainingPrecision from './games/SurgicalTrainingPrecision';
-import GamesList from '../pages/GamesList';
+
 import FertilitySimulatorPage from '../pages/FertilitySimulatorPage';
 import ClotQuestPage from '../pages/ClotQuestPage';
 import ClotQuestLevel1Page from '../pages/ClotQuestLevel1Page';

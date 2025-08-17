@@ -993,10 +993,14 @@ const Level3 = () => {
                 Final Level
               </AlertDialogAction>
             )}
-            <AlertDialogCancel onClick={() => navigate('/')}>
+            <AlertDialogAction onClick={() => navigate('/clotquest')}>
               <Target className="h-4 w-4 mr-2" />
-              Main Menu
-            </AlertDialogCancel>
+              GO BACK HOME
+            </AlertDialogAction>
+            <AlertDialogAction onClick={() => navigate('/games-quizzes')}>
+              <LogOut className="h-4 w-4 mr-2" />
+              EXIT GAME
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

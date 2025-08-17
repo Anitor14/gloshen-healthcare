@@ -323,7 +323,7 @@ const VirtualLaboratory: React.FC<VirtualLaboratoryProps> = React.memo(({
             ))}
           </div>
         </CardContent>
-      </GlassmorphicCard></div>
+      </GlassmorphicCard>
     </div>
   );
 });

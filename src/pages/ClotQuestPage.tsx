@@ -36,7 +36,7 @@ const ClotQuestPage: React.FC = () => {
       description: "Master the intricate coagulation cascade through interactive drag-and-drop gameplay. Learn each factor's role in hemostasis.",
       level: "Level 1",
       difficulty: "Beginner",
-      route: "/level1",
+      route: "/clotquest/level1",
       completionRate: 78,
       rating: 4.8,
       isHot: true,
@@ -51,7 +51,7 @@ const ClotQuestPage: React.FC = () => {
       description: "Master laboratory diagnostics for coagulation disorders in this challenging game.",
       level: "Level 2",
       difficulty: "Intermediate", 
-      route: "/level2",
+      route: "/clotquest/level2",
       completionRate: 65,
       rating: 4.6,
       isLive: true,
@@ -66,7 +66,7 @@ const ClotQuestPage: React.FC = () => {
       description: "Learn anticoagulation therapy through strategic gameplay and clinical scenarios.",
       level: "Level 3", 
       difficulty: "Advanced",
-      route: "/level3",
+      route: "/clotquest/level3",
       completionRate: 52,
       rating: 4.9,
       isHot: true,
@@ -81,7 +81,7 @@ const ClotQuestPage: React.FC = () => {
       description: "Diagnose and manage bleeding disorders through immersive clinical simulations.",
       level: "Level 4",
       difficulty: "Expert",
-      route: "/level4", 
+      route: "/clotquest/level4", 
       completionRate: 41,
       rating: 4.7,
       isLive: true,
@@ -118,7 +118,7 @@ const ClotQuestPage: React.FC = () => {
                 From coagulation cascades to bleeding disorders, become the ultimate blood clot commander!
               </p>
               <div className="space-x-4">
-                <Button onClick={() => handleGameSelect('/level1')} className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg">
+                <Button onClick={() => handleGameSelect('/clotquest/level1')} className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg">
                   Start Learning
                 </Button>
                 <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 backdrop-blur-sm">
