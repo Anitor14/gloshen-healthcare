@@ -137,6 +137,7 @@ const RoutesConfig = () => {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/login" element={<SignInPage />} />
+          <Route path="/verify-account" element={<VerifyAccountPage />} />
           <Route path="/sitemap" element={<Sitemap />} />
           <Route path="/signed-out" element={<SignedOutPage />} />
           <Route path="/profile-completion" element={<ProfileCompletion />} />
@@ -240,3 +241,4 @@ const SignUp = lazy(() => import("../pages/SignUpPage"));
 const SignInPage = lazy(() => import("../pages/SignInPage"));
 const EmployerDashboard = lazy(() => import("../pages/EmployerDashboard"));
 const LocumPracticeSimulator = lazy(() => import("../components/LocumPracticeSimulator"));
+const VerifyAccountPage = lazy(() => import("../pages/VerifyAccountPage"));

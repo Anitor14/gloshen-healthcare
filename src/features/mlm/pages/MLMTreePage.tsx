@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Copy, Users, DollarSign, Share2, Link as LinkIcon, Trophy, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import PreHeader from '@/components/PreHeader';
+import AffiliateLinksManager from '@/components/AffiliateLinksManager';
 import { uinSystem, UINUser, MLMTreeNode } from '@/services/uinSystem';
 import { quidSystem } from '@/services/quidSystem';
 import { mlmAgent } from '@/services/mlm/mlmAgent';
@@ -18,7 +19,6 @@ interface MLMTreePageProps {
 const MLMTreePage: React.FC<MLMTreePageProps> = ({ userUIN = '1A2' }) => {
   const [user, setUser] = useState<UINUser | null>(null);
   const [mlmTree, setMLMTree] = useState<MLMTreeNode | null>(null);
-  const [affiliateLink, setAffiliateLink] = useState('');
   const [mlmStats, setMLMStats] = useState({
     totalDownlines: 0,
     directDownlines: 0,
@@ -44,32 +44,12 @@ const MLMTreePage: React.FC<MLMTreePageProps> = ({ userUIN = '1A2' }) => {
     const tree = uinSystem.getMLMTree(userUIN);
     setMLMTree(tree);
 
-    // Generate affiliate link
-    const domain = window.location.origin;
-    const link = `${domain}/signup?affiliate=${userUIN}&uin=${userUIN}`;
-    setAffiliateLink(link);
-
     // Get MLM stats
     const stats = mlmAgent.getMLMStats(userUIN);
     setMLMStats(stats);
   };
 
-  const copyAffiliateLink = () => {
-    navigator.clipboard.writeText(affiliateLink);
-    toast.success('Affiliate link copied to clipboard!');
-  };
 
-  const shareAffiliateLink = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: 'Join GLOHSEN Healthcare Platform',
-        text: 'Join the leading healthcare professionals platform with my referral link!',
-        url: affiliateLink,
-      });
-    } else {
-      copyAffiliateLink();
-    }
-  };
 
   const renderTreeNode = (node: MLMTreeNode, level: number = 0) => {
     const isCurrentUser = node.uin === userUIN;
@@ -208,50 +188,10 @@ const MLMTreePage: React.FC<MLMTreePageProps> = ({ userUIN = '1A2' }) => {
             </Card>
           </div>
 
-          {/* Affiliate Link Section */}
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="flex items-center text-[#ea384c]">
-                <Share2 className="w-5 h-5 mr-2" />
-                Your Affiliate Link
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center space-x-2">
-                <Input
-                  value={affiliateLink}
-                  readOnly
-                  className="flex-1 font-mono text-sm"
-                />
-                <Button
-                  onClick={copyAffiliateLink}
-                  variant="outline"
-                  className="flex items-center space-x-2"
-                >
-                  <Copy className="w-4 h-4" />
-                  <span>Copy</span>
-                </Button>
-                <Button
-                  onClick={shareAffiliateLink}
-                  className="bg-[#D4AF37] hover:bg-[#B8941F] text-black flex items-center space-x-2"
-                >
-                  <Share2 className="w-4 h-4" />
-                  <span>Share</span>
-                </Button>
-              </div>
-              <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                <p>
-                  Share this link with healthcare professionals to earn MLM bonuses when they:
-                </p>
-                <ul className="list-disc list-inside mt-2 space-y-1">
-                  <li>Sign up for the platform</li>
-                  <li>Complete job assignments</li>
-                  <li>Purchase courses</li>
-                  <li>Make any platform transactions</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Affiliate Links Manager */}
+          <div className="mb-8">
+            <AffiliateLinksManager />
+          </div>
 
           {/* Generation Breakdown */}
           <Card className="mb-8">
@@ -312,14 +252,8 @@ const MLMTreePage: React.FC<MLMTreePageProps> = ({ userUIN = '1A2' }) => {
                     No Network Yet
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 mb-4">
-                    Start building your network by sharing your affiliate link with healthcare professionals.
+                    Start building your network by sharing your affiliate link with healthcare professionals. Use the Affiliate Links Manager above to generate and share your links.
                   </p>
-                  <Button
-                    onClick={shareAffiliateLink}
-                    className="bg-[#D4AF37] hover:bg-[#B8941F] text-black"
-                  >
-                    Share Your Link
-                  </Button>
                 </div>
               )}
             </CardContent>

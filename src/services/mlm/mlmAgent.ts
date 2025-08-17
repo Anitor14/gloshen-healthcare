@@ -1,5 +1,11 @@
 // MLM PURSE-TRANSACTION AI AGENT
 // Handles all transactions, purse functionalities, and MLM operations across the platform
+// 
+// Aim: Manage all MLM transactions, purse operations, and commission distributions
+// Input: Transaction requests, user registrations, payment processing
+// Output: Processed transactions with MLM bonuses distributed according to pyramid structure
+// Logic: 1.25% total MLM bonus (0.25% per upline × 4 levels + remainder to NUMERO UNO)
+// Guardrail: Validate UIN uniqueness, enforce email/phone requirements, prevent circular references
 
 import { uinSystem, UINUser } from './uinSystem';
 import { quidSystem, QUIDTransaction, QUIDPurse } from './quidSystem';
@@ -17,12 +23,15 @@ export interface MLMTransactionRequest {
 export interface MLMTransactionResult {
   success: boolean;
   transaction?: QUIDTransaction;
+  transactionId?: string;
   error?: string;
   mlmBonuses?: Array<{
     recipientUIN: string;
     amount: number;
     level: number;
   }>;
+  netAmount?: number;
+  mlmDeduction?: number;
 }
 
 export interface MLMStats {
@@ -35,6 +44,16 @@ export interface MLMStats {
     count: number;
     totalEarnings: number;
   }>;
+}
+
+export interface MLMUserRegistrationRequest {
+  email: string;
+  phoneNumber: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  uplineUIN?: string;
+  preferredCurrency?: string;
 }
 
 export class MLMPurseTransactionAgent {
@@ -52,34 +71,49 @@ export class MLMPurseTransactionAgent {
   }
 
   // Initialize new user in both UIN and QUID systems
-  public initializeNewUser(
-    email: string,
-    phoneNumber: string,
-    firstName: string,
-    lastName: string,
-    role: string,
-    uplineUIN?: string,
-    preferredCurrency: string = 'USD'
-  ): { success: boolean; uin?: string; error?: string } {
-    
-    // Register in UIN system
-    const uinResult = uinSystem.registerUser(
-      email,
-      phoneNumber,
-      firstName,
-      lastName,
-      role,
-      uplineUIN
-    );
+  public initializeNewUser(request: MLMUserRegistrationRequest): { success: boolean; uin?: string; error?: string } {
+    try {
+      const { email, phoneNumber, firstName, lastName, role, uplineUIN, preferredCurrency = 'USD' } = request;
+      
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return { success: false, error: 'Invalid email format' };
+      }
+      
+      // Validate phone number format (basic validation)
+      const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+      if (!phoneRegex.test(phoneNumber.replace(/[\s-()]/g, ''))) {
+        return { success: false, error: 'Invalid phone number format' };
+      }
+      
+      // Check if email or phone already exists
+      if (uinSystem.isEmailTaken(email)) {
+        return { success: false, error: 'Email already registered in the system' };
+      }
+      
+      if (uinSystem.isPhoneTaken(phoneNumber)) {
+        return { success: false, error: 'Phone number already registered in the system' };
+      }
+      
+      // Validate upline UIN if provided
+      if (uplineUIN && !uinSystem.getUserByUIN(uplineUIN)) {
+        return { success: false, error: 'Invalid upline UIN provided' };
+      }
+      
+      // Create UIN user (will auto-assign to NUMERO UNO if no upline provided)
+      const uinResult = uinSystem.createUser(email, phoneNumber, firstName, lastName, role, uplineUIN, preferredCurrency);
+      if (!uinResult.success) {
+        return uinResult;
+      }
 
-    if (!uinResult.success) {
-      return uinResult;
+      // Create QUID purse for the new user
+      quidSystem.createPurse(uinResult.uin!, preferredCurrency);
+
+      return { success: true, uin: uinResult.uin };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error occurred during user initialization' };
     }
-
-    // Create QUID purse
-    quidSystem.createPurse(uinResult.uin!, preferredCurrency);
-
-    return uinResult;
   }
 
   // Process any transaction with automatic MLM bonus distribution
@@ -87,14 +121,29 @@ export class MLMPurseTransactionAgent {
     try {
       const { fromUIN, toUIN, amount, type, description, escrowId } = request;
 
+      // Validate transaction permissions
+      const validationResult = this.validateTransactionPermissions(fromUIN, toUIN, amount, type);
+      if (!validationResult.valid) {
+        return { success: false, error: validationResult.error };
+      }
+
       // Get upline chain for MLM bonuses
       const uplineChain = uinSystem.getUplineChain(toUIN, 4).map(u => u.uin);
+
+      // Calculate MLM bonuses first
+      const mlmBonuses = this.calculateMLMBonuses(amount, uplineChain);
+      
+      // Calculate total MLM deduction (1.25% of transaction amount)
+      const totalMLMDeduction = amount * 0.0125;
+      
+      // Calculate net amount after MLM deduction
+      const netAmount = amount - totalMLMDeduction;
 
       let transaction: QUIDTransaction;
 
       switch (type) {
         case 'payment':
-          transaction = quidSystem.processPayment(fromUIN, toUIN, amount, description, uplineChain);
+          transaction = quidSystem.processPayment(fromUIN, toUIN, netAmount, description, uplineChain);
           break;
 
         case 'job_payment':
@@ -102,37 +151,50 @@ export class MLMPurseTransactionAgent {
           if (!escrowId) {
             return { success: false, error: 'Escrow ID required for job/course payments' };
           }
-          transaction = quidSystem.createEscrowTransaction(fromUIN, toUIN, amount, description, escrowId);
+          transaction = quidSystem.createEscrowTransaction(fromUIN, toUIN, netAmount, description, escrowId);
           break;
 
         case 'deposit':
           if (!request.currency) {
             return { success: false, error: 'Currency required for deposits' };
           }
-          const quidAmount = quidSystem.convertToQUID(amount, request.currency);
-          transaction = quidSystem.deposit(toUIN, amount, request.currency, description);
+          const quidAmount = quidSystem.convertToQUID(netAmount, request.currency);
+          transaction = quidSystem.deposit(toUIN, netAmount, request.currency, description);
           break;
 
         default:
           return { success: false, error: 'Unsupported transaction type' };
       }
 
-      // Calculate MLM bonuses that were distributed
-      const mlmBonuses = this.calculateMLMBonuses(amount, uplineChain);
-
-      // Update UIN system earnings
-      uplineChain.forEach((uin, index) => {
-        uinSystem.updateUserEarnings(uin, mlmBonuses[index]?.amount || 0);
-      });
+      // Distribute MLM bonuses to uplines and NUMERO UNO
+      const bonusTransactions: Array<{ recipientUIN: string; amount: number; level: number }> = [];
+      
+      for (const bonus of mlmBonuses) {
+        // Process bonus payment from system to recipient
+        const bonusTransaction = quidSystem.processPayment(
+          'SYSTEM', // System account for MLM bonuses
+          bonus.recipientUIN,
+          bonus.amount,
+          `MLM Bonus ${bonus.level === 0 ? '(NUMERO UNO)' : `Level ${bonus.level}`} from transaction`,
+          []
+        );
+        
+        if (bonusTransaction) {
+          // Update earnings in UIN system
+          uinSystem.updateUserEarnings(bonus.recipientUIN, bonus.amount);
+          
+          bonusTransactions.push({
+            recipientUIN: bonus.recipientUIN,
+            amount: bonus.amount,
+            level: bonus.level
+          });
+        }
+      }
 
       return {
         success: true,
         transaction,
-        mlmBonuses: mlmBonuses.map((bonus, index) => ({
-          recipientUIN: uplineChain[index],
-          amount: bonus.amount,
-          level: index + 1
-        }))
+        mlmBonuses: bonusTransactions
       };
 
     } catch (error) {
@@ -153,22 +215,38 @@ export class MLMPurseTransactionAgent {
         return { success: false, error: 'Escrow transaction not found or already released' };
       }
 
-      // Calculate MLM bonuses
+      // Calculate MLM bonuses using the enhanced method
       const mlmBonuses = this.calculateMLMBonuses(transaction.amount, uplineChain);
 
-      // Update UIN system earnings
-      uplineChain.forEach((uin, index) => {
-        uinSystem.updateUserEarnings(uin, mlmBonuses[index]?.amount || 0);
-      });
+      // Distribute MLM bonuses to uplines and NUMERO UNO
+      const bonusTransactions: Array<{ recipientUIN: string; amount: number; level: number }> = [];
+      
+      for (const bonus of mlmBonuses) {
+        // Process bonus payment from system to recipient
+        const bonusTransaction = quidSystem.processPayment(
+          'SYSTEM', // System account for MLM bonuses
+          bonus.recipientUIN,
+          bonus.amount,
+          `MLM Bonus ${bonus.level === 0 ? '(NUMERO UNO)' : `Level ${bonus.level}`} from escrow release ${escrowId}`,
+          []
+        );
+        
+        if (bonusTransaction) {
+          // Update earnings in UIN system
+          uinSystem.updateUserEarnings(bonus.recipientUIN, bonus.amount);
+          
+          bonusTransactions.push({
+            recipientUIN: bonus.recipientUIN,
+            amount: bonus.amount,
+            level: bonus.level
+          });
+        }
+      }
 
       return {
         success: true,
         transaction,
-        mlmBonuses: mlmBonuses.map((bonus, index) => ({
-          recipientUIN: uplineChain[index],
-          amount: bonus.amount,
-          level: index + 1
-        }))
+        mlmBonuses: bonusTransactions
       };
 
     } catch (error) {
@@ -269,15 +347,52 @@ export class MLMPurseTransactionAgent {
     return quidSystem.getExchangeRates();
   }
 
-  // Calculate MLM bonuses for a transaction
-  private calculateMLMBonuses(amount: number, uplineChain: string[]): Array<{ amount: number; level: number }> {
+  // Calculate MLM bonuses according to the exact requirements:
+  // Total 1.25% of transaction amount
+  // 0.25% to each of 4 uplines (if they exist)
+  // Remaining amount goes to NUMERO UNO (1A1)
+  private calculateMLMBonuses(amount: number, uplineChain: string[]): Array<{ amount: number; level: number; recipientUIN: string }> {
+    const totalMLMBonus = amount * 0.0125; // 1.25% total
     const bonusPerUpline = amount * 0.0025; // 0.25% per upline
-    const bonuses: Array<{ amount: number; level: number }> = [];
+    const bonuses: Array<{ amount: number; level: number; recipientUIN: string }> = [];
+    
+    let totalDistributed = 0;
+    const numeroUnoUIN = uinSystem.getNumeroUnoUIN();
 
+    // Distribute 0.25% to each of the 4 uplines (if they exist)
     for (let i = 0; i < Math.min(4, uplineChain.length); i++) {
       bonuses.push({
         amount: bonusPerUpline,
-        level: i + 1
+        level: i + 1,
+        recipientUIN: uplineChain[i]
+      });
+      totalDistributed += bonusPerUpline;
+    }
+    
+    // Calculate remaining amount for NUMERO UNO
+    const remainingForNumeroUno = totalMLMBonus - totalDistributed;
+    
+    // If NUMERO UNO is also in the upline chain, add the upline bonus to the remaining amount
+    const numeroUnoUplineIndex = uplineChain.indexOf(numeroUnoUIN);
+    let numeroUnoTotalBonus = remainingForNumeroUno;
+    
+    if (numeroUnoUplineIndex >= 0 && numeroUnoUplineIndex < 4) {
+      // NUMERO UNO gets both upline bonus and remaining bonus
+      numeroUnoTotalBonus += bonusPerUpline;
+      
+      // Remove NUMERO UNO from regular upline bonuses since we'll handle it separately
+      const numeroUnoBonusIndex = bonuses.findIndex(b => b.recipientUIN === numeroUnoUIN);
+      if (numeroUnoBonusIndex >= 0) {
+        bonuses.splice(numeroUnoBonusIndex, 1);
+      }
+    }
+    
+    // Add NUMERO UNO bonus (always gets at least the remaining amount)
+    if (numeroUnoTotalBonus > 0) {
+      bonuses.push({
+        amount: numeroUnoTotalBonus,
+        level: 0, // Special level for NUMERO UNO
+        recipientUIN: numeroUnoUIN
       });
     }
 
@@ -285,7 +400,7 @@ export class MLMPurseTransactionAgent {
   }
 
   // Security: Validate transaction permissions
-  public validateTransactionPermissions(
+  private validateTransactionPermissions(
     fromUIN: string,
     toUIN: string,
     amount: number,

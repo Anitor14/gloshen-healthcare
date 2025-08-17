@@ -5,6 +5,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import PreHeader from '@/components/PreHeader';
 import { useAuth } from '../contexts/AuthContext';
+import { mlmAuthService } from '../services/mlmAuthService';
+import { affiliateLinkService } from '../services/affiliateLinkService';
 import { useTheme } from '../contexts/ThemeContext';
 
 type TabKey = UserRole;
@@ -15,8 +17,8 @@ interface SignUpFormData {
     confirmPassword: string;
     firstName: string;
     lastName: string;
-    role: UserRole;
-    phoneNumber?: string;
+    userType: UserRole;
+    phoneNumber: string; // Required for MLM
     setup2FA?: boolean;
     affiliateLink?: string;
     uplineUIN?: string;
@@ -34,7 +36,7 @@ const SignUpPage = () => {
         confirmPassword: '',
         firstName: '',
         lastName: '',
-        role: 'student',
+        userType: 'student',
         phoneNumber: '',
         setup2FA: false,
         affiliateLink: '',
@@ -56,11 +58,23 @@ const SignUpPage = () => {
         const uinParam = urlParams.get('uin');
 
         if (affiliateParam && uinParam) {
-            setFormData(prev => ({
-                ...prev,
-                affiliateLink: affiliateParam,
-                uplineUIN: uinParam
-            }));
+            // Validate affiliate link using the service
+            const validation = affiliateLinkService.validateAffiliateLink(affiliateParam, uinParam);
+            
+            if (validation.valid) {
+                setFormData(prev => ({
+                    ...prev,
+                    affiliateLink: affiliateParam,
+                    uplineUIN: validation.uplineUIN || uinParam
+                }));
+                
+                // Show success message
+                toast.success(`You're signing up through an affiliate link! Your referrer's UIN: ${validation.uplineUIN}`);
+            } else {
+                // Show error but don't prevent signup
+                toast.error(`Invalid affiliate link: ${validation.error}`);
+                console.warn('Invalid affiliate link:', validation.error);
+            }
         }
     }, [location.search]);
 
@@ -125,50 +139,53 @@ const SignUpPage = () => {
             return;
         }
 
-        // Validate professional requirements
-        if (formData.role === 'professional' && !formData.uplineUIN) {
-            toast.error("Affiliate link (UIN) is required for professionals");
-            return;
-        }
-
+        // Validate MLM requirements - ALL users need phone number
         if (!formData.phoneNumber) {
-            toast.error("Phone number is required for MLM verification");
+            toast.error("Phone number is required for registration");
             return;
         }
 
-        console.log("Attempting to create account for role:", formData.role);
+        // Validate phone number format
+        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+        if (!phoneRegex.test(formData.phoneNumber.replace(/[\s-()]/g, ''))) {
+            toast.error("Please enter a valid phone number");
+            return;
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            toast.error("Please enter a valid email address");
+            return;
+        }
+
+        // PROFESSIONAL REGISTRATION VALIDATION
+        // Professionals MUST provide a valid upline UIN
+        if (formData.userType === 'professional') {
+            if (!formData.uplineUIN || formData.uplineUIN.trim() === '') {
+                toast.error("Professional registration requires a valid UNIS (ID) number from a previously registered professional. Please contact an existing professional to get their UIN.");
+                return;
+            }
+        }
+
+        console.log("Attempting to create account for userType:", formData.userType);
 
         try {
-            toast.loading("Creating your account...");
+            toast.loading("Creating your account with MLM integration...");
 
-            // Prepare user metadata
-            const userMetadata = {
-                full_name: `${formData.firstName} ${formData.lastName}`,
-                first_name: formData.firstName,
-                last_name: formData.lastName,
-                user_type: formData.role,
-                phone_number: formData.phoneNumber,
-                setup_2fa: formData.setup2FA,
-                affiliate_link: formData.affiliateLink,
-                upline_uin: formData.uplineUIN,
-                registration_date: new Date().toISOString()
-            };
-
-            // Sign up with Supabase
-            const { user: newUser, error } = await signUp({
+            // Use MLM auth service for registration
+            const { user: newUser, error, uin, purseId } = await mlmAuthService.signUpWithMLM({
                 email: formData.email,
                 password: formData.password,
-                fullName: `${formData.firstName} ${formData.lastName}`,
                 firstName: formData.firstName,
                 lastName: formData.lastName,
-                userType: formData.role,
-                PhoneNumber: formData.phoneNumber,
+                phoneNumber: formData.phoneNumber!,
+                userType: formData.userType,
+                uplineUIN: formData.uplineUIN,
                 setup2FA: formData.setup2FA,
                 affiliateLink: formData.affiliateLink,
-                uplineUIN: formData.uplineUIN,
-                profession: formData.role,
-                institution: '',
-
+                profession: formData.userType,
+                institution: ''
             });
 
             toast.dismiss();
@@ -179,25 +196,68 @@ const SignUpPage = () => {
             }
 
             if (newUser) {
-                toast.success("Account created successfully! Please check your email to verify your account.");
+                const isProfessional = formData.userType === 'professional';
+                
+                // Track affiliate signup if user came through affiliate link
+                if (formData.affiliateLink && formData.uplineUIN) {
+                    try {
+                        await affiliateLinkService.trackSignup(formData.affiliateLink, {
+                            newUserUIN: uin || 'pending',
+                            uplineUIN: formData.uplineUIN,
+                            userType: formData.userType,
+                            email: formData.email
+                        });
+                        console.log('Affiliate signup tracked successfully');
+                    } catch (error) {
+                        console.error('Failed to track affiliate signup:', error);
+                    }
+                }
+                 
+                 if (isProfessional && uin) {
+                     // Professional user - store MLM information and show UIN
+                     sessionStorage.setItem('userUIN', uin);
+                     if (purseId) {
+                         sessionStorage.setItem('userPurseId', purseId);
+                     }
+                     
+                     toast.success(`Professional registration successful! Your UNIS (ID) number is: ${uin}. Please check your email to verify your account.`);
+                     
+                     // Create state object for navigation with MLM info
+                     const profileState = {
+                         userRole: formData.userType,
+                         isNewUser: true,
+                         completionPercentage: 0,
+                         uin: uin,
+                         purseId: purseId,
+                         mlmRegistered: true
+                     };
 
-                // Create state object for navigation
-                const profileState = {
-                    userRole: formData.role,
-                    isNewUser: true,
-                    completionPercentage: 0
-                };
+                     console.log("Redirecting to profile completion with MLM state:", profileState);
 
-                console.log("Redirecting to profile completion with state:", profileState);
+                     // Set fallback in session storage with MLM info
+                     sessionStorage.setItem('redirectToProfileCompletion', 'true');
+                     sessionStorage.setItem('userRole', formData.userType);
+                     sessionStorage.setItem('userUIN', uin);
+                     sessionStorage.setItem('mlmRegistered', 'true');
 
-                // Set fallback in session storage
-                sessionStorage.setItem('redirectToProfileCompletion', 'true');
-                sessionStorage.setItem('userRole', formData.role);
-
-                // Navigate to profile completion after short delay
-                setTimeout(() => {
-                    navigate('/profile-completion', { state: profileState });
-                }, 1000);
+                     // Navigate to profile completion after short delay
+                     setTimeout(() => {
+                         navigate('/profile-completion', { state: profileState });
+                     }, 1000);
+                 } else if (!isProfessional) {
+                     // Non-professional user - show verification message
+                     toast.success('Registration successful! Please check your email for verification. You will be added to the MLM system after verifying your email and phone number.');
+                     
+                     // Set fallback in session storage
+                     sessionStorage.setItem('redirectToProfileCompletion', 'true');
+                     sessionStorage.setItem('userRole', formData.userType);
+                    
+                    setTimeout(() => {
+                        navigate('/verify-account');
+                    }, 1000);
+                } else {
+                    toast.error('Registration completed but UIN generation failed. Please contact support.');
+                }
             }
         } catch (error) {
             toast.dismiss();
@@ -236,7 +296,7 @@ const SignUpPage = () => {
                                     key={tab.key}
                                     onClick={() => {
                                         setActiveTab(tab.key);
-                                        setFormData(prev => ({ ...prev, role: tab.key }));
+                                        setFormData(prev => ({ ...prev, userType: tab.key }));
                                     }}
                                     className={`group relative p-4 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary ${
                                         activeTab === tab.key
@@ -415,36 +475,38 @@ const SignUpPage = () => {
                                     </p>
                                 </div>
 
-                                {/* Affiliate Link Field - Only for professionals */}
-                                {activeTab === 'professional' && (
-                                    <div>
-                                        <label className={`block text-sm font-medium transition-colors duration-300 ${
-                                            isDark ? 'text-gray-200' : 'text-gray-700'
-                                        }`}>
-                                            Affiliate Link (Required for Professionals)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={formData.uplineUIN}
-                                            onChange={(e) => setFormData(prev => ({ ...prev, uplineUIN: e.target.value }))}
-                                            className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
-                                                isDark 
-                                                    ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400 hover:bg-gray-600 hover:border-gray-500' 
-                                                    : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 hover:border-gray-400 hover:shadow-md'
-                                            }`}
-                                            placeholder="Enter UIN of referring professional (e.g., 1A2)"
-                                            readOnly={!!formData.affiliateLink}
-                                            disabled={loading}
-                                        />
-                                        <p className={`mt-1 text-xs transition-colors duration-300 ${
-                                            isDark ? 'text-gray-400' : 'text-gray-500'
-                                        }`}>
-                                            You can only sign up as a professional using the affiliate link of an existing professional.
-                                            {formData.affiliateLink && ' (Auto-populated from affiliate link)'}
-                                        </p>
-                                    </div>
-                                )}
+                                {/* Upline UIN Field - Required for professionals, optional for others */}
+                                <div>
+                                    <label className={`block text-sm font-medium transition-colors duration-300 ${
+                                        isDark ? 'text-gray-200' : 'text-gray-700'
+                                    }`}>
+                                        Upline UIN {formData.userType === 'professional' ? '(Required for Professionals)' : '(Optional)'}
+                                        {formData.userType === 'professional' && <span className="text-red-500 ml-1">*</span>}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.uplineUIN || ''}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, uplineUIN: e.target.value }))}
+                                        className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
+                                            isDark 
+                                                ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400 hover:bg-gray-600 hover:border-gray-500' 
+                                                : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 hover:border-gray-400 hover:shadow-md'
+                                        } ${formData.userType === 'professional' ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
+                                        placeholder={formData.userType === 'professional' ? 'Required: Enter UIN from registered professional (e.g., 1A2)' : 'Enter UIN of referring user (e.g., 1A2)'}
+                                        readOnly={!!formData.affiliateLink}
+                                        disabled={loading}
+                                        required={formData.userType === 'professional'}
+                                    />
+                                    <p className={`mt-1 text-xs transition-colors duration-300 ${
+                                        isDark ? 'text-gray-400' : 'text-gray-500'
+                                    }`}>
+                                        {formData.userType === 'professional' 
+                                            ? 'Professional registration requires a valid UNIS from a previously registered professional. All professionals must be connected to the network traceable to NUMERO UNO (1A1).'
+                                            : 'If you were referred by someone, enter their UIN here. If left empty, you\'ll be assigned under NUMERO UNO (1A1).'
+                                        }
+                                        {formData.affiliateLink && ' (Auto-populated from affiliate link)'}
+                                    </p>
+                                </div>
 
                                 <div className="flex items-center space-x-2 mt-6 mb-2">
                                     <input
