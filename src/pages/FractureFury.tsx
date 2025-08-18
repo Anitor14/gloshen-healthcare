@@ -156,7 +156,7 @@ const ACHIEVEMENT_CATEGORIES = [
   }
 ];
 
-const FractureFury: React.FC = () => {
+const FractureFury: FC = () => {
   const { theme } = useTheme();
   const { playClickSound } = useSound();
   

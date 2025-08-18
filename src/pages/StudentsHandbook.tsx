@@ -1055,6 +1055,120 @@ export default function StudentsHandbook() {
                     </div>
                   </div>
 
+                  {/* QUID Currency and MLM System - Premium Design */}
+                  <motion.div 
+                    className="backdrop-blur-sm bg-gradient-to-br from-green-50/80 to-emerald-100/80 dark:from-green-950/30 dark:to-emerald-900/20 rounded-3xl p-10 border-2 border-green-200/50 dark:border-green-800/30 shadow-2xl"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                  >
+                    <div className="text-center mb-8">
+                      <h4 className="text-3xl font-black text-black dark:text-white mb-4">
+                        QUID <span className="text-transparent bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text">Currency System</span>
+                      </h4>
+                      <div className="w-24 h-1 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mx-auto"></div>
+                    </div>
+                    
+                    <div className="grid md:grid-cols-2 gap-8 mb-8">
+                      <div className="space-y-6">
+                        <div className="flex items-start">
+                          <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mr-4 mt-1 shadow-lg">
+                            <span className="text-white text-xs font-bold">💰</span>
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-black dark:text-white mb-2">Digital Currency</h5>
+                            <p className="text-gray-800 dark:text-stone-200 text-sm leading-relaxed">
+                              QUID is GLOHSEN's digital currency used for all platform transactions, course purchases, and reward payments.
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                          <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mr-4 mt-1 shadow-lg">
+                            <span className="text-white text-xs font-bold">🔄</span>
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-black dark:text-white mb-2">Exchange Rates</h5>
+                            <p className="text-gray-800 dark:text-stone-200 text-sm leading-relaxed">
+                              1 USD = 100 QUID | 1 EUR = 110 QUID | 1 GBP = 125 QUID | 1 NGN = 0.15 QUID
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-6">
+                        <div className="flex items-start">
+                          <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mr-4 mt-1 shadow-lg">
+                            <span className="text-white text-xs font-bold">🎯</span>
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-black dark:text-white mb-2">MLM/Affiliate System</h5>
+                            <p className="text-gray-800 dark:text-stone-200 text-sm leading-relaxed">
+                              Earn commissions when people you refer make purchases. 5% transaction fee supports the referral system.
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                          <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mr-4 mt-1 shadow-lg">
+                            <span className="text-white text-xs font-bold">🆔</span>
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-black dark:text-white mb-2">UINS ID System</h5>
+                            <p className="text-gray-800 dark:text-stone-200 text-sm leading-relaxed">
+                              Your Unique Identification Number System (UINS) ID remains consistent across multiple user type registrations.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Multi-User Type Registration System */}
+                    <div className="bg-white/60 dark:bg-black/40 rounded-2xl p-6 border border-green-200/30">
+                      <h5 className="text-xl font-bold text-black dark:text-white mb-4 text-center">
+                        Multi-User Type Registration System
+                      </h5>
+                      <p className="text-gray-800 dark:text-stone-200 text-sm mb-6 text-center">
+                        Students can register for additional user types using the same email/phone number. Your UINS ID remains consistent across all registrations.
+                      </p>
+                      
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs border-collapse">
+                          <thead>
+                            <tr className="bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+                              <th className="border border-green-300 p-2 text-left font-bold">Current Type</th>
+                              <th className="border border-green-300 p-2 text-center font-bold">Professional</th>
+                              <th className="border border-green-300 p-2 text-center font-bold">Tutor</th>
+                              <th className="border border-green-300 p-2 text-center font-bold">Student</th>
+                              <th className="border border-green-300 p-2 text-center font-bold">Employer</th>
+                              <th className="border border-green-300 p-2 text-center font-bold">Client</th>
+                            </tr>
+                          </thead>
+                          <tbody className="text-gray-800 dark:text-stone-200">
+                            <tr className="bg-green-50/50 dark:bg-green-900/20">
+                              <td className="border border-green-200 p-2 font-semibold">STUDENT</td>
+                              <td className="border border-green-200 p-2 text-center">Possible</td>
+                              <td className="border border-green-200 p-2 text-center">Possible</td>
+                              <td className="border border-green-200 p-2 text-center bg-green-100 dark:bg-green-800">X</td>
+                              <td className="border border-green-200 p-2 text-center">Not Possible</td>
+                              <td className="border border-green-200 p-2 text-center">Not Possible</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      
+                      <div className="mt-4 p-4 bg-yellow-50/80 dark:bg-yellow-900/20 rounded-xl border border-yellow-200/50">
+                        <h6 className="font-bold text-yellow-800 dark:text-yellow-200 mb-2">Important Notes for Students:</h6>
+                        <ul className="text-xs text-yellow-700 dark:text-yellow-300 space-y-1">
+                          <li>• Professional – Possible, but your student account will be "suspended", as your professional profile becomes "ACTIVE".</li>
+                          <li>• Tutor – Possible, very good students can create courses provided they show expertise in the subject area</li>
+                          <li>• Employer – Not Possible</li>
+                          <li>• Client – Not Possible</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </motion.div>
+
                   {/* Platform Activities */}
                   <div className="backdrop-blur-sm bg-white/80 dark:bg-black/80 rounded-2xl p-8 border border-white/20 shadow-xl">
                     <div className="flex items-start">

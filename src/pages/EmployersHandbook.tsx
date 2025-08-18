@@ -2143,6 +2143,101 @@ function EmployersHandbook() {
                       </p>
                     </motion.div>
                   </motion.div>
+
+                  {/* MLM Registration Permissions */}
+                  <motion.div 
+                    className="backdrop-blur-sm bg-gradient-to-br from-amber-50/80 to-yellow-100/50 dark:from-amber-950/30 dark:to-yellow-900/20 rounded-3xl p-10 border-2 border-amber-200/50 dark:border-amber-800/30 shadow-2xl"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.6 }}
+                  >
+                    <div className="text-center mb-8">
+                      <h4 className="text-3xl font-black text-black dark:text-white mb-4">
+                        Multi-User Type <span className="text-transparent bg-gradient-to-r from-amber-600 to-yellow-600 bg-clip-text">Registration System</span>
+                      </h4>
+                      <div className="w-24 h-1 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-full mx-auto mb-6"></div>
+                      <p className="text-lg text-gray-800 dark:text-stone-200 mb-6">
+                        Understanding UINS ID system and registration permissions for multiple user types
+                      </p>
+                    </div>
+
+                    {/* UINS ID System */}
+                    <motion.div 
+                      className="backdrop-blur-sm bg-white/70 dark:bg-black/70 rounded-2xl p-6 border border-white/20 shadow-lg mb-8"
+                      whileHover={{ scale: 1.02 }}
+                    >
+                      <div className="flex items-center mb-4">
+                        <motion.div
+                          animate={{ rotate: [0, 360] }}
+                          transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                        >
+                          <Users className="w-6 h-6 text-amber-600 mr-3" />
+                        </motion.div>
+                        <h5 className="text-xl font-bold text-black dark:text-stone-100">UINS ID System</h5>
+                      </div>
+                      <p className="text-gray-800 dark:text-stone-200 mb-4">
+                        The Universal Identification Numbers (UINS) system ensures consistent user identification across multiple user types. 
+                        When you register for additional user types using the same email/phone number, your UINS ID remains constant, 
+                        maintaining your MLM network position and referral relationships.
+                      </p>
+                      <div className="bg-amber-100/50 dark:bg-amber-900/20 rounded-lg p-4 border border-amber-200/50">
+                        <p className="text-amber-800 dark:text-amber-200 font-medium">
+                          <strong>Key Benefit:</strong> Your MLM earnings and network structure are preserved when transitioning between user types.
+                        </p>
+                      </div>
+                    </motion.div>
+
+                    {/* Registration Permissions Matrix */}
+                    <motion.div 
+                      className="backdrop-blur-sm bg-white/70 dark:bg-black/70 rounded-2xl p-6 border border-white/20 shadow-lg"
+                      whileHover={{ scale: 1.02 }}
+                    >
+                      <div className="flex items-center mb-6">
+                        <motion.div
+                          animate={{ scale: [1, 1.1, 1] }}
+                          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <Shield className="w-6 h-6 text-amber-600 mr-3" />
+                        </motion.div>
+                        <h5 className="text-xl font-bold text-black dark:text-stone-100">Multi-User Type Registration Rules</h5>
+                      </div>
+                      
+                      <div className="overflow-x-auto">
+                        <table className="w-full border-collapse border border-amber-200 dark:border-amber-800 rounded-lg overflow-hidden">
+                          <thead>
+                            <tr className="bg-amber-100 dark:bg-amber-900/50">
+                              <th className="border border-amber-200 dark:border-amber-800 p-3 text-left font-bold text-amber-800 dark:text-amber-200">Current Type</th>
+                              <th className="border border-amber-200 dark:border-amber-800 p-3 text-center font-bold text-amber-800 dark:text-amber-200">Professional</th>
+                              <th className="border border-amber-200 dark:border-amber-800 p-3 text-center font-bold text-amber-800 dark:text-amber-200">Tutor</th>
+                              <th className="border border-amber-200 dark:border-amber-800 p-3 text-center font-bold text-amber-800 dark:text-amber-200">Student</th>
+                              <th className="border border-amber-200 dark:border-amber-800 p-3 text-center font-bold text-amber-800 dark:text-amber-200">Employer</th>
+                              <th className="border border-amber-200 dark:border-amber-800 p-3 text-center font-bold text-amber-800 dark:text-amber-200">Client</th>
+                            </tr>
+                          </thead>
+                          <tbody className="text-sm">
+                            <tr>
+                              <td className="border border-amber-200 dark:border-amber-800 p-3 font-semibold bg-amber-50 dark:bg-amber-900/30">EMPLOYER</td>
+                               <td className="border border-amber-200 dark:border-amber-800 p-3 text-center text-green-600 dark:text-green-400">✓ Possible</td>
+                              <td className="border border-amber-200 dark:border-amber-800 p-3 text-center text-green-600 dark:text-green-400">✓ Possible</td>
+                              <td className="border border-amber-200 dark:border-amber-800 p-3 text-center text-red-600 dark:text-red-400">✗ Not possible</td>
+                              <td className="border border-amber-200 dark:border-amber-800 p-3 text-center bg-gray-100 dark:bg-gray-800">—</td>
+                                                            <td className="border border-amber-200 dark:border-amber-800 p-3 text-center text-red-600 dark:text-red-400">✗ Not possible</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      
+                      <div className="mt-6 bg-yellow-100/50 dark:bg-yellow-900/20 rounded-lg p-4 border border-yellow-200/50">
+                        <h6 className="font-bold text-yellow-800 dark:text-yellow-200 mb-2">Important Notes for Employers:</h6>
+                        <ul className="text-yellow-700 dark:text-yellow-300 space-y-1 text-sm">
+                          <li>• You can register as a Professional or Tutor to offer your own services</li>
+                          <li>• An employer already has a business account and therefore, can no longer register as a Client user type. Any 'client feedback' that you may have (for professionals, or tutor, or diagnostic center, or pharmacy or workplace organisation,) can be given through your Employer dashboard/profile.</li>
+                          <li>• Student registration is not available for employers (business accounts)</li>
+                          <li>• Your UINS ID and MLM network remain consistent across all registrations</li>
+                        </ul>
+                      </div>
+                    </motion.div>
+                  </motion.div>
                 </div>
               </div>
             </div>

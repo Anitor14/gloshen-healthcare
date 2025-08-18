@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, FC } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { BarChart, PieChart, LineChart, Activity, Calendar, Download, FileText } from "lucide-react";
@@ -11,7 +11,7 @@ import KPICharts from '@/components/kpi/KPICharts';
 type ChartType = "overview" | "performance" | "revenue" | "growth";
 type TimeFrame = "weekly" | "monthly" | "quarterly" | "yearly";
 
-const KPITrackingPage: React.FC = () => {
+const KPITrackingPage: FC = () => {
   const [activeTab, setActiveTab] = useState<ChartType>("overview");
   const [timeFrame, setTimeFrame] = useState<TimeFrame>("monthly");
   

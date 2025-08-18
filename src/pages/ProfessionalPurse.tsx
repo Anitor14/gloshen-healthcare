@@ -1,17 +1,17 @@
-import { useState } from "react";
+import { useState, FormEvent, FC } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const ProfessionalPurse = () => {
+const ProfessionalPurse: FC = () => {
   const [amount, setAmount] = useState(0);
   const [bank, setBank] = useState("");
   const [account, setAccount] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const handleWithdraw = (e: React.FormEvent) => {
+  const handleWithdraw = (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setTimeout(() => {

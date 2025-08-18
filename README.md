@@ -416,24 +416,312 @@ Comprehensive admin oversight features:
 - **Data Export**: MLM data export in multiple formats (CSV, Excel, PDF)
 - **Fraud Detection**: Automated suspicious activity detection and alerts
 
-## 🛡️ Security & Accessibility
+## 🔗 Comprehensive MLM & Affiliate Link System
 
-### Security Features
-- Session timeout management (30-minute default)
-- Input validation and sanitization
-- Role-based permission system
-- XSS and injection attack prevention
-- Secure authentication guards
-- Activity monitoring and logging
+The GLOHSEN platform features a sophisticated Multi-Level Marketing (MLM) system with advanced affiliate link management, providing comprehensive tracking, analytics, and reward distribution across multiple levels of referrals.
 
-### Accessibility Features
-- WCAG 2.1 AA compliance
-- Screen reader optimization with ARIA labels
-- Keyboard navigation support
-- High contrast mode option
-- Adjustable font sizes (small, medium, large)
-- Reduced motion preferences
-- Focus management and skip links
+### 🏗️ MLM System Architecture
+
+#### Core Components
+- **UINS System**: User Identification and Notification System for comprehensive user management
+- **UIN System**: Universal Identification Numbers for unique user tracking
+- **QUID System**: Quantum Unique Identifiers for secure transaction processing
+- **MLM Service Layer**: Comprehensive business logic for referral management
+- **Affiliate Link Manager**: Advanced link generation and tracking system
+- **Commission Engine**: Automated calculation and distribution system
+- **Enhanced Registration System**: Multi-user-type registration with intelligent permissions
+- **Duplicate Prevention Service**: Advanced duplicate detection and prevention mechanisms
+
+#### Database Schema
+```sql
+-- Core MLM Tables
+mlm_users              -- MLM user profiles and hierarchy
+mlm_commissions        -- Commission tracking and calculations
+mlm_transactions       -- Financial transaction records
+mlm_bonuses           -- Bonus tier achievements
+mlm_analytics         -- Performance metrics and statistics
+
+-- Multi-User Type System
+user_profiles          -- Multiple user type profiles per user
+registration_permissions -- User type transition rules
+
+-- Affiliate Link System
+short_urls            -- URL shortening and tracking
+url_clicks            -- Click analytics and attribution
+affiliate_link_stats  -- Comprehensive link performance
+affiliate_activities  -- User activity tracking
+```
+
+## 🆔 UINS (User Identification and Notification System)
+
+The UINS (User Identification and Notification System) is a comprehensive user management framework that provides advanced user registration, duplicate prevention, and multi-user-type support with intelligent permission management.
+
+### 🏗️ UINS System Architecture
+
+#### Core Services
+- **UINSSystem Class**: Main system controller for user registration and management
+- **Enhanced UINS Service**: Advanced user management with duplicate prevention
+- **Duplicate Prevention Service**: Sophisticated duplicate detection and prevention
+- **Registration Permission Matrix**: Intelligent user type transition management
+- **Enhanced MLM Integration**: Seamless integration with MLM referral system
+
+#### Key Features
+- **Multi-User-Type Registration**: Support for Professional, Tutor, Student, Employer, and Client accounts
+- **Intelligent Duplicate Prevention**: Advanced algorithms to prevent duplicate registrations
+- **Enhanced Registration Flow**: Streamlined registration with comprehensive validation
+- **Cross-Platform Identity Management**: Unified user identity across all platform features
+- **Advanced Security**: Multi-layer validation and security measures
+- **Real-time Validation**: Instant feedback during registration process
+
+#### UINS ID System (Universal Identification Numbers)
+The UINS ID system ensures consistent user identification across multiple user type registrations:
+
+- **Consistent Identity**: Same UINS ID maintained across all user types for the same email/phone
+- **Cross-Platform Tracking**: Unified tracking across Professional, Tutor, Student, Employer, and Client accounts
+- **MLM Integration**: UINS ID used for referral tracking and commission attribution
+- **Secure Generation**: Cryptographically secure, URL-safe unique identifiers
+- **Database Integrity**: Foreign key relationships maintained across all user profile tables
+- **Enhanced Validation**: Advanced validation rules for professional registration requirements
+
+#### Registration Permissions Matrix
+The platform supports multiple user type registrations with the following permission rules:
+
+| Current Type | Professional | Tutor | Student | Employer | Client |
+|--------------|-------------|-------|---------|----------|---------|
+| **Professional** | ❌ | ✅ | ❌ | ✅ | ❌ |
+| **Tutor** | ✅ | ❌ | ✅ | ✅ | ✅ |
+| **Student** | ✅ (suspends Student) | ✅ | ❌ | ❌ | ❌ |
+| **Employer** | ✅ | ✅ | ❌ | ❌ | ❌ |
+| **Client** | ❌ | ✅ | ❌ | ❌ | ❌ |
+
+**Key Rules:**
+- ✅ = Registration allowed
+- ❌ = Registration not permitted
+- **Professional Restrictions**: Once registered as Professional, cannot register as Student or Client
+- **Employer Restrictions**: Employers cannot register as Students or Clients (business account limitation)
+- **Student Restrictions**: Students cannot register as Employers or Clients
+- **Suspension Logic**: Student accounts are automatically suspended when registering as Professional
+- **No Affiliate Requirements**: Tutors can register as Clients without affiliate UINS ID
+
+### 🔐 Enhanced Registration Security & Validation
+
+#### Professional Registration Requirements
+- **Mandatory Upline UIN**: All professionals must provide a valid UIN from a previously registered professional
+- **Network Traceability**: All professionals must be traceable to NUMERO UNO (1A1) through the MLM network
+- **Email & Phone Validation**: Both email and phone number are required for professional accounts
+- **Profession Category Selection**: Comprehensive medical profession categorization system
+- **Enhanced Validation**: Real-time validation of upline UIN authenticity and network connectivity
+
+#### Advanced Duplicate Prevention
+- **Multi-Field Validation**: Email, phone number, and personal information cross-checking
+- **Real-time Uniqueness Checks**: Instant validation during form completion
+- **Enhanced Security Measures**: Prevention of fraudulent registrations and duplicate accounts
+- **Cross-User-Type Validation**: Ensures consistency across different user type registrations
+
+#### Registration Form Enhancements
+- **Dynamic Category Selection**: User-type-specific category dropdowns (Tutor, Employer, Client, Student categories)
+- **Conditional Field Rendering**: Smart form fields based on selected user type
+- **Two-Factor Authentication Setup**: Optional 2FA setup during registration
+- **Affiliate Link Integration**: Automatic upline UIN population from affiliate links
+- **Comprehensive Medical Professions**: 20+ medical specialties including Cardiology, Neurology, Orthopedics, etc.
+
+#### User Type Categories
+- **Tutor Categories**: General, Academic, Language, Math, Science, Arts, Music, Sports, Technology
+- **Employer Categories**: Healthcare, Education, Technology, Finance, Legal, Manufacturing, etc.
+- **Client Categories**: Individual, Small Business, Enterprise, Non-Profit, Government, Educational Institution
+- **Student Levels**: Undergraduate, Graduate, Postgraduate, PhD, High School, Middle School, etc.
+
+### 🎯 MLM Features
+
+#### Multi-Level Commission Structure
+- **Level 1 (Direct)**: 25% commission on immediate referrals
+- **Level 2 (Secondary)**: 10% commission on second-level referrals
+- **Level 3 (Tertiary)**: 5% commission on third-level referrals
+- **Dynamic Calculations**: Real-time commission processing
+- **Fraud Prevention**: Automated validation and security checks
+
+#### Bonus Tier System
+- **Bronze Tier**: 5+ direct referrals (5% bonus multiplier)
+- **Silver Tier**: 15+ direct referrals (10% bonus multiplier)
+- **Gold Tier**: 30+ direct referrals (15% bonus multiplier)
+- **Platinum Tier**: 50+ direct referrals (25% bonus multiplier)
+- **Automatic Progression**: Real-time tier advancement
+
+#### Advanced Analytics
+- **Network Visualization**: Interactive D3.js-powered MLM tree
+- **Performance Metrics**: Conversion rates, earnings, and growth tracking
+- **Predictive Analytics**: AI-powered performance forecasting
+- **Real-time Dashboards**: Live statistics and KPI monitoring
+
+### 🔗 Affiliate Link Management System
+
+#### Smart Link Generation
+- **Personalized URLs**: Custom affiliate links with UIN tracking
+- **URL Shortening**: Branded short links for better user experience
+- **QR Code Generation**: Visual sharing capabilities
+- **Multi-Platform Support**: Web, mobile, and social media optimization
+
+#### Advanced Tracking Features
+- **Click Analytics**: Detailed click tracking with geolocation
+- **Conversion Tracking**: End-to-end conversion attribution
+- **Device Analytics**: Cross-device tracking and attribution
+- **Campaign Management**: Organized link campaigns with performance metrics
+
+#### Link Performance Analytics
+- **Real-time Statistics**: Live click and conversion data
+- **Geographic Analytics**: Location-based performance insights
+- **Time-based Analysis**: Hourly, daily, weekly, and monthly trends
+- **A/B Testing**: Link performance comparison and optimization
+
+### 🛠️ Technical Implementation
+
+#### Core Services
+```typescript
+// MLM Service Layer
+mlmService.ts           -- Core MLM business logic
+mlmAuthService.ts       -- MLM-integrated authentication
+mlmAdminService.ts      -- Administrative functions
+affiliateLinkService.ts -- Affiliate link management
+urlShortenerService.ts  -- URL shortening and tracking
+```
+
+#### React Components
+```typescript
+// MLM Dashboard Components
+MLMDashboard.tsx        -- Main MLM interface
+MLMTreePage.tsx         -- Network visualization
+AffiliateLinksManager.tsx -- Link management interface
+MLMAnalytics.tsx        -- Performance analytics
+CommissionTracker.tsx   -- Earnings tracking
+```
+
+#### Database Functions
+```sql
+-- MLM Helper Functions
+get_mlm_tree()          -- Retrieve user hierarchy
+calculate_commissions() -- Process commission calculations
+track_affiliate_activity() -- Log affiliate activities
+get_affiliate_stats()   -- Generate performance statistics
+validate_affiliate_link() -- Security validation
+```
+
+### 🔐 Security & Compliance
+
+#### Security Measures
+- **Input Validation**: Comprehensive data sanitization
+- **XSS Prevention**: Multi-layer cross-site scripting protection
+- **Rate Limiting**: API abuse prevention
+- **Fraud Detection**: Automated suspicious activity monitoring
+- **Secure Transactions**: Encrypted financial data handling
+
+#### Compliance Features
+- **GDPR Compliance**: Data privacy and user consent management
+- **Financial Regulations**: MLM compliance with local regulations
+- **Audit Trails**: Comprehensive transaction logging
+- **Data Retention**: Configurable data retention policies
+
+### 📊 Performance Optimization
+
+#### System Performance
+- **Caching Strategy**: Redis-based caching for frequent queries
+- **Database Optimization**: Indexed queries and optimized schemas
+- **Real-time Updates**: WebSocket-based live data synchronization
+- **Scalable Architecture**: Microservices-ready design
+
+#### User Experience
+- **Lazy Loading**: Progressive component loading
+- **Responsive Design**: Mobile-first responsive interface
+- **Offline Support**: Progressive Web App capabilities
+- **Fast Navigation**: Client-side routing with React Router
+
+### 🚀 Enhanced Backend Integration & API
+
+#### Advanced Supabase Edge Functions
+```typescript
+// Enhanced MLM & UINS Services
+url-shortener/index.ts          -- URL shortening operations with UINS tracking
+url-redirect/index.ts           -- Redirect handling and affiliate tracking
+mlm-commission-calculator/      -- Real-time commission calculations with network validation
+user-registration-processor/    -- Enhanced registration with multi-user-type support
+duplicate-prevention-engine/    -- Sophisticated duplicate detection algorithms
+professional-network-validator/ -- Upline UIN validation and network integrity
+uins-data-synchronizer/         -- Cross-platform data consistency with UINS
+notification-system/            -- Multi-channel notifications for MLM and UINS
+```
+
+#### Enhanced API Endpoints
+
+##### User Management & UINS
+- **POST /functions/v1/enhanced-registration** - Multi-user-type registration with UINS
+- **GET /api/uins/validate-upline/{uin}** - Upline UIN validation
+- **POST /api/uins/check-duplicates** - Advanced duplicate prevention
+- **GET /api/uins/user-profile/{uinsId}** - UINS-based user profile retrieval
+- **POST /api/uins/user-type-transition** - User type change management
+
+##### Advanced MLM Operations
+- **POST /functions/v1/url-shortener** - Create short URLs with UINS tracking
+- **GET /functions/v1/url-redirect/{code}** - Handle redirects with affiliate attribution
+- **GET /api/mlm/network-stats/{uinsId}** - MLM network performance with UINS
+- **POST /api/mlm/enhanced-register** - MLM registration with network validation
+- **GET /api/mlm/commission-calculator** - Real-time commission calculations
+- **POST /api/mlm/validate-network** - Professional network integrity verification
+
+##### Security & Compliance
+- **POST /api/auth/enhanced-login** - JWT authentication with 2FA support
+- **GET /api/security/audit-log** - Comprehensive activity logging
+- **POST /api/compliance/data-protection** - GDPR/HIPAA compliant data handling
+
+### 📈 Analytics & Reporting
+
+#### Real-time Dashboards
+- **MLM Performance**: Live network growth and earnings
+- **Affiliate Analytics**: Link performance and conversion rates
+- **Commission Tracking**: Real-time earnings and payouts
+- **User Engagement**: Activity levels and participation metrics
+
+#### Reporting Features
+- **Automated Reports**: Scheduled performance summaries
+- **Custom Analytics**: User-defined metrics and KPIs
+- **Data Export**: CSV, Excel, and PDF export capabilities
+- **API Access**: Programmatic data access for integrations
+
+### 🎮 Integration with Gaming System
+
+#### Gamified MLM Experience
+- **Achievement System**: MLM milestones and rewards
+- **Leaderboards**: Top performer rankings and competitions
+- **Progress Tracking**: Visual progress indicators and goals
+- **Social Features**: Team collaboration and networking tools
+
+#### Cross-Platform Integration
+- **Unified User Experience**: Seamless integration across all platform features
+- **Single Sign-On**: Integrated authentication system
+- **Shared Analytics**: Combined gaming and MLM performance metrics
+- **Reward Synchronization**: Unified reward and achievement system
+
+## 🛡️ Enhanced Security & Accessibility
+
+### Advanced Security Features
+- **Enhanced Session Management**: 30-minute timeout with automatic renewal and secure validation
+- **Multi-layer Input Validation**: Comprehensive server-side and client-side validation with real-time feedback
+- **Advanced Role-based Permissions**: Granular permission system with user type transition controls
+- **Enhanced XSS Prevention**: Multi-layer cross-site scripting protection with input sanitization
+- **Secure Authentication System**: JWT-based authentication with refresh token rotation and 2FA support
+- **Professional Network Security**: Advanced validation for MLM network integrity and upline verification
+- **Comprehensive Activity Monitoring**: Real-time security logging and threat detection
+- **Rate Limiting & Threat Detection**: Intelligent API protection with automated threat response
+- **Data Encryption**: End-to-end encryption for sensitive healthcare data transmission
+
+### Enhanced Accessibility Features
+- **WCAG 2.1 AA Compliance**: Full accessibility standard implementation with comprehensive testing
+- **Advanced Screen Reader Support**: Optimized ARIA labels and semantic HTML structure
+- **Enhanced Keyboard Navigation**: Complete keyboard accessibility with focus management
+- **High Contrast Mode**: Multiple contrast options for visual accessibility
+- **Flexible Font Sizing**: Adjustable font sizes (small, medium, large) with responsive scaling
+- **Motion Preferences**: Reduced motion support with user preference detection
+- **Advanced Focus Management**: Skip links, focus traps, and logical tab order
+- **Alternative Text Support**: Comprehensive alt text for images and interactive elements
+- **Form Accessibility**: Enhanced form labels, error messages, and validation feedback
 
 ## 📱 Responsive Design
 

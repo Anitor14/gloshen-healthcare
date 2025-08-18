@@ -1,4 +1,4 @@
-import React, { useState, useEffect, ReactNode, useMemo, useCallback } from "react";
+import React, { useState, useEffect, ReactNode, useMemo, useCallback, MouseEvent } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -813,7 +813,7 @@ const GamesAndQuizzes = () => {
     }
   }, [isSoundEnabled, enhancedGamesAndQuizzes, navigate, setIsAmbientPlaying]);
 
-  const handleBuyCourseClick = useCallback((e: React.MouseEvent, gameId: string) => {
+  const handleBuyCourseClick = useCallback((e: MouseEvent, gameId: string) => {
     e.stopPropagation();
     if (isSoundEnabled) playWhoosh();
     navigate('/courses');

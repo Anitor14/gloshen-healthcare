@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, FC } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -22,7 +22,7 @@ import PreHeader from '../components/PreHeader';
 import { Link, useLocation } from "react-router-dom";
 import { Switch } from "../components/ui/switch";
 
-const DashboardPage: React.FC = () => {
+const DashboardPage: FC = () => {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
   const [showScore, setShowScore] = useState(true);

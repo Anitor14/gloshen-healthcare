@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { FC } from 'react';
 import PreHeader from '../components/PreHeader';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Footer from '../components/Footer';
 
-const RefundPolicy: React.FC = () => {
+const RefundPolicy: FC = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900 text-black dark:text-white flex flex-col">
       <PreHeader currentPage="refund policy" />

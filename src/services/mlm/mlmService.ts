@@ -15,6 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 import { MLMPurseTransactionAgent } from './mlmAgent';
 import { UINSystem } from './uinSystem';
 import { QUIDSystem } from './quidSystem';
+import { UINSSystem, UINSUser, UserType, ProfessionType } from '../uinsSystem';
 
 // Types and Interfaces
 export interface MLMUser {
@@ -99,6 +100,7 @@ class MLMService {
   private mlmAgent: MLMPurseTransactionAgent;
   private uinSystem: UINSystem;
   private quidSystem: QUIDSystem;
+  private uinsSystem: UINSSystem;
 
   constructor() {
     this.supabase = createClient(
@@ -109,10 +111,11 @@ class MLMService {
     this.mlmAgent = new MLMPurseTransactionAgent();
     this.uinSystem = new UINSystem();
     this.quidSystem = new QUIDSystem();
+    this.uinsSystem = new UINSSystem();
   }
 
   /**
-   * Register a new user in the MLM system
+   * Register a new user in the MLM system (Legacy method)
    */
   async registerMLMUser(request: MLMRegistrationRequest): Promise<{
     success: boolean;
@@ -147,6 +150,86 @@ class MLMService {
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Registration failed'
+      };
+    }
+  }
+
+  /**
+   * Enhanced MLM registration with UINS integration
+   */
+  async registerMLMUserEnhanced(userData: {
+    email: string;
+    phoneNumber?: string;
+    firstName: string;
+    lastName: string;
+    userType: UserType;
+    profession?: ProfessionType;
+    tutorCategory?: string;
+    employerCategory?: string;
+    clientCategory?: string;
+    studentLevel?: string;
+    uplineUIN?: string;
+    partialRegistration?: boolean;
+    preferredCurrency?: string;
+  }): Promise<{
+    success: boolean;
+    user?: UINSUser;
+    uins?: string;
+    error?: string;
+    isPartial?: boolean;
+  }> {
+    try {
+      // Register user with UINS system
+      const uinsResult = await this.uinsSystem.registerUser(userData);
+      
+      if (!uinsResult.success) {
+        return {
+          success: false,
+          error: uinsResult.error
+        };
+      }
+
+      // For full registrations (not partial), create QUID purse and MLM tree placement
+      if (!userData.partialRegistration && userData.phoneNumber) {
+        try {
+          // Create QUID purse
+          const purse = await this.quidSystem.createPurse(
+            uinsResult.uins!,
+            userData.preferredCurrency || 'USD'
+          );
+          
+          if (!purse.success) {
+            console.warn('Failed to create QUID purse for user:', uinsResult.uins);
+          }
+
+          // Place user in MLM tree if upline is provided
+          if (userData.uplineUIN) {
+            const treeResult = await this.placeUserInMLMTree(
+              uinsResult.uins!,
+              userData.uplineUIN,
+              userData.userType
+            );
+            
+            if (!treeResult.success) {
+              console.warn('MLM tree placement failed:', treeResult.error);
+            }
+          }
+        } catch (error) {
+          console.error('Error in post-registration setup:', error);
+        }
+      }
+
+      return {
+        success: true,
+        user: uinsResult.user,
+        uins: uinsResult.uins,
+        isPartial: userData.partialRegistration
+      };
+    } catch (error) {
+      console.error('Enhanced MLM Registration Error:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Enhanced registration failed'
       };
     }
   }

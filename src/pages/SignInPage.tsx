@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,9 @@ import Footer from '../components/Footer';
 import { type UserRole } from "@/lib/unis";
 import PreHeader from '@/components/PreHeader';
 import { useAuth } from '../contexts/AuthContext';
+import { userTypeValidationService } from '../services/userTypeValidationService';
+import UserTypeNotification from '../components/ui/UserTypeNotification';
+import type { UserTypeValidationResult } from '../services/userTypeValidationService';
 
 const SignInPage: React.FC = () => {
   const navigate = useNavigate();
@@ -21,6 +24,8 @@ const SignInPage: React.FC = () => {
     password: ''
   });
   const [error, setError] = useState('');
+  const [validationResult, setValidationResult] = useState<UserTypeValidationResult | null>(null);
+  const [showNotification, setShowNotification] = useState(false);
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -30,7 +35,7 @@ const SignInPage: React.FC = () => {
     }
   }, [user, navigate]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -40,11 +45,24 @@ const SignInPage: React.FC = () => {
     if (error) setError('');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
 
     try {
+      // First validate user type before attempting authentication
+      const validation = await userTypeValidationService.validateUserTypeLogin(
+        formData.email,
+        userType
+      );
+
+      if (!validation.isValid) {
+        setValidationResult(validation);
+        setShowNotification(true);
+        return;
+      }
+
+      // Proceed with authentication if user type is valid
       const { user: authUser, error: authError } = await signIn({
         email: formData.email,
         password: formData.password
@@ -53,17 +71,17 @@ const SignInPage: React.FC = () => {
       if (authError) {
         setError(authError.message);
       } else if (authUser) {
-        // Get user type from metadata, fallback to selected userType
-        const userRole = authUser.user_metadata?.user_type || userType;
+        // Use the validated user type
+        const userRole = validation.activeUserType || userType;
 
-        // Optional: Update user metadata if it doesn't exist
-        if (!authUser.user_metadata?.user_type) {
-          // You might want to update the user's metadata here
-          console.log('User type not set in metadata, using:', userType);
-        }
-
-        // Navigate to appropriate dashboard
-        navigate(`/dashboard/${userRole}`);
+        // Show success notification briefly before navigation
+        setValidationResult(validation);
+        setShowNotification(true);
+        
+        // Navigate after a short delay to show success message
+        setTimeout(() => {
+          navigate(`/dashboard/${userRole}`);
+        }, 1500);
       }
     } catch (err) {
       setError('An unexpected error occurred. Please try again.');
@@ -71,10 +89,35 @@ const SignInPage: React.FC = () => {
     }
   };
 
+  const handleCloseNotification = () => {
+    setShowNotification(false);
+    setValidationResult(null);
+  };
+
+  const handleSwitchUserType = (newUserType: UserRole) => {
+    setUserType(newUserType);
+    setShowNotification(false);
+    setValidationResult(null);
+  };
+
+  const handleRegisterNewType = () => {
+    setShowNotification(false);
+    navigate('/signup');
+  };
+
   return (
     <>
       <PreHeader />
       <div className="min-h-screen bg-gradient-to-br from-red-50 via-amber-50 to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        {showNotification && validationResult && (
+          <UserTypeNotification
+            validationResult={validationResult}
+            selectedUserType={userType}
+            onClose={handleCloseNotification}
+            onSwitchUserType={handleSwitchUserType}
+            onRegisterNewType={handleRegisterNewType}
+          />
+        )}
 
         <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 pt-20">
           <Card className="w-full max-w-md shadow-2xl">

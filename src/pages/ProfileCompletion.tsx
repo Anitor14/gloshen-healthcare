@@ -1,5 +1,5 @@
 // filepath: c:\Users\sijio\gloshen-storyscape\src\pages\ProfileCompletion.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent, FC } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -89,7 +89,7 @@ const SUBSPECIALTIES = {
   ]
 };
 
-const ProfileCompletion: React.FC = () => {
+const ProfileCompletion: FC = () => {
   const navigate = useNavigate();
   const [userType, setUserType] = useState<string>('');
   const [formData, setFormData] = useState<FormData>({
@@ -157,13 +157,13 @@ const ProfileCompletion: React.FC = () => {
     }
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       handleInputChange('cvFile', file);
     }
   };
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     
     try {

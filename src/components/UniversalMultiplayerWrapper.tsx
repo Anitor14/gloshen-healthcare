@@ -588,7 +588,8 @@ export const UniversalMultiplayerWrapper: React.FC<UniversalMultiplayerWrapperPr
                   </div>
                 )
 
-                {activeTab === 'players' && state.currentRoom && (
+              } 
+ {activeTab === 'players' && state.currentRoom &&
                   <div className="p-4">
                     <h3 className="font-semibold mb-4 dark:text-white">
                       Players ({playerCount}/{maxPlayers})

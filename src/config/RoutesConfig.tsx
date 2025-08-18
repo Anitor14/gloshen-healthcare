@@ -126,7 +126,7 @@ const UnifiedLayout = ({ requireAuth = false }) => {
 // Main Routing Component
 const RoutesConfig = () => {
   return (
-    <Router future={{ v7_startTransition: true }}>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Suspense fallback={<MedicalLoadingOverlay type="route" />}>
         <Routes>
           {/* Public Routes */}

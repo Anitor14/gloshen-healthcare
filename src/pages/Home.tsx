@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, FC, ComponentType, MouseEvent } from 'react';
 import type { ComponentType } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stats, PerspectiveCamera, Stars } from '@react-three/drei';
@@ -57,7 +57,7 @@ const storyTitles = [
 ];
 
 // Enhanced Header Section with full interactive particle playground
-const HeaderSection: React.FC<SectionProps> = ({ scrollToSection }) => {
+const HeaderSection: FC<SectionProps> = ({ scrollToSection }) => {
   const { isDark, theme } = useTheme();
   const [isTransformed, setIsTransformed] = useState(false);
   const [particleCount, setParticleCount] = useState(0);
@@ -188,7 +188,7 @@ const HeaderSection: React.FC<SectionProps> = ({ scrollToSection }) => {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [isTransformed, handleTransform, handleReset]);
   // Click ripple effect
-  const createRipple = useCallback((event: React.MouseEvent) => {
+  const createRipple = useCallback((event: MouseEvent) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
 
@@ -961,12 +961,12 @@ const HeaderSection: React.FC<SectionProps> = ({ scrollToSection }) => {
 };
 
 // Create a wrapper component for Footer with isHomePage prop
-const HomeFooter: React.FC<SectionProps> = (props) => (
+const HomeFooter: FC<SectionProps> = (props) => (
   <Footer {...props} isHomePage={true} />
 );
 
 // Define the sections in the desired story order
-const sectionsComponents: { component: React.ComponentType<SectionProps>; name: string; title: string }[] = [
+const sectionsComponents: { component: ComponentType<SectionProps>; name: string; title: string }[] = [
   { component: HeaderSection as React.ComponentType<SectionProps>, name: "Header", title: storyTitles[0] },
   { component: withReturnToTopButton(Features as React.ComponentType<SectionProps>), name: "Features", title: storyTitles[1] },
   { component: withReturnToTopButton(HowItWorks as React.ComponentType<SectionProps>), name: "HowItWorks", title: storyTitles[2] },
@@ -981,7 +981,7 @@ const sectionsComponents: { component: React.ComponentType<SectionProps>; name: 
 
 const sectionNames = sectionsComponents.map(s => s.name);
 
-const Home: React.FC = () => {
+const Home: FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [currentSection, setCurrentSection] = useState(0);
   const [isLoading, setIsLoading] = useState(true);

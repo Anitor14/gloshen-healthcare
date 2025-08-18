@@ -1,15 +1,15 @@
 
-import React from 'react';
+import React, { FC } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, Save, RefreshCw } from "lucide-react";
 import PreHeader from '@/components/PreHeader';
 import Footer from '@/components/Footer';
-import { EmployerSidebar } from '@/components/user-types/employer/sidebar';
+import { EmployerSidebar } from '@/components/user-types/employer/sidebar/index';
 import EmployerCriteriaForm from '@/components/user-types/employer/EmployerCriteriaForm';
 import EmployerCriteriaWeights from '@/components/user-types/employer/EmployerCriteriaWeights';
 
-const EmployerCriteriaPage: React.FC = () => {
+const EmployerCriteriaPage: FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900 text-black dark:text-white">
       <PreHeader currentPage="employer criteria" userName="Hospital Corp." />

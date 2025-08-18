@@ -1,7 +1,7 @@
 import { supabase } from '../config/supabase';
 import { mlmService } from './mlmService';
-import { uinSystem } from '../systems/uinSystem';
-import { quidSystem } from '../systems/quidSystem';
+import { uinSystem } from './mlm/uinSystem';
+import { quidSystem } from './mlm/quidSystem';
 import type { MLMUserRegistrationRequest } from '../agents/mlmAgent';
 
 export interface VerificationData {

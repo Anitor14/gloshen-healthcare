@@ -21,6 +21,8 @@ const Sitemap: React.FC = () => {
         { name: 'Blog', path: '/blog', description: 'Latest healthcare industry insights and platform updates' },
         { name: 'Sign Up', path: '/signup', description: 'Create a new account with role selection' },
         { name: 'Login', path: '/login', description: 'Secure user authentication and access' },
+        { name: 'Verify Account', path: '/verify-account', description: 'Email verification and account activation' },
+        { name: 'Signed Out', path: '/signed-out', description: 'Confirmation page after successful logout' },
         { name: 'Sitemap', path: '/sitemap', description: 'Complete site structure and navigation guide' }
       ]
     },
@@ -31,6 +33,17 @@ const Sitemap: React.FC = () => {
         { name: 'Courses', path: '/courses', description: 'Browse CME courses, certifications, and learning paths' },
         { name: 'Community Forum', path: '/community-forum', description: 'Professional networking and discussion platform' },
         { name: 'Games & Quizzes', path: '/games-quizzes', description: 'Interactive medical learning games and assessments' },
+        { name: 'Diagnosis Detective', path: '/diagnosis-detective', description: 'Medical case-solving detective game' },
+        { name: 'Fracture Fury', path: '/fracture-fury', description: 'Orthopedic fracture identification game' },
+        { name: 'Medical Demo', path: '/medical-demo', description: '3D medical visualization demonstrations' },
+        { name: '3D Bone Models', path: '/3d-model-bones', description: 'Interactive 3D anatomical bone models' },
+        { name: 'Fertility Simulator', path: '/games/fertility-simulator', description: 'Reproductive health simulation game' },
+        { name: 'ClotQuest', path: '/clotquest', description: 'Blood clotting pathology adventure game' },
+        { name: 'ClotQuest Level 1', path: '/clotquest/level1', description: 'Basic coagulation cascade challenges' },
+        { name: 'ClotQuest Level 2', path: '/clotquest/level2', description: 'Intermediate hemostasis scenarios' },
+        { name: 'ClotQuest Level 3', path: '/clotquest/level3', description: 'Advanced thrombosis case studies' },
+        { name: 'ClotQuest Level 4', path: '/clotquest/level4', description: 'Expert-level bleeding disorder diagnostics' },
+        { name: 'Locum Practice Simulator', path: '/locum-practice-simulator', description: 'Temporary medical practice simulation' },
         { name: 'Job Board', path: '/job-board', description: 'Healthcare job opportunities with AI-powered matching' }
       ]
     },
@@ -42,7 +55,8 @@ const Sitemap: React.FC = () => {
         { name: 'Profile Management', path: '/dashboard/professional', description: 'Manage professional profile and credentials' },
         { name: 'Course Progress', path: '/dashboard/professional', description: 'Track learning progress and certifications' },
         { name: 'Job Applications', path: '/dashboard/professional', description: 'Manage job applications and employment history' },
-        { name: 'MLM Referrals', path: '/dashboard/professional', description: 'Multi-level marketing referral system and earnings' }
+        { name: 'MLM Referrals', path: '/dashboard/professional', description: 'Multi-level marketing referral system and earnings' },
+        { name: 'Activity History', path: '/activity', description: 'Comprehensive activity tracking and history' }
       ]
     },
     {
@@ -53,7 +67,8 @@ const Sitemap: React.FC = () => {
         { name: 'Candidate Search', path: '/dashboard/employer', description: 'AI-powered candidate matching and evaluation' },
         { name: 'Job Postings', path: '/dashboard/employer', description: 'Create and manage job vacancy postings' },
         { name: 'Criteria Analytics', path: '/employer/criteria', description: 'Set hiring criteria and score weights' },
-        { name: 'Payment Portal', path: '/employer/payment', description: 'Subscription management and billing' }
+        { name: 'Payment Portal', path: '/employer/payment', description: 'Subscription management and billing' },
+        { name: 'Employer Criteria', path: '/employer/criteria', description: 'Set hiring criteria and score weights' }
       ]
     },
     {
@@ -64,7 +79,9 @@ const Sitemap: React.FC = () => {
         { name: 'Course Creation', path: '/dashboard/tutor', description: 'Develop and publish educational content' },
         { name: 'Student Analytics', path: '/dashboard/tutor', description: 'Track student progress and engagement' },
         { name: 'Content Analytics', path: '/dashboard/tutor', description: 'Course performance and completion rates' },
-        { name: 'Revenue Tracking', path: '/dashboard/tutor', description: 'Earnings from courses and MLM referrals' }
+        { name: 'Revenue Tracking', path: '/dashboard/tutor', description: 'Earnings from courses and MLM referrals' },
+        { name: 'Create Course', path: '/tutor/create-course', description: 'Course creation and content management tools' },
+        { name: 'Tutor Purse', path: '/purse/tutor', description: 'Teaching income and commission tracking' }
       ]
     },
     {
@@ -75,7 +92,8 @@ const Sitemap: React.FC = () => {
         { name: 'Enrolled Courses', path: '/dashboard/student', description: 'Active and completed course progress' },
         { name: 'Achievements', path: '/dashboard/student', description: 'Certificates, badges, and accomplishments' },
         { name: 'Performance Analytics', path: '/dashboard/student', description: 'Learning analytics and improvement insights' },
-        { name: 'Study Community', path: '/dashboard/student', description: 'Peer interaction and study groups' }
+        { name: 'Study Community', path: '/dashboard/student', description: 'Peer interaction and study groups' },
+        { name: 'Student Purse', path: '/purse/student', description: 'Student financial tracking and rewards' }
       ]
     },
     {
@@ -86,7 +104,8 @@ const Sitemap: React.FC = () => {
         { name: 'Find Professionals', path: '/dashboard/client', description: 'Search and connect with healthcare providers' },
         { name: 'Service History', path: '/dashboard/client', description: 'Past services and provider interactions' },
         { name: 'Feedback Management', path: '/dashboard/client', description: 'Rate experiences and provide feedback' },
-        { name: 'Community Access', path: '/dashboard/client', description: 'Discussion forums and peer support' }
+        { name: 'Community Access', path: '/dashboard/client', description: 'Discussion forums and peer support' },
+        { name: 'Client Purse', path: '/purse/client', description: 'Client payment history and billing management' }
       ]
     },
     {
@@ -106,6 +125,7 @@ const Sitemap: React.FC = () => {
         { name: 'Professional Purse', path: '/purse/professional', description: 'Earnings, transactions, and financial history' },
         { name: 'Tutor Purse', path: '/purse/tutor', description: 'Teaching income and MLM commission tracking' },
         { name: 'MLM System', path: '/mlm', description: 'Multi-level marketing referral management' },
+        { name: 'MLM Tree View', path: '/mlm-tree', description: 'Visual representation of referral network' },
         { name: 'Payment Processing', path: '/payments', description: 'Secure payment gateway and transactions' }
       ]
     },
@@ -135,8 +155,12 @@ const Sitemap: React.FC = () => {
         { name: 'Account Settings', path: '/account-settings', description: 'Personal account preferences and security' },
         { name: 'Profile Completion', path: '/profile-completion', description: 'Complete professional profile setup' },
         { name: 'Notification Settings', path: '/notifications', description: 'Manage communication preferences' },
+        { name: 'Professional Notifications', path: '/professional/notifications', description: 'Role-specific notifications for professionals' },
+        { name: 'FAQ', path: '/faq', description: 'Frequently asked questions and answers' },
+        { name: 'Feedback', path: '/feedback', description: 'User feedback and suggestion submission' },
         { name: 'Privacy Controls', path: '/privacy', description: 'Data privacy and sharing preferences' },
-        { name: 'Theme Preferences', path: '/theme', description: 'Light/dark mode and visual preferences' }
+        { name: 'Theme Preferences', path: '/theme', description: 'Light/dark mode and visual preferences' },
+        { name: 'Not Found', path: '/404', description: 'Error page for invalid or missing routes' }
       ]
     },
     {

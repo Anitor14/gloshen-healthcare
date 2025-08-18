@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { FC, useEffect, useState, useRef } from 'react';
 import PreHeader from '../components/PreHeader';
 import Footer from '../components/Footer'; // Added Footer import
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const CookiesPolicy: React.FC = () => {
+const CookiesPolicy: FC = () => {
   const [showFooter, setShowFooter] = useState(false);
   const cleanupRef = useRef(true);
 

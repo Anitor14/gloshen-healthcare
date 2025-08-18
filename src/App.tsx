@@ -1,5 +1,6 @@
 // @ts-nocheck - Temporary disable for React 19/Types 18 mismatch
 import React, { useEffect } from "react";
+import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { GlohsenScoreProvider } from "./contexts/GlohsenScoreContext";
@@ -8,6 +9,7 @@ import { SecurityProvider } from "./components/security/SecurityProvider";
 import { SoundProvider } from "./contexts/SoundContext";
 import { useAppSound } from "./hooks/useAppSound";
 import { generateFaviconDataURL } from "./utils/generateFavicon";
+import { ErrorBoundary } from './components/ErrorBoundary';
 import RoutesConfig from "./config/RoutesConfig";
 
 // AppContent is now a clean component that composes global providers and renders the routes.
@@ -32,26 +34,30 @@ const AppContent = () => {
   }, []);
 
   return (
-    <ThemeProvider>
-      <AccessibilityProvider>
-        <SecurityProvider>
-          <GlohsenScoreProvider>
-            <SoundProvider {...soundContextValue}>
-              <RoutesConfig />
-            </SoundProvider>
-          </GlohsenScoreProvider>
-        </SecurityProvider>
-      </AccessibilityProvider>
-    </ThemeProvider>
+    <HelmetProvider>
+      <ThemeProvider>
+        <AccessibilityProvider>
+          <SecurityProvider>
+            <GlohsenScoreProvider>
+              <SoundProvider {...soundContextValue}>
+                <RoutesConfig />
+              </SoundProvider>
+            </GlohsenScoreProvider>
+          </SecurityProvider>
+        </AccessibilityProvider>
+      </ThemeProvider>
+    </HelmetProvider>
   );
 };
 
 // Main App component remains simple. Its primary role is to provide the AuthContext.
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

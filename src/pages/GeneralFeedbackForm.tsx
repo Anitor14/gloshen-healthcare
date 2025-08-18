@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, FormEvent, FC, Dispatch, SetStateAction } from 'react';
 import InfiniteScroll from "react-infinite-scroll-component";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -16,7 +16,7 @@ import { toast } from "@/hooks/use-toast";
 import { MessageCircle, ThumbsUp, ThumbsDown, CheckCircle2, AlertTriangle, Star, ArrowRight, Check, Info, X, Menu, HelpCircle } from "lucide-react";
 import QRCode from 'react-qr-code';
 
-const FeedbackForm: React.FC = () => {
+const FeedbackForm: FC = () => {
   const [feedbackType, setFeedbackType] = useState<string>("positive");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
@@ -249,7 +249,7 @@ const FeedbackForm: React.FC = () => {
       }
     }, 1000);
   };
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
       // Prepare form data with custom inputs if needed
@@ -1308,7 +1308,7 @@ const FeedbackForm: React.FC = () => {
 };
 
 // Extracted components
-const RatingSection = ({ feedbackType, setFeedbackType }: { feedbackType: string, setFeedbackType: React.Dispatch<React.SetStateAction<string>> }) => (
+const RatingSection = ({ feedbackType, setFeedbackType }: { feedbackType: string, setFeedbackType: Dispatch<SetStateAction<string>> }) => (
   <div data-walkthrough="rating">
     <Separator />
     

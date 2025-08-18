@@ -46,7 +46,7 @@ export interface EscrowTransaction {
   releaseConditions: string[];
 }
 
-class QUIDSystem {
+export class QUIDSystem {
   private purses: Map<string, QUIDPurse> = new Map();
   private transactions: Map<string, QUIDTransaction> = new Map();
   private escrowTransactions: Map<string, EscrowTransaction> = new Map();

@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useAnimation, useInView } from 'framer-motion';
 import { BookOpen, Users, DollarSign, Shield, Zap, TrendingUp, AlertTriangle, Heart, Award, MessageSquare, Star, CheckCircle, Crown, Medal, Trophy, GraduationCap, Briefcase, Globe, Clock, X, Target, Gamepad2, ChevronRight, ArrowUpRight, Sparkles, FileText, PlayCircle, Brain, Search, RefreshCw } from 'lucide-react';
-import PreHeader from '../components/PreHeader';
-import Footer from '../components/Footer';
+import PreHeader from '../../../components/PreHeader';
+import Footer from '../../../components/Footer';
 
 export default function TutorHandbook() {
   // Sound effects (if audio files are available)
@@ -1240,6 +1240,116 @@ export default function TutorHandbook() {
                       Minimum withdrawal amounts and processing fees may apply. See your dashboard for current 
                       withdrawal options and any applicable fees.
                     </p>
+                  </motion.div>
+
+                  {/* MLM/Affiliate System & Multi-User Registration */}
+                  <motion.div 
+                    className="backdrop-blur-sm bg-gradient-to-br from-blue-50/80 to-purple-50/80 dark:from-blue-950/30 dark:to-purple-950/30 rounded-3xl p-10 border-2 border-blue-200/50 dark:border-blue-800/30 shadow-2xl"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.6 }}
+                  >
+                    <div className="text-center mb-8">
+                      <motion.div 
+                        className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl shadow-2xl mb-6"
+                        animate={{ rotateY: [0, 180, 360] }}
+                        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                      >
+                        <Users className="w-10 h-10 text-white" />
+                      </motion.div>
+                      <h4 className="text-3xl font-black text-black dark:text-white mb-4">
+                        MLM/Affiliate System & <span className="text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">Multi-User Registration</span>
+                      </h4>
+                      <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mx-auto"></div>
+                    </div>
+                    
+                    <div className="space-y-8">
+                      {/* UINS ID System */}
+                      <motion.div 
+                        className="backdrop-blur-sm bg-gradient-to-br from-purple-50/80 to-purple-100/80 dark:from-purple-950/30 dark:to-purple-900/20 rounded-2xl p-6 border-l-4 border-purple-500 shadow-xl"
+                        whileHover={{ x: 5, scale: 1.02 }}
+                      >
+                        <div className="flex items-center mb-4">
+                          <motion.div
+                            animate={{ scale: [1, 1.1, 1] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                          >
+                            <Shield className="w-6 h-6 text-purple-500 mr-3" />
+                          </motion.div>
+                          <h5 className="text-xl font-bold text-gray-800 dark:text-white">UINS ID System</h5>
+                        </div>
+                        <p className="text-gray-700 dark:text-stone-300 leading-relaxed mb-4">
+                          Your Universal Identification Number System (UINS) ID remains consistent across all user types you register for using the same email address or phone number. This ensures seamless tracking of your activities, earnings, and referrals across different roles on the platform.
+                        </p>
+                        <div className="bg-purple-100/50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200/50 dark:border-purple-800/30">
+                          <p className="text-sm text-purple-700 dark:text-purple-300 font-medium">
+                            <strong>Example:</strong> If you register as a Tutor with email john@example.com, your UINS ID might be UINS-12345. If you later register as a Student or Professional with the same email, you'll keep the same UINS-12345 ID.
+                          </p>
+                        </div>
+                      </motion.div>
+
+                      {/* Registration Permissions Table */}
+                      <motion.div 
+                        className="backdrop-blur-sm bg-gradient-to-br from-blue-50/80 to-blue-100/80 dark:from-blue-950/30 dark:to-blue-900/20 rounded-2xl p-6 border-2 border-blue-200/50 dark:border-blue-800/30 shadow-xl"
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.7 }}
+                      >
+                        <h5 className="text-xl font-bold text-gray-800 dark:text-white mb-6 text-center">
+                          Multi-User Type Registration Rules for Tutors
+                        </h5>
+                        
+                        <div className="overflow-x-auto">
+                          <table className="w-full border-collapse bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-lg">
+                            <thead>
+                              <tr className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                                <th className="border border-blue-300 dark:border-blue-700 px-4 py-3 text-left font-bold">Current: TUTOR</th>
+                                <th className="border border-blue-300 dark:border-blue-700 px-4 py-3 text-center font-bold">PROFESSIONAL</th>
+                                <th className="border border-blue-300 dark:border-blue-700 px-4 py-3 text-center font-bold">STUDENT</th>
+                                <th className="border border-blue-300 dark:border-blue-700 px-4 py-3 text-center font-bold">EMPLOYER</th>
+                                <th className="border border-blue-300 dark:border-blue-700 px-4 py-3 text-center font-bold">CLIENT</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr className="hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-colors">
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 font-semibold bg-blue-100/50 dark:bg-blue-900/30">Registration Possibility</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-center text-green-600 dark:text-green-400 font-semibold">✓ Possible</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-center text-green-600 dark:text-green-400 font-semibold">✓ Possible</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-center text-green-600 dark:text-green-400 font-semibold">✓ Possible</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-center text-green-600 dark:text-green-400 font-semibold">✓ Possible</td>
+                              </tr>
+                              <tr className="hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-colors">
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 font-semibold bg-blue-100/50 dark:bg-blue-900/30">Special Conditions</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-sm text-gray-600 dark:text-gray-300">Must meet professional criteria & provide affiliate UINS ID</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-sm text-gray-600 dark:text-gray-300">No restrictions</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-sm text-gray-600 dark:text-gray-300">No restrictions</td>
+                                <td className="border border-gray-300 dark:border-gray-600 px-4 py-3 text-sm text-gray-600 dark:text-gray-300">No restrictions</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        
+                        <div className="mt-6 space-y-3">
+                          <motion.div 
+                            className="bg-yellow-100/50 dark:bg-yellow-900/20 rounded-lg p-4 border border-yellow-200/50 dark:border-yellow-800/30"
+                            whileHover={{ scale: 1.02 }}
+                          >
+                            <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                              <strong>Important for Tutors:</strong> As a tutor, you can register for all other user types. When registering as a Professional, you must provide the UINS ID of another professional who referred you to maintain MLM tracking. Client registration has no restrictions.
+                            </p>
+                          </motion.div>
+                          
+                          <motion.div 
+                            className="bg-blue-100/50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200/50 dark:border-blue-800/30"
+                            whileHover={{ scale: 1.02 }}
+                          >
+                            <p className="text-sm text-blue-700 dark:text-blue-300">
+                              <strong>MLM Benefits:</strong> Your tutor activities contribute to your overall MLM earnings. Students you teach and refer can become part of your MLM network, generating additional passive income.
+                            </p>
+                          </motion.div>
+                        </div>
+                      </motion.div>
+                    </div>
                   </motion.div>
                 </div>
               </div>

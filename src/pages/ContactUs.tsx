@@ -1,10 +1,10 @@
 
-import React, { useState } from 'react';
+import React, { useState, ChangeEvent, FormEvent, FC } from 'react';
 import PreHeader from '../components/PreHeader';
 import Footer from '../components/Footer';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaClock } from 'react-icons/fa';
 
-const ContactUs: React.FC = () => {
+const ContactUs: FC = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,7 +14,7 @@ const ContactUs: React.FC = () => {
   
   const [submitted, setSubmitted] = useState(false);
   
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -22,7 +22,7 @@ const ContactUs: React.FC = () => {
     }));
   };
   
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     // In a real application, you would send this data to your server/API
     console.log('Form submitted:', formData);

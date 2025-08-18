@@ -1,8 +1,10 @@
 import { supabase } from '../config/supabase';
 import type { User, AuthError as SupabaseAuthError } from '@supabase/supabase-js';
-import { mlmService } from './mlmService';
-import { uinSystem } from '../systems/uinSystem';
-import { quidSystem } from '../systems/quidSystem';
+import { mlmService } from './mlm/mlmService';
+import { uinSystem } from './mlm/uinSystem';
+import { quidSystem } from './mlm/quidSystem';
+import { userTypeValidationService } from './userTypeValidationService';
+import { UserType, ProfessionType } from './uinsSystem';
 import type { MLMUserRegistrationRequest } from '../agents/mlmAgent';
 
 export type AuthError = SupabaseAuthError;
@@ -19,6 +21,24 @@ export interface MLMSignUpData {
   affiliateLink?: string;
   profession?: string;
   institution?: string;
+}
+
+export interface EnhancedMLMSignUpData {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  userType: UserType;
+  profession?: ProfessionType;
+  tutorCategory?: string;
+  employerCategory?: string;
+  clientCategory?: string;
+  studentLevel?: string;
+  uplineUIN?: string;
+  setup2FA?: boolean;
+  affiliateLink?: string;
+  partialRegistration?: boolean;
 }
 
 export interface AuthResponse {
@@ -40,17 +60,45 @@ class MLMAuthService {
    */
   async signUpWithMLM(data: MLMSignUpData): Promise<AuthResponse> {
     try {
-      // Step 1: Validate MLM requirements
+      // Step 1: Check for duplicate email/phone credentials
+      const duplicateCheck = await this.checkDuplicateCredentials(data.email, data.phoneNumber);
+      
+      if (duplicateCheck.isDuplicate) {
+        return { 
+          error: { 
+            message: duplicateCheck.message || 'Email or phone number already exists in the system' 
+          } as AuthError 
+        };
+      }
+
+      // Step 2: Validate MLM requirements
       const validationResult = await this.validateMLMRequirements(data);
       if (!validationResult.valid) {
         return { error: { message: validationResult.error } as AuthError };
+      }
+
+      // Step 3: Check registration permissions for this user type
+      const canRegister = await userTypeValidationService.canRegisterForNewUserType(
+        data.email,
+        data.phoneNumber,
+        data.userType
+      );
+
+      if (!canRegister.canRegister) {
+        return { error: { message: canRegister.message || 'Registration not allowed for this user type' } as AuthError };
       }
 
       const isProfessional = data.userType === 'professional';
       let mlmResult: any = null;
       let purseId: string | undefined;
 
-      // Step 2: For professionals, create MLM registration immediately
+      // Step 3: Check if user already exists with different user type
+      const existingUser = await this.checkExistingUser(data.email, data.userType);
+      if (existingUser.exists && !existingUser.canAddType) {
+        return { error: { message: existingUser.message } as AuthError };
+      }
+
+      // Step 4: For professionals, create MLM registration immediately
       if (isProfessional) {
         const mlmRequest: MLMUserRegistrationRequest = {
           email: data.email,
@@ -61,7 +109,7 @@ class MLMAuthService {
         };
 
         // Initialize MLM user (creates UIN and validates upline)
-        mlmResult = await mlmService.registerUser(mlmRequest);
+        mlmResult = await mlmService.registerMLMUser(mlmRequest);
         if (!mlmResult.success) {
           return { error: { message: mlmResult.error || 'Professional MLM registration failed' } as AuthError };
         }
@@ -76,28 +124,44 @@ class MLMAuthService {
         }
       }
 
-      // Step 3: Create Supabase auth user
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: {
-          data: {
-            full_name: `${data.firstName} ${data.lastName}`,
-            first_name: data.firstName,
-            last_name: data.lastName,
-            user_type: data.userType,
-            phone_number: data.phoneNumber,
-            uin: mlmResult?.uin || '', // Only professionals get UIN immediately
-            upline_uin: data.uplineUIN || '',
-            setup_2fa: data.setup2FA,
-            affiliate_link: data.affiliateLink,
-            profession: data.profession,
-            institution: data.institution,
-            registration_date: new Date().toISOString(),
-            mlm_registered: isProfessional // Only professionals are MLM registered immediately
+      // Step 5: Create or update Supabase auth user
+      let authData: any;
+      let authError: any;
+
+      if (existingUser.exists) {
+        // Handle existing user adding new user type
+        const { data: { user } } = await supabase.auth.getUser();
+        authData = { user };
+        authError = null;
+
+        // Handle user type transitions
+        await this.handleUserTypeTransition(user?.id!, existingUser.currentType!, data.userType);
+      } else {
+        // Create new Supabase auth user
+        const signUpResult = await supabase.auth.signUp({
+          email: data.email,
+          password: data.password,
+          options: {
+            data: {
+              full_name: `${data.firstName} ${data.lastName}`,
+              first_name: data.firstName,
+              last_name: data.lastName,
+              user_type: data.userType,
+              phone_number: data.phoneNumber,
+              uin: mlmResult?.uin || '', // Only professionals get UIN immediately
+              upline_uin: data.uplineUIN || '',
+              setup_2fa: data.setup2FA,
+              affiliate_link: data.affiliateLink,
+              profession: data.profession,
+              institution: data.institution,
+              registration_date: new Date().toISOString(),
+              mlm_registered: isProfessional // Only professionals are MLM registered immediately
+            }
           }
-        }
-      });
+        });
+        authData = signUpResult.data;
+        authError = signUpResult.error;
+      }
 
       if (authError) {
         // Rollback MLM registration if auth fails (only for professionals)
@@ -121,6 +185,242 @@ class MLMAuthService {
     } catch (error) {
       console.error('MLM sign up error:', error);
       return { error: error as AuthError };
+    }
+  }
+
+  /**
+   * Enhanced sign up with UINS integration and MLM tree placement
+   */
+  async signUpWithUINS(data: EnhancedMLMSignUpData): Promise<AuthResponse> {
+    try {
+      // Step 1: Validate affiliate link if provided
+      if (data.affiliateLink) {
+        const affiliateResult = await mlmService.validateAffiliateLink(data.affiliateLink);
+        if (affiliateResult.valid && affiliateResult.uplineUIN) {
+          data.uplineUIN = affiliateResult.uplineUIN;
+        }
+      }
+
+      // Step 2: Register user with enhanced MLM system
+      const mlmResult = await mlmService.registerMLMUserEnhanced({
+        email: data.email,
+        phoneNumber: data.phoneNumber,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        userType: data.userType,
+        profession: data.profession,
+        tutorCategory: data.tutorCategory,
+        employerCategory: data.employerCategory,
+        clientCategory: data.clientCategory,
+        studentLevel: data.studentLevel,
+        uplineUIN: data.uplineUIN,
+        partialRegistration: data.partialRegistration,
+        preferredCurrency: 'USD'
+      });
+
+      if (!mlmResult.success) {
+        return { error: { message: mlmResult.error || 'Enhanced MLM registration failed' } as AuthError };
+      }
+
+      // Step 3: Create Supabase auth user
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: data.email,
+        password: data.password,
+        options: {
+          data: {
+            first_name: data.firstName,
+            last_name: data.lastName,
+            phone: data.phoneNumber,
+            user_type: data.userType,
+            uins: mlmResult.uins,
+            profession: data.profession,
+            partial_registration: data.partialRegistration
+          }
+        }
+      });
+
+      if (authError) {
+        // Rollback MLM registration if auth fails
+        console.error('Auth registration failed, should rollback MLM registration');
+        return { error: authError };
+      }
+
+      // Step 4: Get purse ID if full registration
+      let purseId: string | undefined;
+      if (!data.partialRegistration && data.phoneNumber) {
+        try {
+          const purseBalances = await mlmService.getPurseBalances(mlmResult.uins!);
+          if (purseBalances.length > 0) {
+            purseId = mlmResult.uins; // UINS serves as purse identifier
+          }
+        } catch (error) {
+          console.warn('Failed to get purse ID:', error);
+        }
+      }
+
+      return {
+        user: authData.user,
+        uin: mlmResult.uins,
+        purseId: purseId,
+        data: {
+          mlmRegistered: !data.partialRegistration,
+          requiresVerification: !authData.user?.email_confirmed_at
+        }
+      };
+    } catch (error) {
+      console.error('Enhanced MLM Sign Up Error:', error);
+      return {
+        error: {
+          message: error instanceof Error ? error.message : 'Enhanced registration failed'
+        } as AuthError
+      };
+    }
+  }
+
+  /**
+   * Check if email or phone already exists in the system
+   * Prevents duplicate registration with same credentials
+   */
+  private async checkDuplicateCredentials(email: string, phoneNumber: string): Promise<{
+    isDuplicate: boolean;
+    message?: string;
+    existingEmail?: boolean;
+    existingPhone?: boolean;
+  }> {
+    try {
+      // Check for existing email in auth.users
+      const { data: authUsers } = await supabase.auth.admin.listUsers();
+      const emailExists = authUsers.users.some(user => user.email === email);
+      
+      // Check for existing phone in user_profiles
+      const { data: phoneProfiles } = await supabase
+        .from('user_profiles')
+        .select('email, phone_number')
+        .eq('phone_number', phoneNumber);
+      
+      const phoneExists = phoneProfiles && phoneProfiles.length > 0;
+      
+      if (emailExists && phoneExists) {
+        return {
+          isDuplicate: true,
+          message: 'Both email and phone number are already registered in the system',
+          existingEmail: true,
+          existingPhone: true
+        };
+      }
+      
+      if (emailExists) {
+        return {
+          isDuplicate: true,
+          message: 'Email address is already registered in the system',
+          existingEmail: true,
+          existingPhone: false
+        };
+      }
+      
+      if (phoneExists) {
+        return {
+          isDuplicate: true,
+          message: 'Phone number is already registered in the system',
+          existingEmail: false,
+          existingPhone: true
+        };
+      }
+      
+      return { isDuplicate: false };
+    } catch (error) {
+      console.error('Error checking duplicate credentials:', error);
+      return { isDuplicate: false };
+    }
+  }
+
+  /**
+   * Check if user exists and can add new user type
+   */
+  private async checkExistingUser(email: string, newUserType: string): Promise<{
+    exists: boolean;
+    canAddType: boolean;
+    message?: string;
+    currentType?: string;
+  }> {
+    try {
+      const { data: profiles } = await supabase
+        .from('user_profiles')
+        .select('user_type, uin')
+        .eq('email', email);
+
+      if (!profiles || profiles.length === 0) {
+        return { exists: false, canAddType: false };
+      }
+
+      // Check if same user type already exists
+      const existingType = profiles.find(p => p.user_type === newUserType);
+      if (existingType) {
+        return {
+          exists: true,
+          canAddType: false,
+          message: `User already registered as ${newUserType} with this email`,
+          currentType: existingType.user_type
+        };
+      }
+
+      const currentType = profiles[0].user_type;
+      
+      // Enforce strict user type transition rules
+      const restrictedTransitions = {
+        professional: ['student', 'client'],
+        employer: ['student', 'client'],
+        student: ['employer', 'client'],
+        client: ['professional', 'student', 'employer']
+      };
+
+      if (restrictedTransitions[currentType as keyof typeof restrictedTransitions]?.includes(newUserType)) {
+        let message = '';
+        if (currentType === 'professional' && newUserType === 'student') {
+          message = 'Once you have become a professional, you cannot go back to being an undergraduate on our platform. You are a professional for life.';
+        } else if (currentType === 'professional' && newUserType === 'client') {
+          message = 'Leave any client feedback through your professional dashboard/profile.';
+        } else if (currentType === 'employer' && newUserType === 'client') {
+          message = 'An employer already has a business account and therefore, cannot register as a Client user type. Any client feedback can be given through your Employer dashboard/profile.';
+        } else if (currentType === 'student' && (newUserType === 'employer' || newUserType === 'client')) {
+          message = `Students cannot register as ${newUserType}.`;
+        }
+        
+        return {
+          exists: true,
+          canAddType: false,
+          message,
+          currentType
+        };
+      }
+
+      return {
+        exists: true,
+        canAddType: true,
+        currentType: profiles[0].user_type
+      };
+    } catch (error) {
+      return { exists: false, canAddType: false };
+    }
+  }
+
+  /**
+   * Handle user type transitions based on registration permissions
+   */
+  private async handleUserTypeTransition(
+    userId: string,
+    currentUserType: string,
+    newUserType: string
+  ): Promise<void> {
+    try {
+      // If student becomes professional, suspend student account
+      if (currentUserType === 'student' && newUserType === 'professional') {
+        await userTypeValidationService.suspendUserType(userId, 'student');
+      }
+      
+      // Add other transition rules as needed
+    } catch (error) {
+      console.error('User type transition error:', error);
     }
   }
 
@@ -232,9 +532,9 @@ class MLMAuthService {
   async isMLMSetupComplete(userId: string): Promise<boolean> {
     try {
       const { data: profile } = await supabase
-        .from('profiles')
+        .from('user_profiles')
         .select('uin, mlm_registered')
-        .eq('id', userId)
+        .eq('user_id', userId)
         .single();
 
       return !!(profile?.uin && profile?.mlm_registered);

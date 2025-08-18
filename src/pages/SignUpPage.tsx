@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserRole } from '../lib/unis';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import PreHeader from '@/components/PreHeader';
 import { useAuth } from '../contexts/AuthContext';
-import { mlmAuthService } from '../services/mlmAuthService';
+import { mlmAuthService, EnhancedMLMSignUpData } from '../services/mlmAuthService';
 import { affiliateLinkService } from '../services/affiliateLinkService';
-import { useTheme } from '../contexts/ThemeContext';
+import { uinSystem } from '../services/uinSystem';
+import type { UserType, ProfessionType, TutorCategory, EmployerCategory, ClientCategory, StudentLevel } from '../services/uinsSystem';
+import { useTheme } from '@/hooks/useTheme';
 
 type TabKey = UserRole;
 
@@ -22,6 +24,12 @@ interface SignUpFormData {
     setup2FA?: boolean;
     affiliateLink?: string;
     uplineUIN?: string;
+    profession?: ProfessionType;
+    tutorCategory?: TutorCategory;
+    employerCategory?: EmployerCategory;
+    clientCategory?: ClientCategory;
+    studentLevel?: StudentLevel;
+    partialRegistration?: boolean; // Allow partial registration for non-professionals
 }
 
 const SignUpPage = () => {
@@ -40,7 +48,13 @@ const SignUpPage = () => {
         phoneNumber: '',
         setup2FA: false,
         affiliateLink: '',
-        uplineUIN: ''
+        uplineUIN: '',
+        profession: 'GN',
+        tutorCategory: 'GN',
+        employerCategory: 'GN',
+        clientCategory: 'GN',
+        studentLevel: 'UG',
+        partialRegistration: false
     });
 
     // Redirect if already authenticated
@@ -125,7 +139,7 @@ const SignUpPage = () => {
         }
     ];
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
         // Validate form data
@@ -139,33 +153,73 @@ const SignUpPage = () => {
             return;
         }
 
-        // Validate MLM requirements - ALL users need phone number
-        if (!formData.phoneNumber) {
-            toast.error("Phone number is required for registration");
+        // Enhanced validation using UINS system
+        
+        // Check if at least email or phone is provided (partial registration support)
+        if (!formData.email && !formData.phoneNumber) {
+            toast.error("At least email or phone number must be provided");
             return;
         }
 
-        // Validate phone number format
-        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
-        if (!phoneRegex.test(formData.phoneNumber.replace(/[\s-()]/g, ''))) {
-            toast.error("Please enter a valid phone number");
-            return;
+        // Validate email format if provided
+        if (formData.email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                toast.error("Please enter a valid email address");
+                return;
+            }
+
+            // Check email uniqueness
+            if (!uinSystem.isEmailUniqueEnhanced(formData.email)) {
+                toast.error("This email address is already registered");
+                return;
+            }
         }
 
-        // Validate email format
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(formData.email)) {
-            toast.error("Please enter a valid email address");
-            return;
+        // Validate phone number format if provided
+        if (formData.phoneNumber) {
+            const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+            if (!phoneRegex.test(formData.phoneNumber.replace(/[\s-()]/g, ''))) {
+                toast.error("Please enter a valid phone number");
+                return;
+            }
+
+            // Check phone uniqueness
+            if (!uinSystem.isPhoneUniqueEnhanced(formData.phoneNumber)) {
+                toast.error("This phone number is already registered");
+                return;
+            }
         }
 
         // PROFESSIONAL REGISTRATION VALIDATION
-        // Professionals MUST provide a valid upline UIN
+        // Professionals MUST provide both email and phone, plus valid upline UIN
         if (formData.userType === 'professional') {
+            if (!formData.email || !formData.phoneNumber) {
+                toast.error("Professional registration requires both email and phone number");
+                return;
+            }
+            
             if (!formData.uplineUIN || formData.uplineUIN.trim() === '') {
                 toast.error("Professional registration requires a valid UNIS (ID) number from a previously registered professional. Please contact an existing professional to get their UIN.");
                 return;
             }
+        }
+
+        // Determine if this will be a partial or full registration
+        const hasFullRegistration = !!(formData.email && formData.phoneNumber);
+        
+        if (!hasFullRegistration && formData.userType !== 'professional') {
+            // Warn about partial registration
+            const confirmPartial = window.confirm(
+                "You're registering with only " + (formData.email ? "email" : "phone number") + 
+                ". This is a partial registration - you won't be assigned a UINS ID or added to the MLM tree until you provide both email and phone number. Continue?"
+            );
+            
+            if (!confirmPartial) {
+                return;
+            }
+            
+            formData.partialRegistration = true;
         }
 
         console.log("Attempting to create account for userType:", formData.userType);
@@ -173,20 +227,25 @@ const SignUpPage = () => {
         try {
             toast.loading("Creating your account with MLM integration...");
 
-            // Use MLM auth service for registration
-            const { user: newUser, error, uin, purseId } = await mlmAuthService.signUpWithMLM({
+            // Prepare user data for enhanced registration
+            const userData = {
                 email: formData.email,
                 password: formData.password,
                 firstName: formData.firstName,
                 lastName: formData.lastName,
-                phoneNumber: formData.phoneNumber!,
-                userType: formData.userType,
-                uplineUIN: formData.uplineUIN,
-                setup2FA: formData.setup2FA,
-                affiliateLink: formData.affiliateLink,
-                profession: formData.userType,
-                institution: ''
-            });
+                userType: formData.userType as UserType,
+                phoneNumber: formData.phoneNumber,
+                uplineUIN: formData.uplineUIN || undefined,
+                profession: formData.profession,
+                tutorCategory: formData.tutorCategory,
+                employerCategory: formData.employerCategory,
+                clientCategory: formData.clientCategory,
+                studentLevel: formData.studentLevel,
+                partialRegistration: formData.partialRegistration || false
+            };
+
+            // Use enhanced UINS registration
+            const { user: newUser, error, uin, purseId } = await uinSystem.registerUserEnhanced(userData);
 
             toast.dismiss();
 
@@ -198,65 +257,73 @@ const SignUpPage = () => {
             if (newUser) {
                 const isProfessional = formData.userType === 'professional';
                 
+                // Store UIN and purseId in session storage for later use (if assigned)
+                if (uin) {
+                    sessionStorage.setItem('userUIN', uin);
+                }
+                if (purseId) {
+                    sessionStorage.setItem('userPurseId', purseId);
+                }
+                
                 // Track affiliate signup if user came through affiliate link
-                if (formData.affiliateLink && formData.uplineUIN) {
+                if (formData.affiliateLink && formData.uplineUIN && uin) {
                     try {
-                        await affiliateLinkService.trackSignup(formData.affiliateLink, {
-                            newUserUIN: uin || 'pending',
-                            uplineUIN: formData.uplineUIN,
-                            userType: formData.userType,
-                            email: formData.email
-                        });
+                        await affiliateLinkService.trackSignup(formData.uplineUIN, uin);
                         console.log('Affiliate signup tracked successfully');
                     } catch (error) {
                         console.error('Failed to track affiliate signup:', error);
                     }
                 }
-                 
-                 if (isProfessional && uin) {
-                     // Professional user - store MLM information and show UIN
-                     sessionStorage.setItem('userUIN', uin);
-                     if (purseId) {
-                         sessionStorage.setItem('userPurseId', purseId);
-                     }
-                     
-                     toast.success(`Professional registration successful! Your UNIS (ID) number is: ${uin}. Please check your email to verify your account.`);
-                     
-                     // Create state object for navigation with MLM info
-                     const profileState = {
-                         userRole: formData.userType,
-                         isNewUser: true,
-                         completionPercentage: 0,
-                         uin: uin,
-                         purseId: purseId,
-                         mlmRegistered: true
-                     };
 
-                     console.log("Redirecting to profile completion with MLM state:", profileState);
+                // Show success message based on registration type
+                if (formData.partialRegistration) {
+                    toast.success(`🎉 Partial registration completed! You can upgrade to full registration later to get your UINS ID and MLM benefits.`);
+                } else if (isProfessional && uin) {
+                    toast.success(`Professional registration successful! Your UNIS (ID) number is: ${uin}. Please check your email to verify your account.`);
+                } else if (!isProfessional && uin) {
+                    toast.success(`Registration successful! Your UNIS (ID) number is: ${uin}. Please check your email to verify your account.`);
+                } else {
+                    toast.success('Registration successful! Please check your email for verification.');
+                }
 
-                     // Set fallback in session storage with MLM info
-                     sessionStorage.setItem('redirectToProfileCompletion', 'true');
-                     sessionStorage.setItem('userRole', formData.userType);
-                     sessionStorage.setItem('userUIN', uin);
-                     sessionStorage.setItem('mlmRegistered', 'true');
+                // Navigate based on registration type
+                if (formData.partialRegistration) {
+                    // For partial registration, go to account verification
+                    setTimeout(() => {
+                        navigate('/verify-account', { 
+                            state: { 
+                                userType: formData.userType,
+                                partialRegistration: true
+                            } 
+                        });
+                    }, 1000);
+                } else if (isProfessional && uin) {
+                    // Professional user - go to profile completion with MLM info
+                    const profileState = {
+                        userRole: formData.userType,
+                        isNewUser: true,
+                        completionPercentage: 0,
+                        uin: uin,
+                        purseId: purseId,
+                        mlmRegistered: true
+                    };
 
-                     // Navigate to profile completion after short delay
-                     setTimeout(() => {
-                         navigate('/profile-completion', { state: profileState });
-                     }, 1000);
-                 } else if (!isProfessional) {
-                     // Non-professional user - show verification message
-                     toast.success('Registration successful! Please check your email for verification. You will be added to the MLM system after verifying your email and phone number.');
-                     
-                     // Set fallback in session storage
-                     sessionStorage.setItem('redirectToProfileCompletion', 'true');
-                     sessionStorage.setItem('userRole', formData.userType);
+                    // Set fallback in session storage with MLM info
+                    sessionStorage.setItem('redirectToProfileCompletion', 'true');
+                    sessionStorage.setItem('userRole', formData.userType);
+                    sessionStorage.setItem('mlmRegistered', 'true');
+
+                    setTimeout(() => {
+                        navigate('/profile-completion', { state: profileState });
+                    }, 1000);
+                } else {
+                    // Non-professional user or no UIN assigned - go to verification
+                    sessionStorage.setItem('redirectToProfileCompletion', 'true');
+                    sessionStorage.setItem('userRole', formData.userType);
                     
                     setTimeout(() => {
                         navigate('/verify-account');
                     }, 1000);
-                } else {
-                    toast.error('Registration completed but UIN generation failed. Please contact support.');
                 }
             }
         } catch (error) {
@@ -453,11 +520,12 @@ const SignUpPage = () => {
                                     <label className={`block text-sm font-medium transition-colors duration-300 ${
                                         isDark ? 'text-gray-200' : 'text-gray-700'
                                     }`}>
-                                        Phone Number (Required for MLM verification)
+                                        Phone Number {formData.userType === 'professional' ? '(Required)' : '(Optional for partial registration)'}
+                                        {formData.userType === 'professional' && <span className="text-red-500 ml-1">*</span>}
                                     </label>
                                     <input
                                         type="tel"
-                                        required
+                                        required={formData.userType === 'professional'}
                                         value={formData.phoneNumber}
                                         onChange={(e) => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))}
                                         className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
@@ -471,9 +539,178 @@ const SignUpPage = () => {
                                     <p className={`mt-1 text-xs transition-colors duration-300 ${
                                         isDark ? 'text-gray-400' : 'text-gray-500'
                                     }`}>
-                                        A unique phone number is required for our MLM verification system
+                                        {formData.userType === 'professional' 
+                                            ? 'Phone number is required for professional registration and UINS ID assignment'
+                                            : 'Provide both email and phone for full registration with UINS ID, or just one for partial registration'
+                                        }
                                     </p>
                                 </div>
+
+                                {/* Profession/Category Selection */}
+                                {formData.userType === 'professional' && (
+                                    <div>
+                                        <label className={`block text-sm font-medium transition-colors duration-300 ${
+                                            isDark ? 'text-gray-200' : 'text-gray-700'
+                                        }`}>
+                                            Profession <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            required
+                                            value={formData.profession}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, profession: e.target.value as ProfessionType }))}
+                                            className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
+                                                isDark 
+                                                    ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600 hover:border-gray-500' 
+                                                    : 'bg-white border-gray-300 text-gray-900 hover:border-gray-400 hover:shadow-md'
+                                            }`}
+                                            disabled={loading}
+                                        >
+                                            <option value="">Select your profession</option>
+                                            <option value="MD">Medical Doctor</option>
+                                            <option value="DN">Dentist</option>
+                                            <option value="NR">Nurse</option>
+                                            <option value="PH">Pharmacist</option>
+                                            <option value="OP">Optometrist</option>
+                                            <option value="PT">Physiotherapist</option>
+                                            <option value="PY">Physical Therapist</option>
+                                            <option value="ML">Medical Laboratory Scientist</option>
+                                            <option value="CP">Clinical Psychologist</option>
+                                            <option value="HS">Environmental, Health & Safety (HSE) Professional</option>
+                                            <option value="OT" disabled style={{color: '#999', fontStyle: 'italic'}}>Other (Coming Soon)</option>
+                                        </select>
+                                    </div>
+                                )}
+
+                                {formData.userType === 'tutor' && (
+                                    <div>
+                                        <label className={`block text-sm font-medium transition-colors duration-300 ${
+                                            isDark ? 'text-gray-200' : 'text-gray-700'
+                                        }`}>
+                                            Tutor Category
+                                        </label>
+                                        <select
+                                            value={formData.tutorCategory}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, tutorCategory: e.target.value as TutorCategory }))}
+                                            className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
+                                                isDark 
+                                                    ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600 hover:border-gray-500' 
+                                                    : 'bg-white border-gray-300 text-gray-900 hover:border-gray-400 hover:shadow-md'
+                                            }`}
+                                            disabled={loading}
+                                        >
+                                            <option value="GN">General Tutor</option>
+                                            <option value="AC">Academic Tutor</option>
+                                            <option value="LG">Language Tutor</option>
+                                            <option value="MT">Math Tutor</option>
+                                            <option value="SC">Science Tutor</option>
+                                            <option value="AR">Arts Tutor</option>
+                                            <option value="MU">Music Tutor</option>
+                                            <option value="SP">Sports Tutor</option>
+                                            <option value="TC">Technology Tutor</option>
+                                            <option value="OT">Other</option>
+                                        </select>
+                                    </div>
+                                )}
+
+                                {formData.userType === 'employer' && (
+                                    <div>
+                                        <label className={`block text-sm font-medium transition-colors duration-300 ${
+                                            isDark ? 'text-gray-200' : 'text-gray-700'
+                                        }`}>
+                                            Employer Category
+                                        </label>
+                                        <select
+                                            value={formData.employerCategory}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, employerCategory: e.target.value as EmployerCategory }))}
+                                            className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
+                                                isDark 
+                                                    ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600 hover:border-gray-500' 
+                                                    : 'bg-white border-gray-300 text-gray-900 hover:border-gray-400 hover:shadow-md'
+                                            }`}
+                                            disabled={loading}
+                                        >
+                                            <option value="GN">General Employer</option>
+                                            <option value="HC">Healthcare</option>
+                                            <option value="ED">Education</option>
+                                            <option value="TC">Technology</option>
+                                            <option value="FN">Finance</option>
+                                            <option value="LG">Legal</option>
+                                            <option value="MF">Manufacturing</option>
+                                            <option value="RT">Retail</option>
+                                            <option value="HS">Hospitality</option>
+                                            <option value="CN">Construction</option>
+                                            <option value="TR">Transportation</option>
+                                            <option value="AG">Agriculture</option>
+                                            <option value="EN">Energy</option>
+                                            <option value="RE">Real Estate</option>
+                                            <option value="ME">Media</option>
+                                            <option value="NP">Non-Profit</option>
+                                            <option value="GV">Government</option>
+                                            <option value="OT">Other</option>
+                                        </select>
+                                    </div>
+                                )}
+
+                                {formData.userType === 'client' && (
+                                    <div>
+                                        <label className={`block text-sm font-medium transition-colors duration-300 ${
+                                            isDark ? 'text-gray-200' : 'text-gray-700'
+                                        }`}>
+                                            Client Category
+                                        </label>
+                                        <select
+                                            value={formData.clientCategory}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, clientCategory: e.target.value as ClientCategory }))}
+                                            className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
+                                                isDark 
+                                                    ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600 hover:border-gray-500' 
+                                                    : 'bg-white border-gray-300 text-gray-900 hover:border-gray-400 hover:shadow-md'
+                                            }`}
+                                            disabled={loading}
+                                        >
+                                            <option value="GN">General Client</option>
+                                            <option value="IN">Individual</option>
+                                            <option value="SM">Small Business</option>
+                                            <option value="EN">Enterprise</option>
+                                            <option value="NP">Non-Profit</option>
+                                            <option value="GV">Government</option>
+                                            <option value="ED">Educational Institution</option>
+                                            <option value="HC">Healthcare Organization</option>
+                                            <option value="OT">Other</option>
+                                        </select>
+                                    </div>
+                                )}
+
+                                {formData.userType === 'student' && (
+                                    <div>
+                                        <label className={`block text-sm font-medium transition-colors duration-300 ${
+                                            isDark ? 'text-gray-200' : 'text-gray-700'
+                                        }`}>
+                                            Student Level
+                                        </label>
+                                        <select
+                                            value={formData.studentLevel}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, studentLevel: e.target.value as StudentLevel }))}
+                                            className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${
+                                                isDark 
+                                                    ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600 hover:border-gray-500' 
+                                                    : 'bg-white border-gray-300 text-gray-900 hover:border-gray-400 hover:shadow-md'
+                                            }`}
+                                            disabled={loading}
+                                        >
+                                            <option value="UG">Undergraduate</option>
+                                            <option value="GR">Graduate</option>
+                                            <option value="PG">Postgraduate</option>
+                                            <option value="PH">PhD</option>
+                                            <option value="HS">High School</option>
+                                            <option value="MS">Middle School</option>
+                                            <option value="ES">Elementary School</option>
+                                            <option value="AD">Adult Learner</option>
+                                            <option value="PR">Professional Development</option>
+                                            <option value="OT">Other</option>
+                                        </select>
+                                    </div>
+                                )}
 
                                 {/* Upline UIN Field - Required for professionals, optional for others */}
                                 <div>

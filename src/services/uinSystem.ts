@@ -1,6 +1,11 @@
 // UIN (Unique Identification Number) System for MLM
 // Format: 1A1, 1A2, 1B22, 1C4543, 4Z378993, etc.
 
+import { quidSystem } from './mlm/quidSystem';
+import { uinsSystem } from './uinsSystem';
+import type { UINSUser, UserType, ProfessionType, TutorCategory, EmployerCategory, ClientCategory, StudentLevel, RegistrationResult } from './uinsSystem';
+
+// Legacy interface for backward compatibility
 export interface UINUser {
   uin: string;
   email: string;
@@ -15,6 +20,9 @@ export interface UINUser {
   totalEarnings: number;
   mlmLevel: number;
 }
+
+// Export new types for use throughout the application
+export type { UserType, ProfessionType, TutorCategory, EmployerCategory, ClientCategory, StudentLevel, RegistrationResult } from './uinsSystem';
 
 export interface MLMTreeNode {
   uin: string;
@@ -34,7 +42,7 @@ export class UINSystem {
   private currentLetter: string = 'A';
   private currentPrefix: number = 1;
 
-  // NUMERO UNO - The first user (organization account)
+  // NUMERO UNO - The first user (organization account) - Legacy format
   public static readonly NUMERO_UNO_UIN = '1A1';
 
   constructor() {
@@ -268,6 +276,15 @@ export class UINSystem {
     return Array.from(this.users.values());
   }
 
+  // Get system statistics
+  public getSystemStats() {
+    return {
+      totalUsers: this.users.size,
+      activeUsers: Array.from(this.users.values()).filter(user => user.isActive).length,
+      totalEarnings: Array.from(this.users.values()).reduce((sum, user) => sum + user.totalEarnings, 0)
+    };
+  }
+
   // Update user earnings
   public updateUserEarnings(uin: string, amount: number): boolean {
     const user = this.users.get(uin);
@@ -275,6 +292,59 @@ export class UINSystem {
 
     user.totalEarnings += amount;
     return true;
+  }
+
+  // Enhanced registration using new UINS system
+  public registerUserEnhanced(
+    firstName: string,
+    lastName: string,
+    userType: UserType,
+    category: ProfessionType | TutorCategory | EmployerCategory | ClientCategory | StudentLevel,
+    email?: string,
+    phoneNumber?: string,
+    uplineUIN?: string,
+    affiliateNumber?: string
+  ): RegistrationResult {
+    return uinsSystem.registerUser(
+      firstName,
+      lastName,
+      userType,
+      category,
+      email,
+      phoneNumber,
+      uplineUIN,
+      affiliateNumber
+    );
+  }
+
+  // Get user by UINS (enhanced system)
+  public getUserByUINS(uins: string): UINSUser | undefined {
+    return uinsSystem.getUserByUINS(uins);
+  }
+
+  // Check if email is unique in enhanced system
+  public isEmailUniqueEnhanced(email: string): boolean {
+    return uinsSystem.isEmailUnique(email);
+  }
+
+  // Check if phone is unique in enhanced system
+  public isPhoneUniqueEnhanced(phoneNumber: string): boolean {
+    return uinsSystem.isPhoneUnique(phoneNumber);
+  }
+
+  // Upgrade partial registration to full
+  public upgradeToFullRegistration(
+    uins: string,
+    email?: string,
+    phoneNumber?: string,
+    uplineUINS?: string
+  ): RegistrationResult {
+    return uinsSystem.upgradeToFullRegistration(uins, email, phoneNumber, uplineUINS);
+  }
+
+  // Get enhanced system statistics
+  public getEnhancedSystemStats() {
+    return uinsSystem.getSystemStats();
   }
 }
 

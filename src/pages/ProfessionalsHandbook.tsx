@@ -973,7 +973,7 @@ export default function ProfessionalsHandbook() {
                       Every transaction deducts 1.25%, distributed as follows:
                     </motion.p>
                     <motion.ul 
-                      className="space-y-3 text-gray-700 dark:text-black"
+                      className="space-y-3 text-gray-700 dark:text-black mb-6"
                       variants={{
                         hidden: { opacity: 0 },
                         show: {
@@ -1006,6 +1006,89 @@ export default function ProfessionalsHandbook() {
                         </motion.li>
                       ))}
                     </motion.ul>
+
+                    {/* UINS ID System */}
+                    <motion.div 
+                      className="backdrop-blur-lg bg-gradient-to-br from-blue-50/50 to-indigo-50/50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-2xl border border-blue-200/30 dark:border-blue-700/30 hover:shadow-lg transition-all duration-300 mb-6"
+                      whileHover={{ scale: 1.02, y: -5 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <h5 className="text-lg font-medium text-gray-800 dark:text-black mb-4 flex items-center">
+                        <Shield className="w-5 h-5 mr-2 text-blue-500 animate-bounce" />
+                        UINS ID System (Universal Identification Numbers)
+                      </h5>
+                      <p className="text-gray-700 dark:text-black mb-4">
+                        Your UINS ID remains consistent across all user types you register for. This ensures seamless tracking of your referral network and earnings regardless of whether you're a Professional, Tutor, Student, Employer, or Client.
+                      </p>
+                      <motion.ul className="space-y-2 text-gray-700 dark:text-black">
+                        {[
+                          "One UINS ID per email/phone number across all user types",
+                          "Consistent referral tracking and commission distribution",
+                          "Unified financial dashboard across multiple roles",
+                          "Seamless role transitions without losing network benefits"
+                        ].map((item, index) => (
+                          <motion.li
+                            key={index}
+                            className="flex items-start hover:text-blue-600 transition-colors duration-300"
+                            whileHover={{ x: 5 }}
+                          >
+                            <CheckCircle className="w-4 h-4 text-blue-500 mr-3 mt-0.5 flex-shrink-0" />
+                            <span className="text-sm">{item}</span>
+                          </motion.li>
+                        ))}
+                      </motion.ul>
+                    </motion.div>
+
+                    {/* Registration Permissions Matrix */}
+                    <motion.div 
+                      className="backdrop-blur-lg bg-gradient-to-br from-purple-50/50 to-pink-50/50 dark:from-purple-900/20 dark:to-pink-900/20 p-6 rounded-2xl border border-purple-200/30 dark:border-purple-700/30 hover:shadow-lg transition-all duration-300"
+                      whileHover={{ scale: 1.02, y: -5 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <h5 className="text-lg font-medium text-gray-800 dark:text-black mb-4 flex items-center">
+                        <Users className="w-5 h-5 mr-2 text-purple-500 animate-bounce" />
+                        Multi-User Type Registration Rules
+                      </h5>
+                      <p className="text-gray-700 dark:text-black mb-4">
+                        As a Professional, you can register for additional user types based on these rules:
+                      </p>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-gray-700 dark:text-black">
+                          <thead>
+                            <tr className="bg-black/10 dark:bg-black/20">
+                              <th className="p-2 text-left font-semibold">To Register As</th>
+                              <th className="p-2 text-left font-semibold">Permission</th>
+                              <th className="p-2 text-left font-semibold">Special Conditions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr className="border-t border-gray-200/50">
+                              <td className="p-2 font-medium">Tutor</td>
+                              <td className="p-2 text-green-600 font-medium">✓ Allowed</td>
+                              <td className="p-2">Must meet tutor criteria</td>
+                            </tr>
+                            <tr className="border-t border-gray-200/50">
+                              <td className="p-2 font-medium">Student</td>
+                              <td className="p-2 text-red-600 font-medium">✗ Not Possible</td>
+                              <td className="p-2">Once you have become a professional, you can't go back to being an undergraduate on our platform. You are a professional for life.</td>
+                            </tr>
+                            <tr className="border-t border-gray-200/50">
+                              <td className="p-2 font-medium">Employer</td>
+                              <td className="p-2 text-green-600 font-medium">✓ Allowed</td>
+                              <td className="p-2">No restrictions</td>
+                            </tr>
+                            <tr className="border-t border-gray-200/50">
+                              <td className="p-2 font-medium">Client</td>
+                              <td className="p-2 text-red-600 font-medium">✗ Not Possible</td>
+                              <td className="p-2">To leave any 'client feedback' that you may have (for other professionals, or tutor, or diagnostic center, or pharmacy or workplace organisation), do so through your professional dashboard/profile.</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className="text-xs text-gray-600 dark:text-gray-700 mt-3 italic">
+                        Note: When a former Student-user graduates and registers as a Professional, their Student account will be ''suspended'', and switched to use the Professional profile.
+                      </p>
+                    </motion.div>
                   </motion.div>
                 </motion.div>
                 
