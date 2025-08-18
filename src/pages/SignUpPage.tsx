@@ -245,30 +245,27 @@ const SignUpPage = () => {
             };
 
             // Use enhanced UINS registration
-            const { user: newUser, error, uin, purseId } = await uinSystem.registerUserEnhanced(userData);
+            const result = await uinSystem.registerUserEnhanced(userData);
 
             toast.dismiss();
 
-            if (error) {
-                toast.error(error.message || "Registration failed. Please try again.");
+            if (!result.success || result.error) {
+                toast.error(result.error || "Registration failed. Please try again.");
                 return;
             }
 
-            if (newUser) {
+            if (result.success) {
                 const isProfessional = formData.userType === 'professional';
                 
-                // Store UIN and purseId in session storage for later use (if assigned)
-                if (uin) {
-                    sessionStorage.setItem('userUIN', uin);
-                }
-                if (purseId) {
-                    sessionStorage.setItem('userPurseId', purseId);
+                // Store UIN in session storage for later use (if assigned)
+                if (result.uins) {
+                    sessionStorage.setItem('userUIN', result.uins);
                 }
                 
                 // Track affiliate signup if user came through affiliate link
-                if (formData.affiliateLink && formData.uplineUIN && uin) {
+                if (formData.affiliateLink && formData.uplineUIN && result.uins) {
                     try {
-                        await affiliateLinkService.trackSignup(formData.uplineUIN, uin);
+                        await affiliateLinkService.trackSignup(formData.uplineUIN, result.uins);
                         console.log('Affiliate signup tracked successfully');
                     } catch (error) {
                         console.error('Failed to track affiliate signup:', error);
@@ -729,7 +726,7 @@ const SignUpPage = () => {
                                                 ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400 hover:bg-gray-600 hover:border-gray-500' 
                                                 : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 hover:border-gray-400 hover:shadow-md'
                                         } ${formData.userType === 'professional' ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
-                                        placeholder={formData.userType === 'professional' ? 'Required: Enter UIN from registered professional (e.g., 1A2)' : 'Enter UIN of referring user (e.g., 1A2)'}
+                                        placeholder={formData.userType === 'professional' ? 'Required: Enter UIN from registered professional (e.g., 1A2)' : 'Enter UIN of referring user (e.g., MD-1A42)'}
                                         readOnly={!!formData.affiliateLink}
                                         disabled={loading}
                                         required={formData.userType === 'professional'}
@@ -738,8 +735,8 @@ const SignUpPage = () => {
                                         isDark ? 'text-gray-400' : 'text-gray-500'
                                     }`}>
                                         {formData.userType === 'professional' 
-                                            ? 'Professional registration requires a valid UNIS from a previously registered professional. All professionals must be connected to the network traceable to NUMERO UNO (1A1).'
-                                            : 'If you were referred by someone, enter their UIN here. If left empty, you\'ll be assigned under NUMERO UNO (1A1).'
+                                            ? 'Professional registration requires a valid UNIS from a previously registered professional. All professionals must be connected to their professional network.'
+                                            : 'If you were referred by someone, enter their UIN or paste affiliate link here.'
                                         }
                                         {formData.affiliateLink && ' (Auto-populated from affiliate link)'}
                                     </p>
