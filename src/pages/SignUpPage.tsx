@@ -114,12 +114,12 @@ const SignUpPage = () => {
     const tabs: { key: TabKey; label: string; description: string }[] = [
         {
             key: 'student',
-            label: 'Students',
+            label: 'Student',
             description: 'Access learning resources and connect with professionals'
         },
         {
             key: 'professional',
-            label: 'Professionals',
+            label: 'Professional',
             description: 'Share your expertise and grow your career'
         },
         {
